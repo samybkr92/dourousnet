@@ -605,14 +605,35 @@ function stored(key: string, fallback: string, valid: string[]): string {
   return v && valid.includes(v) ? v : fallback
 }
 
-function applyAccent(key: string, theme: Theme) {
-  const a   = ACCENT_COLORS[key] ?? ACCENT_COLORS.blue
-  const hex = theme === 'dark' ? a.dark : a.hex
-  const r   = document.documentElement
-  r.style.setProperty('--primary',        hex)
-  r.style.setProperty('--primary-shadow', a.shadow)
-  r.style.setProperty('--primary-soft',   hex + '18')
-  r.style.setProperty('--sidebar-active', hex + '20')
+/** Relative luminance (sRGB), used to pick readable text over a tint. */
+function luminance(hex: string): number {
+  const h = hex.replace('#', '')
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16)
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+}
+
+/**
+ * The tint is the single accent for the whole app.
+ *
+ * It drives --primary as well, because the older ACCENT_COLORS system also
+ * wrote --primary as an inline style on <html>; inline always beats the
+ * stylesheet, so leaving both in place meant the sheet's accent never applied.
+ * --tint-fg is the readable foreground over the tint, chosen by luminance so a
+ * light tint (mint, yellow) gets ink rather than unreadable white.
+ */
+function applyTint(tint: string) {
+  const r = document.documentElement
+  const fg = luminance(tint) > 0.45 ? '#0A0B10' : '#FFFFFF'
+  r.style.setProperty('--tint', tint)
+  r.style.setProperty('--tint-fg', fg)
+  r.style.setProperty('--primary', tint)
+  r.style.setProperty('--primary-soft', tint + '2E')
+  r.style.setProperty('--primary-shadow', 'transparent')
+  r.style.setProperty('--sidebar-active', tint + '33')
 }
 
 export function UiProvider({ children, initialLang = 'fr' }: { children: ReactNode, initialLang?: Lang }) {
@@ -634,12 +655,12 @@ export function UiProvider({ children, initialLang = 'fr' }: { children: ReactNo
   }, [theme])
 
   useLayoutEffect(() => {
-    applyAccent(accent, theme)
+    // Kept only so the stored preference survives; the tint owns the accent now.
     localStorage.setItem(ACCENT_KEY, accent)
   }, [accent, theme])
 
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty('--tint', tint)
+    applyTint(tint)
     localStorage.setItem(TINT_KEY, tint)
   }, [tint])
 
