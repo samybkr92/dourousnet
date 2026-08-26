@@ -80,7 +80,10 @@ html, body {
   width: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: overflow-x:hidden computes overflow-y to auto, making the
+     root a scroll container, which silently disables position:sticky across the
+     whole app. clip still prevents sideways scrolling. */
+  overflow-x: clip;
   font-family:var(--font);
   color:var(--text);
   background: var(--bg-gradient);

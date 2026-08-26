@@ -1,8 +1,10 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
+import { ScrollReel } from '@/components/marketing/ScrollReel'
 import './marketing.css'
 
 /* Copy, per language. The mockup ships FR/EN; Arabic follows the app's existing trio. */
@@ -165,6 +167,16 @@ function Logo({ size = 30 }: { size?: number }) {
 
 export default function HomePage() {
   const { lang, isRTL, theme, setTheme, tint, setTint, TINTS } = useUi()
+
+  /* Theme and tint are restored from localStorage in a useState initializer, so
+   * the server renders the fallback while the client's first render already has
+   * the stored value. Anything derived from them must therefore use the server's
+   * values until hydration finishes, or React reports a prop mismatch. */
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const uiTheme = mounted ? theme : 'dark'
+  const uiTint = mounted ? tint : '#9B5CFF'
+
   const L = COPY[lang as keyof typeof COPY] ?? COPY.fr
   const deck = DECK[lang as keyof typeof DECK] ?? DECK.fr
 
@@ -197,21 +209,21 @@ export default function HomePage() {
                 onClick={() => setTint(t2.c)}
                 title={t2.name}
                 aria-label={t2.name}
-                aria-pressed={tint === t2.c}
-                style={{ width: 14, height: 14, padding: 0, borderRadius: '5px 2px 5px 2px', background: t2.c, border: '1.5px solid var(--ink)', boxShadow: tint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }}
+                aria-pressed={uiTint === t2.c}
+                style={{ width: 14, height: 14, padding: 0, borderRadius: '5px 2px 5px 2px', background: t2.c, border: '1.5px solid var(--ink)', boxShadow: uiTint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }}
               />
             ))}
           </div>
 
           {/* Three themes, exactly as the mockup specifies. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, padding: 3, borderRadius: 12, ...glass }}>
-            <button onClick={() => setTheme('dark')} title="Dark" aria-label="Dark" aria-pressed={theme === 'dark'} style={themeBtn(theme === 'dark')}>
+            <button onClick={() => setTheme('dark')} title="Dark" aria-label="Dark" aria-pressed={uiTheme === 'dark'} style={themeBtn(uiTheme === 'dark')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" /></svg>
             </button>
-            <button onClick={() => setTheme('grey')} title="Grey" aria-label="Grey" aria-pressed={theme === 'grey'} style={themeBtn(theme === 'grey')}>
+            <button onClick={() => setTheme('grey')} title="Grey" aria-label="Grey" aria-pressed={uiTheme === 'grey'} style={themeBtn(uiTheme === 'grey')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" /></svg>
             </button>
-            <button onClick={() => setTheme('light')} title="Light" aria-label="Light" aria-pressed={theme === 'light'} style={themeBtn(theme === 'light')}>
+            <button onClick={() => setTheme('light')} title="Light" aria-label="Light" aria-pressed={uiTheme === 'light'} style={themeBtn(uiTheme === 'light')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" /></svg>
             </button>
           </div>
@@ -291,85 +303,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── The 20-second reel ─────────────────────────────── */}
+      {/* ── The scroll-driven reel ─────────────────────────
+          Scroll position scrubs the three scenes; see ScrollReel. */}
       <section style={{ maxWidth: 1240, margin: '78px auto 0', padding: '0 32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 26 }}>
+        <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--tint)', marginBottom: 8 }}>{L.reelKicker}</div>
           <h2 className="script" style={{ fontSize: 'clamp(40px,5.6vw,78px)', lineHeight: 1, margin: 0 }}>{L.reelTitle}</h2>
         </div>
-
-        <div style={{ position: 'relative', maxWidth: 920, margin: '0 auto', transformStyle: 'preserve-3d', animation: 'dnTilt 18s ease-in-out infinite' }}>
-          <div style={{ position: 'absolute', inset: '14px 6px -18px', borderRadius: 26, background: 'radial-gradient(60% 70% at 50% 60%, var(--tint), transparent 72%)', filter: 'blur(34px)', animation: 'dnGlowPulse 6s ease-in-out infinite', pointerEvents: 'none' }} />
-
-          <div style={{ position: 'relative', border: '2.5px solid var(--ink)', borderRadius: 20, background: 'var(--surface)', boxShadow: '8px 10px 0 0 var(--ink)', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '11px 15px', borderBottom: '1.5px solid var(--line)' }}>
-              {['var(--pink)', 'var(--amber)', 'var(--mint)'].map((c) => (
-                <span key={c} style={{ width: 9, height: 9, borderRadius: '50%', background: c }} />
-              ))}
-              <span className="mono" style={{ marginInlineStart: 10, fontSize: 11, fontWeight: 700, color: 'var(--fg-3)' }}>dourous.net</span>
-            </div>
-
-            <div style={{ position: 'relative', height: 300, background: 'var(--bg-2)' }}>
-              {/* Scene 1 — teacher uploads */}
-              <div className="reel-1" style={{ position: 'absolute', inset: 0, padding: '26px 30px', animation: 'dnReel1 18s linear infinite' }}>
-                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--violet)', marginBottom: 6 }}>{L.s1}</div>
-                <div className="script" style={{ fontSize: 34, lineHeight: 1, marginBottom: 18 }}>{L.s1t}</div>
-                <div style={{ display: 'grid', gap: 9, maxWidth: 420 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '11px 13px', border: '1.5px solid var(--line)', borderRadius: 12, background: 'var(--surface)', animation: 'dnFileFly 18s linear infinite' }}>
-                    <span style={{ width: 26, height: 26, borderRadius: 8, background: 'var(--violet)', flexShrink: 0 }} />
-                    <span style={{ fontSize: 13, fontWeight: 700 }}>{L.s1f}</span>
-                  </div>
-                  <div style={{ padding: '11px 13px', border: '1.5px dashed var(--line-2)', borderRadius: 12, color: 'var(--fg-3)', fontSize: 12.5, fontWeight: 700 }}>{L.s1g}</div>
-                </div>
-              </div>
-
-              {/* Scene 2 — student reads */}
-              <div className="reel-2" style={{ position: 'absolute', inset: 0, padding: '26px 30px', animation: 'dnReel2 18s linear infinite' }}>
-                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--mint)', marginBottom: 6 }}>{L.s2}</div>
-                <div className="script" style={{ fontSize: 34, lineHeight: 1, marginBottom: 20 }}>{L.s2t}</div>
-                <div style={{ maxWidth: 460 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 12, fontWeight: 700, color: 'var(--fg-3)', marginBottom: 8, whiteSpace: 'nowrap' }}>
-                    <span>{L.s1f.split('—')[0].trim()}</span><span>74%</span>
-                  </div>
-                  <div style={{ height: 10, borderRadius: 6, background: 'var(--line)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', borderRadius: 6, background: 'var(--mint)', animation: 'dnFill 18s ease-in-out infinite' }} />
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-                    {[L.s2a, L.s2b].map((x) => (
-                      <span key={x} style={{ padding: '6px 11px', border: '1.5px solid var(--line)', borderRadius: 999, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', color: 'var(--fg-2)' }}>{x}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Scene 3 — flashcard flips, streak ticks over */}
-              <div className="reel-3" style={{ position: 'absolute', inset: 0, padding: '26px 30px', animation: 'dnReel3 18s linear infinite' }}>
-                <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--pink)', marginBottom: 6 }}>{L.s3}</div>
-                <div className="script" style={{ fontSize: 34, lineHeight: 1, marginBottom: 20 }}>{L.s3t}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-                  <div style={{ perspective: 900 }}>
-                    <div style={{ width: 186, height: 104, transformStyle: 'preserve-3d', position: 'relative', animation: 'dnFlip 18s cubic-bezier(.6,0,.3,1) infinite' }}>
-                      <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', border: '2px solid var(--ink)', borderRadius: 14, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, textAlign: 'center', padding: 10 }}>{L.q}</div>
-                      <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', border: '2px solid var(--ink)', borderRadius: 14, background: 'var(--mint)', color: '#06150F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, textAlign: 'center', padding: 10 }}>{L.a}</div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div className="script" style={{ height: 56, overflow: 'hidden', fontSize: 52, lineHeight: '56px', color: 'var(--pink)' }}>
-                      <div style={{ animation: 'dnTick 18s cubic-bezier(.5,0,.2,1) infinite' }}><div>7</div><div>8</div></div>
-                    </div>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--fg-2)', maxWidth: 90 }}>{L.streak}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* The cursor that drives the whole reel. */}
-              <div className="reel-cursor" style={{ position: 'absolute', top: 0, insetInlineStart: 0, pointerEvents: 'none', animation: 'dnCursor 18s cubic-bezier(.45,0,.25,1) infinite' }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--fg)" stroke="var(--bg)" strokeWidth="1.4"><path d="M5 3l13 8.5-5.4.9 3 6.2-2.6 1.3-3-6.2-3.4 3.6z" /></svg>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
+
+      <ScrollReel label={L.reelTitle} copy={L} />
 
       {/* ── Subject ticker ─────────────────────────────────── */}
       <section id="subjects" style={{ maxWidth: 1240, margin: '60px auto 0', padding: '0 32px' }}>

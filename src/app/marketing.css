@@ -55,7 +55,10 @@ html[data-theme="light"] .dn {
   font-family:'Patrick Hand','Shantell Sans',ui-rounded,'Segoe UI',system-ui,sans-serif;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
+  /* clip, not hidden: overflow-x:hidden computes overflow-y to auto, which makes
+     this a scroll container and breaks position:sticky in every descendant
+     (the pinned reel and the "how it works" column both rely on it). */
+  overflow-x:clip;
 }
 
 .dn *,.dn *::before,.dn *::after{box-sizing:border-box}
@@ -100,32 +103,6 @@ html[data-theme="light"] .dn {
 @keyframes dnMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes dnGlowPulse{0%,100%{opacity:.32}50%{opacity:.62}}
 
-/* The 20-second demo reel: three scenes cross-fading on one 18s clock. */
-@keyframes dnReel1{0%,4%{opacity:0}8%,30%{opacity:1}34%,100%{opacity:0}}
-@keyframes dnReel2{0%,34%{opacity:0}38%,62%{opacity:1}66%,100%{opacity:0}}
-@keyframes dnReel3{0%,66%{opacity:0}70%,94%{opacity:1}98%,100%{opacity:0}}
-@keyframes dnCursor{
-  0%,8%{transform:translate(28px,120px)}
-  18%{transform:translate(210px,68px)}
-  26%,34%{transform:translate(214px,72px) scale(.86)}
-  44%{transform:translate(430px,160px)}
-  58%,66%{transform:translate(300px,214px)}
-  78%{transform:translate(150px,120px)}
-  100%{transform:translate(28px,120px)}
-}
-@keyframes dnFileFly{
-  0%,8%{opacity:0;transform:translate(-40px,26px) rotate(-8deg) scale(.8)}
-  20%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
-  30%{opacity:1}
-  34%,100%{opacity:0}
-}
-@keyframes dnFill{0%,38%{width:8%}60%,66%{width:74%}100%{width:74%}}
-@keyframes dnTick{0%,66%{transform:translateY(0)}74%,100%{transform:translateY(-56px)}}
-@keyframes dnFlip{0%,70%{transform:rotateY(0deg)}84%,100%{transform:rotateY(180deg)}}
-@keyframes dnTilt{
-  0%,100%{transform:perspective(1600px) rotateY(-7deg) rotateX(3deg) translateZ(0)}
-  50%{transform:perspective(1600px) rotateY(7deg) rotateX(-2deg) translateZ(24px)}
-}
 
 /* ── Hero deck: a real 3D scene, using the mockup's per-card yaw/depth ── */
 .dn .deck{
@@ -168,9 +145,8 @@ html[data-theme="light"] .dn {
     animation-iteration-count:1 !important;
     transition-duration:.001ms !important;
   }
-  /* The reel has no static fallback frame, so pin it to scene one. */
-  .dn .reel-2,.dn .reel-3,.dn .reel-cursor{display:none}
-  .dn .reel-1{opacity:1 !important}
+  /* ScrollReel skips its transforms under reduced motion (see the component);
+     scene cross-fades stay, since they convey the content rather than motion. */
 }
 
 /* ── Responsive: no horizontal scrolling on any device ────────────── */

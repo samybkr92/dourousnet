@@ -5,6 +5,7 @@ node_modules/
 
 # Next.js
 /.next/
+.next-stale-*/
 /out/
 
 # Production
@@ -32,3 +33,10 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Agent skills (installed tooling, not project code)
+.agents/
+
+# Skill tooling installed by `npx skills add` (symlinks into .agents/)
+.claude/skills/
+skills-lock.json
