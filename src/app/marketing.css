@@ -1,0 +1,201 @@
+/*
+ * Dourous-Net marketing surface.
+ *
+ * Ported from the Claude Design mockup (Dourous-Net.dc.html). Tokens are scoped
+ * to `.dn` rather than :root because the dashboard's own globals.css already
+ * defines --bg / --surface with different meanings; scoping keeps the two
+ * systems from colliding while the app is migrated screen by screen.
+ *
+ * Theme variants follow <html data-theme>, which UiContext already sets.
+ * Dark is the base (the mockup's :root), matching the design's intent.
+ */
+
+.dn {
+  --bg:#0B0E13; --bg-2:#11151C; --surface:#161B24; --raised:#1C222D;
+  --fg:#F3F1EA; --fg-2:#ABB1BE; --fg-3:#6D7380;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.2);
+  --grid-line:rgba(255,255,255,.07);
+  --pink:#FF2E88; --mint:#00F5A0; --sky:#00D4FF; --violet:#9B5CFF; --amber:#FFD400; --coral:#FF6B2C;
+  --accent:#00F5A0; --ink:#05060A;
+  --glass-bg:#15171B; --glass-bg-2:#101216; --glass-border:rgba(255,255,255,.12);
+  --tint:#9B5CFF;
+}
+
+html[data-theme="grey"] .dn {
+  --bg:#7C7F85; --bg-2:#75787E; --surface:#86898F; --raised:#93969C;
+  --fg:#0D0E10; --fg-2:#26282C; --fg-3:#44464A;
+  --line:rgba(0,0,0,.16); --line-2:rgba(0,0,0,.28);
+  --grid-line:rgba(0,0,0,.12);
+  --pink:#E01E6E; --mint:#00A86B; --sky:#0080D6; --violet:#6B25E6; --amber:#E5A500; --coral:#E64E14;
+  --accent:#00A86B; --ink:#0B0C11;
+  --glass-bg:#8B8E94; --glass-bg-2:#7F8288; --glass-border:rgba(0,0,0,.16);
+}
+
+html[data-theme="light"] .dn {
+  --bg:#F4EFE3; --bg-2:#ECE5D2; --surface:#FFFDF8; --raised:#FFFFFF;
+  --fg:#181B14; --fg-2:#4E5245; --fg-3:#878C79;
+  --line:rgba(20,23,15,.14); --line-2:rgba(20,23,15,.26);
+  --grid-line:rgba(20,23,15,.10);
+  --pink:#FF1F7A; --mint:#00C97F; --sky:#0093E9; --violet:#7A2BFF; --amber:#FFB800; --coral:#FF5A1F;
+  --accent:#00C97F; --ink:#0A0B10;
+  --glass-bg:#FFFFFF; --glass-bg-2:#EFEDE6; --glass-border:rgba(20,23,15,.14);
+}
+
+.dn {
+  --accent-soft:color-mix(in srgb, var(--accent) 18%, transparent);
+  --grid:repeating-linear-gradient(0deg, transparent 0 35px, var(--grid-line) 35px 36px),
+         repeating-linear-gradient(90deg, transparent 0 35px, var(--grid-line) 35px 36px);
+
+  position:relative;
+  min-height:100vh;
+  background-color:var(--bg);
+  background-image:var(--grid);
+  background-attachment:fixed;
+  color:var(--fg);
+  font-family:'Patrick Hand','Shantell Sans',ui-rounded,'Segoe UI',system-ui,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+.dn *,.dn *::before,.dn *::after{box-sizing:border-box}
+.dn a{color:var(--accent);text-decoration:none}
+.dn a:hover{color:var(--fg)}
+.dn button{font-family:inherit;font-size:inherit;color:inherit}
+.dn ::selection{background:var(--pink);color:#14170F}
+
+/* Display face, used for every oversized heading in the mockup. */
+.dn .script{font-family:'Caveat','Shantell Sans',cursive;font-weight:700}
+.dn .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+
+/* ── Arcade chrome: hard ink borders + offset shadows ─────────────── */
+.dn .btn{
+  border:2.5px solid var(--ink);
+  box-shadow:4px 4px 0 0 var(--ink);
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+.dn .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 var(--ink)}
+.dn .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 0 var(--ink)}
+.dn .btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.dn .card{
+  border:2.5px solid var(--ink);
+  box-shadow:5px 5px 0 0 var(--ink), 10px 10px 0 0 color-mix(in srgb, var(--tint) 45%, transparent);
+  transition:transform .16s cubic-bezier(.2,1.4,.4,1), box-shadow .16s ease;
+}
+.dn .card:hover{
+  transform:translate(-3px,-3px);
+  box-shadow:8px 8px 0 0 var(--ink), 15px 15px 0 0 color-mix(in srgb, var(--tint) 72%, transparent);
+}
+
+.dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--tint) 34%, transparent)}
+.dn h2,.dn h3{text-shadow:2px 2px 0 color-mix(in srgb, var(--ink) 45%, transparent)}
+.dn h1 span span{text-shadow:none}
+
+/* ── Motion ───────────────────────────────────────────────────────── */
+@keyframes dnRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dnFloat{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-6px) rotate(var(--r,0deg))}}
+@keyframes dnMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes dnGlowPulse{0%,100%{opacity:.32}50%{opacity:.62}}
+
+/* The 20-second demo reel: three scenes cross-fading on one 18s clock. */
+@keyframes dnReel1{0%,4%{opacity:0}8%,30%{opacity:1}34%,100%{opacity:0}}
+@keyframes dnReel2{0%,34%{opacity:0}38%,62%{opacity:1}66%,100%{opacity:0}}
+@keyframes dnReel3{0%,66%{opacity:0}70%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes dnCursor{
+  0%,8%{transform:translate(28px,120px)}
+  18%{transform:translate(210px,68px)}
+  26%,34%{transform:translate(214px,72px) scale(.86)}
+  44%{transform:translate(430px,160px)}
+  58%,66%{transform:translate(300px,214px)}
+  78%{transform:translate(150px,120px)}
+  100%{transform:translate(28px,120px)}
+}
+@keyframes dnFileFly{
+  0%,8%{opacity:0;transform:translate(-40px,26px) rotate(-8deg) scale(.8)}
+  20%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  30%{opacity:1}
+  34%,100%{opacity:0}
+}
+@keyframes dnFill{0%,38%{width:8%}60%,66%{width:74%}100%{width:74%}}
+@keyframes dnTick{0%,66%{transform:translateY(0)}74%,100%{transform:translateY(-56px)}}
+@keyframes dnFlip{0%,70%{transform:rotateY(0deg)}84%,100%{transform:rotateY(180deg)}}
+@keyframes dnTilt{
+  0%,100%{transform:perspective(1600px) rotateY(-7deg) rotateX(3deg) translateZ(0)}
+  50%{transform:perspective(1600px) rotateY(7deg) rotateX(-2deg) translateZ(24px)}
+}
+
+/* ── Hero deck: a real 3D scene, using the mockup's per-card yaw/depth ── */
+.dn .deck{
+  perspective:1400px;
+  perspective-origin:50% 40%;
+  transform-style:preserve-3d;
+}
+.dn .deck-card{
+  transform-style:preserve-3d;
+  transform:
+    translate3d(0, var(--lift,0px), var(--depth,0px))
+    rotateY(var(--yaw,0deg))
+    rotate(var(--tilt,0deg));
+  transition:transform .38s cubic-bezier(.16,1,.3,1), box-shadow .38s ease;
+  animation:dnDeckIn .7s cubic-bezier(.16,1,.3,1) var(--delay,0s) both;
+  will-change:transform;
+}
+@keyframes dnDeckIn{
+  from{opacity:0;transform:translate3d(0,60px,-260px) rotateY(var(--yaw,0deg)) rotate(var(--tilt,0deg))}
+  to{opacity:1}
+}
+/* Pull the hovered card out of the stack toward the viewer. */
+.dn .deck-card:hover{
+  transform:translate3d(0,-18px,90px) rotateY(0deg) rotate(0deg);
+  z-index:5;
+}
+/* Push the siblings back so the hovered card reads as nearer. */
+.dn .deck:hover .deck-card:not(:hover){
+  transform:
+    translate3d(0, var(--lift,0px), calc(var(--depth,0px) - 60px))
+    rotateY(var(--yaw,0deg))
+    rotate(var(--tilt,0deg))
+    scale(.96);
+  filter:saturate(.7);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .dn *,.dn *::before,.dn *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+  /* The reel has no static fallback frame, so pin it to scene one. */
+  .dn .reel-2,.dn .reel-3,.dn .reel-cursor{display:none}
+  .dn .reel-1{opacity:1 !important}
+}
+
+/* ── Responsive: no horizontal scrolling on any device ────────────── */
+@media (max-width:1024px){
+  .dn .split{grid-template-columns:1fr !important;gap:28px !important}
+  .dn .split .sticky-col{position:static !important}
+  .dn .features{grid-template-columns:repeat(2,1fr) !important}
+}
+@media (max-width:760px){
+  .dn .deck{
+    padding:28px 12px 0 !important;
+    flex-wrap:wrap !important;
+    justify-content:center !important;
+    perspective:none;
+  }
+  .dn .deck-card{
+    margin:0 !important;
+    width:min(258px,84vw) !important;
+    transform:none !important;
+    animation:none;
+  }
+  .dn .deck-card:hover{transform:translateY(-6px)}
+  .dn .deck:hover .deck-card:not(:hover){transform:none;filter:none}
+  /* The notes carry inline display:flex, which outranks a plain rule here. */
+  .dn .sticky-note{display:none !important}
+  .dn .features{grid-template-columns:1fr !important}
+  .dn .nav-links{display:none !important}
+}

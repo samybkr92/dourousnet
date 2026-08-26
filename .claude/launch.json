@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dourous-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--no-install", "next", "dev", "-p", "3000"],
+      "port": 3000
+    }
+  ]
+}

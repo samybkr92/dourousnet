@@ -1,0 +1,146 @@
+import { hairSet } from './hair'
+import { Beard } from './beards'
+import { Face } from './faces'
+import {
+  INK,
+  STROKE,
+  shade,
+  hashSeed,
+  SKIN_TONES,
+  HAIR_COLORS,
+  SHIRT_COLORS,
+  HAT_COLORS,
+  EXPRESSIONS,
+  BEARDS,
+  type Gender,
+  type Expression,
+  type BeardId,
+} from './palette'
+
+export type AvatarConfig = {
+  gender: Gender
+  /** Index into the gender's hair set. */
+  hairIdx: number
+  expression: Expression
+  beard: BeardId
+  skinC: string
+  hairC: string
+  shirtC: string
+  hatC: string
+}
+
+export const DEFAULT_AVATAR: AvatarConfig = {
+  gender: 'boy',
+  hairIdx: 0,
+  expression: 'calm',
+  beard: '',
+  skinC: '#EFC08F',
+  hairC: '#241813',
+  shirtC: '#0080D6',
+  hatC: '#0080D6',
+}
+
+/**
+ * Derive a stable character from any string (user id, teacher name, seed).
+ * Same input always yields the same face, so lists don't reshuffle on re-render.
+ */
+export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
+  const h = hashSeed(seed)
+  const g: Gender = gender ?? (h % 2 === 0 ? 'boy' : 'girl')
+  const styles = hairSet(g)
+  return {
+    gender: g,
+    hairIdx: Math.floor(h / 7) % styles.length,
+    expression: EXPRESSIONS[Math.floor(h / 13) % EXPRESSIONS.length].v,
+    // Only men get facial hair, and only some of them.
+    beard: g === 'boy' && h % 5 < 2 ? BEARDS[1 + (Math.floor(h / 17) % (BEARDS.length - 1))].v : '',
+    skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
+    hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
+    shirtC: SHIRT_COLORS[Math.floor(h / 31) % SHIRT_COLORS.length],
+    hatC: HAT_COLORS[Math.floor(h / 37) % HAT_COLORS.length],
+  }
+}
+
+/** The shared head silhouette every other part is aligned against. */
+const HEAD_PATH =
+  'M 60 22.4 C 74.2 22.4 85 33.6 85 50.6 C 85 68.4 74.2 81.6 60 81.6 C 45.8 81.6 35 68.4 35 50.6 C 35 33.6 45.8 22.4 60 22.4 Z'
+
+export type AvatarProps = Partial<AvatarConfig> & {
+  size?: number
+  /** Circular background disc behind the character. */
+  bg?: string
+  className?: string
+  /** Accessible label; falls back to decorative when omitted. */
+  title?: string
+}
+
+export function Avatar({
+  size = 96,
+  bg,
+  className,
+  title,
+  ...cfgIn
+}: AvatarProps) {
+  const cfg: AvatarConfig = { ...DEFAULT_AVATAR, ...cfgIn }
+  const styles = hairSet(cfg.gender)
+  const style = styles[Math.min(Math.max(cfg.hairIdx, 0), styles.length - 1)]
+
+  // Covered styles (turban / hijab / beanie) take the hat colour.
+  const hairFill = style.usesHat ? cfg.hatC : cfg.hairC
+  const hairDark = shade(hairFill, 0.32)
+  const skinDark = shade(cfg.skinC, 0.16)
+  const shirtDark = shade(cfg.shirtC, 0.22)
+
+  const edge = { stroke: INK, strokeWidth: STROKE, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
+
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      width={size}
+      height={size}
+      className={className}
+      role={title ? 'img' : 'presentation'}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      shapeRendering="geometricPrecision"
+    >
+      {bg && <circle cx={60} cy={60} r={60} fill={bg} />}
+
+      {/* 1 — hair that falls behind the head and shoulders */}
+      {style.back?.(hairFill, hairDark)}
+
+      {/* 2 — neck, tucked under the jaw */}
+      <path d="M 52.6 68 H 67.4 V 88 Q 60 93 52.6 88 Z" fill={cfg.skinC} {...edge} />
+      <path d="M 53.4 71 Q 60 78 66.6 71" stroke={skinDark} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.75} />
+
+      {/* 3 — shoulders */}
+      <path d="M 15.5 120 C 15.5 101.5 29.5 90.5 44 87.5 L 76 87.5 C 90.5 90.5 104.5 101.5 104.5 120 Z" fill={cfg.shirtC} {...edge} />
+      {/* Collar */}
+      <path d="M 47.5 88.4 Q 60 99.5 72.5 88.4" fill={shirtDark} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+
+      {/* 4 — long hair falling in front of the shirt, so length actually reads */}
+      {style.overShoulder?.(hairFill, hairDark)}
+
+      {/* 5 — ears (behind hair, so covered styles hide them naturally) */}
+      <g fill={cfg.skinC} {...edge}>
+        <ellipse cx={34.6} cy={55} rx={4.6} ry={6} />
+        <ellipse cx={85.4} cy={55} rx={4.6} ry={6} />
+      </g>
+
+      {/* 6 — head */}
+      <path d={HEAD_PATH} fill={cfg.skinC} {...edge} />
+
+      {/* 7 — facial hair, under the face so the mouth stays readable */}
+      <Beard id={cfg.beard} color={hairDark} />
+
+      {/* 8 — features */}
+      <Face expression={cfg.expression} />
+
+      {/* 9 — hairline and headwear, over the forehead */}
+      {style.front(hairFill, hairDark)}
+    </svg>
+  )
+}
+
+export { hairSet }
+export * from './palette'
