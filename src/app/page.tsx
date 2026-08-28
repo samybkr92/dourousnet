@@ -207,13 +207,13 @@ export default function HomePage() {
           {/* Language. The landing had no switcher, so English was unreachable
               until after sign-in. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, ...glass }}>
-            {(['fr', 'en', 'ar'] as const).map((l) => (
+            {(['fr', 'en'] as const).map((l) => (
               <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
                 title={l === 'fr' ? 'Français' : l === 'en' ? 'English' : 'العربية'}
                 style={{ padding: '6px 9px', border: 'none', borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
                   color: (mounted ? lang === l : l === 'fr') ? 'var(--tint-fg)' : 'var(--fg-2)',
                   background: (mounted ? lang === l : l === 'fr') ? 'var(--tint)' : 'transparent' }}>
-                {l === 'ar' ? 'ع' : l.toUpperCase()}
+                {l.toUpperCase()}
               </button>
             ))}
           </div>

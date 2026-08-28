@@ -9,7 +9,15 @@ type SupabaseSession = {
 
 function mustEnv(name: string) {
   const v = process.env[name]
-  if (!v) throw new Error(`Missing env: ${name}`)
+  if (!v) {
+    // A bare "Missing env" surfaced as an opaque 500 on every sign-in. Name the
+    // exact fix instead, since this is the one step that cannot be automated.
+    throw new Error(
+      `${name} is not set. Add it to .env.local (local) and to Vercel → ` +
+      `Settings → Environment Variables (production). The anon key is at ` +
+      `Supabase → Project Settings → API → "anon public".`,
+    )
+  }
   return v
 }
 

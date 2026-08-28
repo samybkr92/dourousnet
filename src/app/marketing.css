@@ -61,7 +61,7 @@ html[data-theme="light"] .dn {
   background-image:var(--grid);
   background-attachment:scroll; /* `fixed` repaints the full grid every scroll frame */
   color:var(--fg);
-  font-family:'Patrick Hand','Shantell Sans','Cairo',ui-rounded,system-ui,sans-serif;
+  font-family:'Kalam','Patrick Hand','Cairo',ui-rounded,system-ui,sans-serif;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
   /* clip, not hidden: overflow-x:hidden computes overflow-y to auto, which makes
@@ -129,9 +129,11 @@ html[data-theme="light"] .dn {
   z-index:2;
 }
 .dn .card:hover{
-  transform:rotate(0deg) translateY(-5px);
-  box-shadow:5px 8px 0 -1px var(--ink);
+  transform:rotate(-.35deg) translateY(-6px);
+  box-shadow:5px 9px 0 -1px var(--ink),
+             0 0 30px -8px color-mix(in srgb, var(--tint) 60%, transparent);
 }
+.dn .card:nth-child(even):hover{transform:rotate(.45deg) translateY(-6px)}
 
 
 .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--tint) 34%, transparent)}
