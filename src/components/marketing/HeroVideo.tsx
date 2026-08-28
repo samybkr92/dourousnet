@@ -20,6 +20,16 @@ import { useEffect, useRef } from 'react'
  * Motion: scroll drives the playhead rather than a timer, so the ribbons morph
  * with the page instead of looping. Under reduced motion it holds one frame.
  */
+/**
+ * Where the clip starts, in seconds.
+ *
+ * The footage opens on a flat, tilted ellipse — its weakest frame — and only
+ * resolves into a full centred spiral around 2.6s. Starting there and wrapping
+ * puts the strongest shape on first paint, which is what a visitor sees before
+ * they scroll at all. Change this one number to pick a different entry frame.
+ */
+const START_AT = 2.6
+
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -37,7 +47,7 @@ export function HeroVideo() {
     const onMeta = () => {
       v.pause()
       if (reduced) {
-        try { v.currentTime = v.duration * 0.35 } catch {}
+        try { v.currentTime = START_AT } catch {}
       }
     }
     v.addEventListener('loadedmetadata', onMeta)
@@ -49,7 +59,8 @@ export function HeroVideo() {
       if (Math.abs(target - current) <= 0.002) current = target
 
       if (v.readyState >= 2 && Number.isFinite(v.duration)) {
-        const t = current * v.duration
+        // Wrap so the clip still plays its full length, just phase-shifted.
+        const t = (START_AT + current * v.duration) % v.duration
         if (Math.abs(v.currentTime - t) > 0.02) {
           try { v.currentTime = t } catch {}
         }
