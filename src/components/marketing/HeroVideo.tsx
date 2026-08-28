@@ -39,14 +39,14 @@ export function HeroVideo() {
         loop
         playsInline
         preload="metadata"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.18 }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }}
       />
       {/* Scrim: the footage is warm and bright, the headline sits on top. */}
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'radial-gradient(58% 52% at 50% 38%, transparent, var(--bg) 72%)',
+        background: 'radial-gradient(72% 62% at 50% 40%, transparent, var(--bg) 88%)',
       }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 0.55 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 0.18 }} />
     </div>
   )
 }
