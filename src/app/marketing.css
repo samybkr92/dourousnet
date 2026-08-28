@@ -399,3 +399,24 @@ html:not([data-theme]) .dn .card h3::after {
 @supports not (backdrop-filter: blur(1px)) {
   .dn .card, .dn .deck-card, .dn > header { background:var(--surface) !important; }
 }
+
+/* ── Backdrop strength per theme ──────────────────────────────────
+   The clip was tuned against the near-black ground. At that strength on the
+   pale and grey grounds it tinted the whole page and the text lost contrast,
+   so both grounds get far less footage and a heavier scrim. */
+.dn { --backdrop-video: .42; --backdrop-scrim: .55; }
+html[data-theme="light"] .dn { --backdrop-video: .16; --backdrop-scrim: .82; }
+html[data-theme="grey"]  .dn { --backdrop-video: .20; --backdrop-scrim: .78; }
+
+/* ── Big title: thin outline in the chosen tint ───────────────────
+   paint-order keeps the stroke behind the fill, so the letterforms stay at
+   full weight instead of being eaten from both sides. */
+.dn .hero-title .ht-word,
+.dn .hero-title .ht-highlight > span:last-child {
+  -webkit-text-stroke: 1.1px color-mix(in srgb, var(--tint) 85%, transparent);
+  paint-order: stroke fill;
+}
+@media (max-width: 700px) {
+  .dn .hero-title .ht-word,
+  .dn .hero-title .ht-highlight > span:last-child { -webkit-text-stroke-width: .8px; }
+}

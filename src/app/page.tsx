@@ -313,11 +313,11 @@ export default function HomePage() {
             })}
 
             {/* Sticky notes. The teacher note carries his actual character. */}
-            <div className="sticky-note" style={{ position: 'absolute', top: 28, insetInlineEnd: 0, zIndex: 8, display: 'flex', alignItems: 'center', gap: 9, padding: '10px 14px', background: '#E03A3A', color: '#FFF3F1', borderRadius: '16px 4px 16px 4px', transform: 'rotate(5deg)', animation: 'dnFloat 5s ease-in-out infinite', ['--r' as string]: '5deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
+            <div className="sticky-note" style={{ position: 'absolute', top: 28, insetInlineEnd: 0, zIndex: 8, display: 'flex', alignItems: 'center', gap: 9, padding: '10px 14px', background: 'var(--raised)', color: 'var(--fg)', border: '1.5px solid color-mix(in srgb, var(--fg) 22%, transparent)', borderRadius: '16px 4px 16px 4px', transform: 'rotate(5deg)', animation: 'dnFloat 5s ease-in-out infinite', ['--r' as string]: '5deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
               <Avatar {...seedAvatar('Amine Belkacem', 'boy')} size={38} />
               <span className="script" style={{ fontSize: 15, lineHeight: 1.25, textAlign: 'start' }}>{L.newFrom}<br />M. Belkacem!</span>
             </div>
-            <div className="sticky-note" style={{ position: 'absolute', insetInlineStart: 0, bottom: 8, zIndex: 8, padding: '12px 16px', background: '#7A4A2B', color: '#FFF1E4', borderRadius: '4px 16px 4px 16px', transform: 'rotate(-4deg)', animation: 'dnFloat 4.4s .4s ease-in-out infinite', ['--r' as string]: '-4deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
+            <div className="sticky-note" style={{ position: 'absolute', insetInlineStart: 0, bottom: 8, zIndex: 8, padding: '12px 16px', background: 'var(--raised)', color: 'var(--fg)', border: '1.5px solid color-mix(in srgb, var(--fg) 22%, transparent)', borderRadius: '4px 16px 4px 16px', transform: 'rotate(-4deg)', animation: 'dnFloat 4.4s .4s ease-in-out infinite', ['--r' as string]: '-4deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
               <span className="script" style={{ fontSize: 15, lineHeight: 1.25 }}>7 {L.streakNote}<br />{L.keepGoing}</span>
             </div>
           </div>

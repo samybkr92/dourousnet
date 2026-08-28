@@ -123,10 +123,10 @@ export function HeroVideo() {
         muted
         playsInline
         preload="auto"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.42 }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 'var(--backdrop-video, .42)' as unknown as number }}
       />
       {/* Keeps text legible over the brightest ribbons. */}
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 0.55 }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 'var(--backdrop-scrim, .55)' as unknown as number }} />
     </div>
   )
 }
