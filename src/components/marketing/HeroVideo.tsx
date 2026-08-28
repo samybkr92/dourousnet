@@ -15,6 +15,26 @@ import { useEffect, useRef } from 'react'
  * Motion: scroll drives the playhead rather than a timer, so the ribbons morph
  * with the page instead of looping. Under reduced motion it holds one frame.
  */
+
+/** Hue angle (0-360) of a #rrggbb colour. */
+function hueOf(hex: string): number {
+  const h = hex.replace('#', '')
+  if (h.length < 6) return 0
+  const r = parseInt(h.slice(0, 2), 16) / 255
+  const g = parseInt(h.slice(2, 4), 16) / 255
+  const b = parseInt(h.slice(4, 6), 16) / 255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  if (d === 0) return 0
+  let deg: number
+  if (max === r) deg = ((g - b) / d) % 6
+  else if (max === g) deg = (b - r) / d + 2
+  else deg = (r - g) / d + 4
+  return (deg * 60 + 360) % 360
+}
+
+/** Hue sepia() produces before rotation. */
+const SEPIA_HUE = 35
+
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -25,6 +45,17 @@ export function HeroVideo() {
     if (!v || !s) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Colourise by rotating the sepia hue onto the chosen tint. Doing it in the
+    // filter chain keeps black black, so the page ground stays its own colour —
+    // a full-bleed tint plane stained the whole background instead.
+    const applyHue = () => {
+      const tint = getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF'
+      s.style.setProperty('--tint-rotate', `${(hueOf(tint) - SEPIA_HUE + 360) % 360}deg`)
+    }
+    applyHue()
+    const tintWatch = new MutationObserver(applyHue)
+    tintWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
     let frame = 0
     let target = 0
     let current = 0
@@ -36,7 +67,7 @@ export function HeroVideo() {
       }
     }
     v.addEventListener('loadedmetadata', onMeta)
-    if (reduced) return () => v.removeEventListener('loadedmetadata', onMeta)
+    if (reduced) return () => { tintWatch.disconnect(); v.removeEventListener('loadedmetadata', onMeta) }
 
     const tick = () => {
       frame = 0
@@ -66,6 +97,7 @@ export function HeroVideo() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
+      tintWatch.disconnect()
       v.removeEventListener('loadedmetadata', onMeta)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
@@ -102,13 +134,7 @@ export function HeroVideo() {
             opacity: 'var(--backdrop-strength, .9)' as unknown as number,
           }}
         />
-        <div
-          style={{
-            position: 'absolute', inset: 0,
-            background: 'var(--tint)',
-            mixBlendMode: 'var(--backdrop-tint-blend, multiply)' as React.CSSProperties['mixBlendMode'],
-          }}
-        />
+
       </div>
 
       {/* The .dn grid lives on the page background, which this layer covers. */}
