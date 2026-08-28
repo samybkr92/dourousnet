@@ -44,7 +44,7 @@ const COPY = {
     finalLede: 'Compte gratuit. Les cours de votre prof sont sûrement déjà là.',
     finalBtn: 'Créer un compte gratuit',
     alreadyHere: 'Déjà sur Dourous-Net',
-    newFrom: 'Nouveau de', keepGoing: 'continuez ✦', streakNote: 'jours de série !',
+    newFrom: 'Nouveau cours publié ✦', keepGoing: 'continuez ✦', streakNote: 'jours de série !',
   },
   en: {
     how: 'How it works', subjects: 'Subjects', teachers: 'Teachers',
@@ -78,7 +78,7 @@ const COPY = {
     finalLede: "Free account. Your teacher's lessons are probably already here.",
     finalBtn: 'Create free account',
     alreadyHere: 'Already on Dourous-Net',
-    newFrom: 'New from', keepGoing: 'keep it going ✦', streakNote: 'day streak!',
+    newFrom: 'New lesson published ✦', keepGoing: 'keep it going ✦', streakNote: 'day streak!',
   },
   ar: {
     how: 'كيف يعمل', subjects: 'المواد', teachers: 'الأساتذة',
@@ -112,7 +112,7 @@ const COPY = {
     finalLede: 'حساب مجاني. دروس أستاذك على الأرجح هنا already.',
     finalBtn: 'أنشئ حساباً مجانياً',
     alreadyHere: 'موجودون على دروس نت',
-    newFrom: 'جديد من', keepGoing: 'واصل ✦', streakNote: 'يوم متتالٍ!',
+    newFrom: 'درس جديد نُشر ✦', keepGoing: 'واصل ✦', streakNote: 'يوم متتالٍ!',
   },
 } as const
 
@@ -187,8 +187,8 @@ export default function HomePage() {
   const themeBtn = (active: boolean) => ({
     width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
     border: 'none', borderRadius: 9, cursor: 'pointer',
-    color: active ? 'var(--ink)' : 'var(--fg-2)',
-    background: active ? 'var(--fg)' : 'transparent',
+    color: active ? 'var(--tint-fg)' : 'var(--fg-2)',
+    background: active ? 'var(--tint)' : 'transparent',
   })
 
   return (
@@ -315,7 +315,7 @@ export default function HomePage() {
             {/* Sticky notes. The teacher note carries his actual character. */}
             <div className="sticky-note" style={{ position: 'absolute', top: 28, insetInlineEnd: 0, zIndex: 8, display: 'flex', alignItems: 'center', gap: 9, padding: '10px 14px', background: 'var(--raised)', color: 'var(--fg)', border: '1.5px solid color-mix(in srgb, var(--fg) 22%, transparent)', borderRadius: '16px 4px 16px 4px', transform: 'rotate(5deg)', animation: 'dnFloat 5s ease-in-out infinite', ['--r' as string]: '5deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
               <Avatar {...seedAvatar('Amine Belkacem', 'boy')} size={38} />
-              <span className="script" style={{ fontSize: 15, lineHeight: 1.25, textAlign: 'start' }}>{L.newFrom}<br />M. Belkacem!</span>
+              <span className="script" style={{ fontSize: 15, lineHeight: 1.25, textAlign: 'start' }}>{L.newFrom}</span>
             </div>
             <div className="sticky-note" style={{ position: 'absolute', insetInlineStart: 0, bottom: 8, zIndex: 8, padding: '12px 16px', background: 'var(--raised)', color: 'var(--fg)', border: '1.5px solid color-mix(in srgb, var(--fg) 22%, transparent)', borderRadius: '4px 16px 4px 16px', transform: 'rotate(-4deg)', animation: 'dnFloat 4.4s .4s ease-in-out infinite', ['--r' as string]: '-4deg', boxShadow: '0 14px 30px -16px rgba(0,0,0,.5)' }}>
               <span className="script" style={{ fontSize: 15, lineHeight: 1.25 }}>7 {L.streakNote}<br />{L.keepGoing}</span>

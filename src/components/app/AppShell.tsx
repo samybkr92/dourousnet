@@ -120,7 +120,7 @@ export function AppShell({
         <div style={{ display: 'flex', alignItems: 'center', gap: 3, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
           {(['dark', 'grey', 'light'] as const).map((t) => (
             <button key={t} onClick={() => setTheme(t)} title={t} aria-label={t} aria-pressed={uiTheme === t}
-              style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', border: 'none', borderRadius: 8, cursor: 'pointer', color: uiTheme === t ? 'var(--ink)' : 'var(--fg-2)', background: uiTheme === t ? 'var(--fg)' : 'transparent' }}>
+              style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', border: 'none', borderRadius: 8, cursor: 'pointer', color: uiTheme === t ? 'var(--tint-fg)' : 'var(--fg-2)', background: uiTheme === t ? 'var(--tint)' : 'transparent' }}>
               {t === 'dark' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" /></svg>}
               {t === 'grey' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" /></svg>}
               {t === 'light' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" /></svg>}

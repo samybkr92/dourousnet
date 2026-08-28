@@ -34,28 +34,28 @@
   --glass-bg:#15171B; --glass-bg-2:#101216; --glass-border:rgba(255,255,255,.12);
 }
 
-html[data-theme="light"] .dn { --glass-fill: 72%; --glass-edge: 22%; }
+html[data-theme="light"] .dn {
+  --bg:#FFFFFF; --bg-2:#F4F4F4; --surface:#FFFFFF; --raised:#FAFAFA;
+  --fg:#0A0A0A; --fg-2:#3D3D3D; --fg-3:#767676;
+  --line:rgba(0,0,0,.13); --line-2:rgba(0,0,0,.24);
+  --grid-line:rgba(0,0,0,.07);
+  --pink:#FF1F7A; --mint:#00B871; --sky:#0093E9; --violet:#7A2BFF; --amber:#E9A400; --coral:#FF5A1F;
+  --accent:#00B871; --ink:#0A0A0A;
+  --glass-bg:#FFFFFF; --glass-bg-2:#F7F7F7; --glass-border:rgba(0,0,0,.14);
+}
 html[data-theme="grey"] .dn  { --glass-fill: 64%; --glass-edge: 24%; }
 
 html[data-theme="grey"] .dn {
-  --bg:#7C7F85; --bg-2:#75787E; --surface:#86898F; --raised:#93969C;
-  --fg:#0D0E10; --fg-2:#26282C; --fg-3:#44464A;
-  --line:rgba(0,0,0,.16); --line-2:rgba(0,0,0,.28);
+  --bg:#8A8A8A; --bg-2:#828282; --surface:#969696; --raised:#A2A2A2;
+  --fg:#0D0D0D; --fg-2:#252525; --fg-3:#454545;
+  --line:rgba(0,0,0,.18); --line-2:rgba(0,0,0,.30);
   --grid-line:rgba(0,0,0,.12);
-  --pink:#E01E6E; --mint:#00A86B; --sky:#0080D6; --violet:#6B25E6; --amber:#E5A500; --coral:#E64E14;
-  --accent:#00A86B; --ink:#0B0C11;
-  --glass-bg:#8B8E94; --glass-bg-2:#7F8288; --glass-border:rgba(0,0,0,.16);
+  --pink:#D6156A; --mint:#00915E; --sky:#0072C6; --violet:#5F1FD6; --amber:#C98F00; --coral:#DC4A12;
+  --accent:#00915E; --ink:#0D0D0D;
+  --glass-bg:#9C9C9C; --glass-bg-2:#8F8F8F; --glass-border:rgba(0,0,0,.18);
 }
 
-html[data-theme="light"] .dn {
-  --bg:#F4EFE3; --bg-2:#ECE5D2; --surface:#FFFDF8; --raised:#FFFFFF;
-  --fg:#181B14; --fg-2:#4E5245; --fg-3:#878C79;
-  --line:rgba(20,23,15,.14); --line-2:rgba(20,23,15,.26);
-  --grid-line:rgba(20,23,15,.10);
-  --pink:#FF1F7A; --mint:#00C97F; --sky:#0093E9; --violet:#7A2BFF; --amber:#FFB800; --coral:#FF5A1F;
-  --accent:#00C97F; --ink:#0A0B10;
-  --glass-bg:#FFFFFF; --glass-bg-2:#EFEDE6; --glass-border:rgba(20,23,15,.14);
-}
+
 
 .dn {
   --accent-soft:color-mix(in srgb, var(--accent) 18%, transparent);
@@ -281,10 +281,10 @@ html[data-theme="light"] .dn {
    grey themes a bloom just muddies the text, so those keep flat ink. */
 html[data-theme="dark"] .dn,
 html:not([data-theme]) .dn {
-  --bg: #05070A;
-  --bg-2: #090C12;
-  --surface: #0E1218;
-  --raised: #141922;
+  --bg: #000000;
+  --bg-2: #050505;
+  --surface: #0C0C0C;
+  --raised: #151515;
   /* Pushed to full saturation so they read as marker on a board. */
   --pink: #FF2E88;
   --mint: #00FFA3;
@@ -400,13 +400,17 @@ html:not([data-theme]) .dn .card h3::after {
   .dn .card, .dn .deck-card, .dn > header { background:var(--surface) !important; }
 }
 
-/* ── Backdrop strength per theme ──────────────────────────────────
-   The clip was tuned against the near-black ground. At that strength on the
-   pale and grey grounds it tinted the whole page and the text lost contrast,
-   so both grounds get far less footage and a heavier scrim. */
-.dn { --backdrop-video: .42; --backdrop-scrim: .55; }
-html[data-theme="light"] .dn { --backdrop-video: .16; --backdrop-scrim: .82; }
-html[data-theme="grey"]  .dn { --backdrop-video: .20; --backdrop-scrim: .78; }
+/* ── Backdrop per theme ───────────────────────────────────────────
+   The clip is bright ribbons on a black field. Opacity alone cannot make that
+   read on a white page — lowering it hides the ribbons, raising it greys the
+   page with the clip's own black. Blend modes solve it properly:
+     screen   on black — the black field drops out, ribbons glow.
+     multiply on white — the ribbons print onto the page, black stays light
+                         because the scrim under it lifts the floor.
+   Grey takes screen too, since its ground is lighter than the clip's field. */
+.dn { --backdrop-video: .85; --backdrop-scrim: .30; --backdrop-blend: screen; }
+html[data-theme="light"] .dn { --backdrop-video: .55; --backdrop-scrim: .18; --backdrop-blend: multiply; }
+html[data-theme="grey"]  .dn { --backdrop-video: .70; --backdrop-scrim: .22; --backdrop-blend: screen; }
 
 /* ── Big title: thin outline in the chosen tint ───────────────────
    paint-order keeps the stroke behind the fill, so the letterforms stay at

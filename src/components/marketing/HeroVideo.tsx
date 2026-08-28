@@ -123,8 +123,11 @@ export function HeroVideo() {
         muted
         playsInline
         preload="auto"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 'var(--backdrop-video, .42)' as unknown as number }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 'var(--backdrop-video, .85)' as unknown as number, mixBlendMode: 'var(--backdrop-blend, screen)' as React.CSSProperties['mixBlendMode'] }}
       />
+      {/* The .dn grid sits on the page background, which this fixed layer covers,
+          so it is redrawn on top of the footage rather than lost behind it. */}
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'var(--grid)' }} />
       {/* Keeps text legible over the brightest ribbons. */}
       <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 'var(--backdrop-scrim, .55)' as unknown as number }} />
     </div>
