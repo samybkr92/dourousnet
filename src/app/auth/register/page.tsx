@@ -33,7 +33,7 @@ export default function RegisterPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        fullName: form.fullName,
+        full_name: form.fullName,
         email: form.email,
         password: form.password,
         role,
