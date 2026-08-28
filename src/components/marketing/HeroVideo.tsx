@@ -51,7 +51,13 @@ export function HeroVideo() {
     // a full-bleed tint plane stained the whole background instead.
     const applyHue = () => {
       const tint = getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF'
-      s.style.setProperty('--tint-rotate', `${(hueOf(tint) - SEPIA_HUE + 360) % 360}deg`)
+      // Must live on the root: --backdrop-filter is declared on .dn, and a
+      // nested var() resolves where the custom property is declared, not where
+      // it is used. Setting it on the stage left the filter falling back to
+      // 0deg — raw sepia, which is why every tint rendered orange.
+      document.documentElement.style.setProperty(
+        '--tint-rotate', `${(hueOf(tint) - SEPIA_HUE + 360) % 360}deg`,
+      )
     }
     applyHue()
     const tintWatch = new MutationObserver(applyHue)

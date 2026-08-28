@@ -418,18 +418,18 @@ html:not([data-theme]) .dn .card h3::after {
    Grey takes screen too, since its ground is lighter than the clip's field. */
 .dn {
   --backdrop-video-blend:screen;
-  --backdrop-filter:grayscale(1) sepia(1) saturate(5) hue-rotate(var(--tint-rotate,0deg)) brightness(1.05);
-  --backdrop-strength:.92;
+  --backdrop-filter:grayscale(1) sepia(1) saturate(2.6) hue-rotate(var(--tint-rotate,0deg)) brightness(1.05);
+  --backdrop-strength:.62;
 }
 html[data-theme="light"] .dn {
   --backdrop-video-blend:darken;
-  --backdrop-filter:grayscale(1) invert(1) sepia(1) saturate(6) hue-rotate(var(--tint-rotate,0deg));
-  --backdrop-strength:.6;
+  --backdrop-filter:grayscale(1) invert(1) sepia(1) saturate(2.8) hue-rotate(var(--tint-rotate,0deg));
+  --backdrop-strength:.5;
 }
 html[data-theme="grey"] .dn {
   --backdrop-video-blend:darken;
-  --backdrop-filter:grayscale(1) invert(1) sepia(1) saturate(6) hue-rotate(var(--tint-rotate,0deg));
-  --backdrop-strength:.55;
+  --backdrop-filter:grayscale(1) invert(1) sepia(1) saturate(2.8) hue-rotate(var(--tint-rotate,0deg));
+  --backdrop-strength:.45;
 }
 
 /* ── Big title: thin outline in the chosen tint ───────────────────
