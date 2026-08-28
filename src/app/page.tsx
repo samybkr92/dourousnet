@@ -193,8 +193,6 @@ export default function HomePage() {
 
   return (
     <div className="dn" dir={isRTL ? 'rtl' : 'ltr'}>
-      {/* Fixed neon backdrop, scrubbed by scroll — see HeroVideo. */}
-      <HeroVideo />
       {/* ── Header ─────────────────────────────────────────── */}
       <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: 18, padding: '12px 22px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Logo /></Link>
@@ -254,6 +252,7 @@ export default function HomePage() {
 
       {/* ── Hero ───────────────────────────────────────────── */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
+        <HeroVideo />
         <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px 32px 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
           <HeroTitle lead={L.h1a} highlight={L.h1b} />
 
