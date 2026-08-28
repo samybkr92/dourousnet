@@ -3,50 +3,95 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Ambient hero backdrop (Seedance 1.5 Pro, public/video/hero.mp4).
+ * Scroll-scrubbed neon backdrop (Seedance, public/video/neon.mp4).
  *
- * Decorative only: muted, looping, and behind a scrim so the headline keeps
- * its contrast on all three themes. Paused entirely under reduced motion and
- * whenever the tab is hidden, so it never burns battery off-screen.
+ * The clip is not looped on a timer — scroll position drives its playhead, so
+ * the ribbons morph as the page moves and never repeat on their own. Hue and
+ * saturation drift with the same progress value, so the colour of the page
+ * shifts continuously from top to bottom.
+ *
+ * Decorative: fixed behind everything, muted, and skipped entirely under
+ * reduced motion, where it holds a single still frame instead.
  */
 export function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const v = ref.current
-    if (!v) return
+    const w = wrap.current
+    if (!v || !w) return
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let frame = 0
+    let target = 0
+    let current = 0
+
+    const onMeta = () => {
       v.pause()
-      return
+      if (reduced) {
+        // A single representative frame, no motion.
+        try { v.currentTime = v.duration * 0.35 } catch {}
+      }
     }
-    // A background video that keeps decoding in a hidden tab is pure waste.
-    const onVisibility = () => {
-      if (document.hidden) v.pause()
-      else v.play().catch(() => {})
+    v.addEventListener('loadedmetadata', onMeta)
+
+    if (reduced) return () => v.removeEventListener('loadedmetadata', onMeta)
+
+    const tick = () => {
+      frame = 0
+      // Ease toward the target so a fast flick does not make the video stutter
+      // through every intermediate frame.
+      current += (target - current) * 0.28
+      if (v.readyState >= 2 && Number.isFinite(v.duration)) {
+        const t = current * v.duration
+        if (Math.abs(v.currentTime - t) > 0.02) {
+          try { v.currentTime = t } catch {}
+        }
+      }
+      // Colour drifts across the whole scroll, so the page never sits on one hue.
+      w.style.filter = `hue-rotate(${(current * 300).toFixed(1)}deg) saturate(${(1.1 + current * 0.5).toFixed(2)})`
+      if (Math.abs(target - current) > 0.002) frame = requestAnimationFrame(tick)
+      else current = target
     }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      target = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      v.removeEventListener('loadedmetadata', onMeta)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+    <div
+      ref={wrap}
+      aria-hidden="true"
+      style={{
+        position: 'fixed', inset: 0, overflow: 'hidden',
+        pointerEvents: 'none', zIndex: 0,
+        willChange: 'filter',
+      }}
+    >
       <video
         ref={ref}
-        src="/video/hero.mp4"
-        autoPlay
+        src="/video/neon.mp4"
         muted
-        loop
         playsInline
-        preload="metadata"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.22, filter: 'saturate(.4) contrast(1.15)' }}
+        preload="auto"
+        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.42 }}
       />
-      {/* Scrim: the footage is warm and bright, the headline sits on top. */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'radial-gradient(72% 62% at 50% 40%, transparent, var(--bg) 88%)',
-      }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 0.42 }} />
+      {/* Keeps text legible over the brightest ribbons. */}
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 0.55 }} />
     </div>
   )
 }

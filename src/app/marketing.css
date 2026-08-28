@@ -363,3 +363,10 @@ html:not([data-theme]) .dn .card h3::after {
 /* Deck cards keep their 3D fan; the pin would collide with the tilt. */
 .dn .deck-card::before { display: none; }
 .dn .deck-card { border-radius: 3px 16px 4px 14px; }
+
+/* The scroll-scrubbed backdrop sits at z-index 0 behind everything; page
+   content must stack above it or the ribbons paint over the text. */
+.dn > header,
+.dn > section,
+.dn > footer,
+.dn > div:not([aria-hidden="true"]) { position: relative; z-index: 1; }
