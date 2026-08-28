@@ -232,7 +232,7 @@ export default function HomePage() {
           </div>
 
           <Link href="/auth/login" className="btn" style={{ padding: '8px 15px', fontSize: 13.5, borderRadius: 12, background: 'var(--glass-bg)', color: 'var(--fg)', boxShadow: '3px 3px 0 0 var(--ink)' }}>{L.login}</Link>
-          <Link href="/auth/register" className="btn" style={{ padding: '8px 16px', fontSize: 13.5, borderRadius: 12, background: 'var(--tint)', color: '#fff', boxShadow: '3px 3px 0 0 var(--ink)' }}>{L.start}</Link>
+          <Link href="/auth/register" className="btn" style={{ padding: '8px 16px', fontSize: 13.5, borderRadius: 12, background: 'var(--tint)', color: 'var(--tint-fg)', boxShadow: '3px 3px 0 0 var(--ink)' }}>{L.start}</Link>
         </div>
       </header>
 
@@ -247,7 +247,7 @@ export default function HomePage() {
           </Reveal>
 
           <div style={{ display: 'flex', gap: 26, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-            <Link href="/auth/register" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '20px 40px', fontSize: 20, background: 'var(--tint)', color: '#fff', borderRadius: '16px 8px 16px 8px' }}>
+            <Link href="/auth/register" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '20px 40px', fontSize: 20, background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '16px 8px 16px 8px' }}>
               {L.ctaA}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
@@ -385,7 +385,7 @@ export default function HomePage() {
 
           <h2 className="script" style={{ fontSize: 'clamp(44px,6vw,72px)', lineHeight: 1, margin: '0 0 18px' }}>{L.finalTitle}</h2>
           <p style={{ fontSize: 16, color: 'var(--fg-2)', margin: '0 0 28px' }}>{L.finalLede}</p>
-          <Link href="/auth/register" className="btn" style={{ display: 'inline-block', padding: '15px 30px', fontSize: 15, background: 'var(--tint)', color: '#fff', borderRadius: '18px 8px 18px 8px' }}>{L.finalBtn}</Link>
+          <Link href="/auth/register" className="btn" style={{ display: 'inline-block', padding: '15px 30px', fontSize: 15, background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '18px 8px 18px 8px' }}>{L.finalBtn}</Link>
         </div>
       </section>
 
