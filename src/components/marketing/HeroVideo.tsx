@@ -13,6 +13,26 @@ import { useEffect, useRef } from 'react'
  * Decorative: fixed behind everything, muted, and skipped entirely under
  * reduced motion, where it holds a single still frame instead.
  */
+
+/** Hue angle (0-360) of a #rrggbb colour. */
+function hueOf(hex: string): number {
+  const h = hex.replace('#', '')
+  if (h.length < 6) return 0
+  const r = parseInt(h.slice(0, 2), 16) / 255
+  const g = parseInt(h.slice(2, 4), 16) / 255
+  const b = parseInt(h.slice(4, 6), 16) / 255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  if (d === 0) return 0
+  let deg: number
+  if (max === r) deg = ((g - b) / d) % 6
+  else if (max === g) deg = (b - r) / d + 2
+  else deg = (r - g) / d + 4
+  return (deg * 60 + 360) % 360
+}
+
+/** The clip's own dominant hue, measured off the source footage (cyan-teal). */
+const CLIP_HUE = 190
+
 export function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
@@ -26,6 +46,15 @@ export function HeroVideo() {
     let frame = 0
     let target = 0
     let current = 0
+    let tintHue = hueOf(getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF')
+
+    // The tint is written to <html> as an inline style, so watch that attribute
+    // rather than polling getComputedStyle on every animation frame.
+    const tintWatch = new MutationObserver(() => {
+      tintHue = hueOf(getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF')
+      if (!frame) frame = requestAnimationFrame(tick)
+    })
+    tintWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
 
     const onMeta = () => {
       v.pause()
@@ -49,8 +78,13 @@ export function HeroVideo() {
           try { v.currentTime = t } catch {}
         }
       }
-      // Colour drifts across the whole scroll, so the page never sits on one hue.
-      w.style.filter = `hue-rotate(${(current * 300).toFixed(1)}deg) saturate(${(1.1 + current * 0.5).toFixed(2)})`
+      // Anchor the footage to the chosen tint, then let scroll drift around it.
+      // A full 0-300 sweep ignored the tint entirely; a fixed offset with no
+      // drift made the backdrop static. +/-55 deg keeps it related but alive.
+      const base = (tintHue - CLIP_HUE + 360) % 360
+      const drift = Math.sin(current * Math.PI * 2) * 55
+      w.style.filter =
+        `hue-rotate(${(base + drift).toFixed(1)}deg) saturate(${(1.15 + current * 0.35).toFixed(2)})`
       if (Math.abs(target - current) > 0.002) frame = requestAnimationFrame(tick)
       else current = target
     }
@@ -68,6 +102,7 @@ export function HeroVideo() {
       v.removeEventListener('loadedmetadata', onMeta)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      tintWatch.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
   }, [])

@@ -158,38 +158,36 @@ html[data-theme="light"] .dn {
 
 /* ── Hero deck: a real 3D scene, using the mockup's per-card yaw/depth ── */
 .dn .deck{
-  perspective:1400px;
-  perspective-origin:50% 40%;
-  transform-style:preserve-3d;
+  /* No perspective / preserve-3d here: backdrop-filter is unreliable on an
+     element carrying a 3D transform, which broke the glass on hover. The fan
+     is done with 2D rotation instead, so the blur behaves like the other cards. */
+  display:flex;
 }
 .dn .deck-card{
-  transform-style:preserve-3d;
-  transform:
-    translate3d(0, var(--lift,0px), var(--depth,0px))
-    rotateY(var(--yaw,0deg))
-    rotate(var(--tilt,0deg));
-  transition:transform .38s cubic-bezier(.16,1,.3,1), box-shadow .38s ease;
+  transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
+  transition:transform .28s cubic-bezier(.2,1.2,.4,1), box-shadow .28s ease, border-color .28s ease;
   animation:dnDeckIn .7s cubic-bezier(.16,1,.3,1) var(--delay,0s) both;
   will-change:transform;
 }
 @keyframes dnDeckIn{
-  from{opacity:0;transform:translate3d(0,60px,-260px) rotateY(var(--yaw,0deg)) rotate(var(--tilt,0deg))}
+  from{opacity:0;transform:translateY(52px) rotate(var(--tilt,0deg))}
   to{opacity:1}
 }
-/* Pull the hovered card out of the stack toward the viewer. */
 .dn .deck-card:hover{
-  transform:translate3d(0,-18px,90px) rotateY(0deg) rotate(0deg);
+  transform:rotate(var(--tilt,0deg)) translateY(calc(var(--lift,0px) - 14px));
   z-index:5;
+  border-color:color-mix(in srgb, var(--tint) 60%, transparent) !important;
+  box-shadow:
+    0 20px 44px -18px rgba(0,0,0,.65),
+    0 0 36px -10px color-mix(in srgb, var(--tint) 60%, transparent) !important;
 }
-/* Push the siblings back so the hovered card reads as nearer. */
+/* Neighbours recede rather than being desaturated — a filter on a sibling
+   forced another compositing layer and made the blur flicker. */
 .dn .deck:hover .deck-card:not(:hover){
-  transform:
-    translate3d(0, var(--lift,0px), calc(var(--depth,0px) - 60px))
-    rotateY(var(--yaw,0deg))
-    rotate(var(--tilt,0deg))
-    scale(.96);
-  filter:saturate(.7);
+  transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px)) scale(.975);
+  opacity:.8;
 }
+
 
 @media (prefers-reduced-motion: reduce){
   .dn *,.dn *::before,.dn *::after{
