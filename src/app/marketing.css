@@ -35,24 +35,24 @@
 }
 
 html[data-theme="light"] .dn {
-  --bg:#FFFFFF; --bg-2:#F4F4F4; --surface:#FFFFFF; --raised:#FAFAFA;
-  --fg:#0A0A0A; --fg-2:#3D3D3D; --fg-3:#767676;
-  --line:rgba(0,0,0,.13); --line-2:rgba(0,0,0,.24);
-  --grid-line:rgba(0,0,0,.07);
-  --pink:#FF1F7A; --mint:#00B871; --sky:#0093E9; --violet:#7A2BFF; --amber:#E9A400; --coral:#FF5A1F;
-  --accent:#00B871; --ink:#0A0A0A;
-  --glass-bg:#FFFFFF; --glass-bg-2:#F7F7F7; --glass-border:rgba(0,0,0,.14);
+  --bg:#F4EFE3; --bg-2:#ECE5D2; --surface:#FFFDF8; --raised:#FFFFFF;
+  --fg:#181B14; --fg-2:#4E5245; --fg-3:#878C79;
+  --line:rgba(20,23,15,.14); --line-2:rgba(20,23,15,.26);
+  --grid-line:rgba(20,23,15,.10);
+  --pink:#FF1F7A; --mint:#00C97F; --sky:#0093E9; --violet:#7A2BFF; --amber:#FFB800; --coral:#FF5A1F;
+  --accent:#00C97F; --ink:#0A0B10;
+  --glass-bg:#FFFFFF; --glass-bg-2:#EFEDE6; --glass-border:rgba(20,23,15,.14);
 }
 html[data-theme="grey"] .dn  { --glass-fill: 64%; --glass-edge: 24%; }
 
 html[data-theme="grey"] .dn {
-  --bg:#8A8A8A; --bg-2:#828282; --surface:#969696; --raised:#A2A2A2;
-  --fg:#0D0D0D; --fg-2:#252525; --fg-3:#454545;
-  --line:rgba(0,0,0,.18); --line-2:rgba(0,0,0,.30);
+  --bg:#7C7F85; --bg-2:#75787E; --surface:#86898F; --raised:#93969C;
+  --fg:#0D0E10; --fg-2:#26282C; --fg-3:#44464A;
+  --line:rgba(0,0,0,.16); --line-2:rgba(0,0,0,.28);
   --grid-line:rgba(0,0,0,.12);
-  --pink:#D6156A; --mint:#00915E; --sky:#0072C6; --violet:#5F1FD6; --amber:#C98F00; --coral:#DC4A12;
-  --accent:#00915E; --ink:#0D0D0D;
-  --glass-bg:#9C9C9C; --glass-bg-2:#8F8F8F; --glass-border:rgba(0,0,0,.18);
+  --pink:#E01E6E; --mint:#00A86B; --sky:#0080D6; --violet:#6B25E6; --amber:#E5A500; --coral:#E64E14;
+  --accent:#00A86B; --ink:#0B0C11;
+  --glass-bg:#8B8E94; --glass-bg-2:#7F8288; --glass-border:rgba(0,0,0,.16);
 }
 
 
@@ -408,9 +408,9 @@ html:not([data-theme]) .dn .card h3::after {
      multiply on white — the ribbons print onto the page, black stays light
                          because the scrim under it lifts the floor.
    Grey takes screen too, since its ground is lighter than the clip's field. */
-.dn { --backdrop-video: .85; --backdrop-scrim: .30; --backdrop-blend: screen; }
-html[data-theme="light"] .dn { --backdrop-video: .55; --backdrop-scrim: .18; --backdrop-blend: multiply; }
-html[data-theme="grey"]  .dn { --backdrop-video: .70; --backdrop-scrim: .22; --backdrop-blend: screen; }
+.dn { --backdrop-scrim: .34; --backdrop-blend: screen; }
+html[data-theme="light"] .dn { --backdrop-scrim: .30; --backdrop-blend: multiply; }
+html[data-theme="grey"]  .dn { --backdrop-scrim: .30; --backdrop-blend: screen; }
 
 /* ── Big title: thin outline in the chosen tint ───────────────────
    paint-order keeps the stroke behind the fill, so the letterforms stay at

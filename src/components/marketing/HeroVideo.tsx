@@ -3,90 +3,57 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Scroll-scrubbed neon backdrop (Seedance, public/video/neon.mp4).
+ * Scroll-scrubbed backdrop, colourised to the chosen tint.
  *
- * The clip is not looped on a timer — scroll position drives its playhead, so
- * the ribbons morph as the page moves and never repeat on their own. Hue and
- * saturation drift with the same progress value, so the colour of the page
- * shifts continuously from top to bottom.
+ * Colour approach: the clip is desaturated to pure luminance, then a solid
+ * tint plane is multiplied over it. hue-rotate cannot do this — it shifts every
+ * hue by the same angle and preserves the gaps between them, so a multi-colour
+ * clip stays multi-colour and a red tint still showed pink and green ribbons.
+ * grayscale + multiply throws the original hues away entirely, so every ribbon
+ * lands on exactly one colour: the one the reader picked.
  *
- * Decorative: fixed behind everything, muted, and skipped entirely under
- * reduced motion, where it holds a single still frame instead.
+ * Motion: scroll drives the playhead rather than a timer, so the ribbons morph
+ * with the page instead of looping. Under reduced motion it holds one frame.
  */
-
-/** Hue angle (0-360) of a #rrggbb colour. */
-function hueOf(hex: string): number {
-  const h = hex.replace('#', '')
-  if (h.length < 6) return 0
-  const r = parseInt(h.slice(0, 2), 16) / 255
-  const g = parseInt(h.slice(2, 4), 16) / 255
-  const b = parseInt(h.slice(4, 6), 16) / 255
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
-  if (d === 0) return 0
-  let deg: number
-  if (max === r) deg = ((g - b) / d) % 6
-  else if (max === g) deg = (b - r) / d + 2
-  else deg = (r - g) / d + 4
-  return (deg * 60 + 360) % 360
-}
-
-/** The clip's own dominant hue, measured off the source footage (cyan-teal). */
-const CLIP_HUE = 190
-
 export function HeroVideo() {
-  const ref = useRef<HTMLVideoElement>(null)
-  const wrap = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const v = ref.current
-    const w = wrap.current
-    if (!v || !w) return
+    const v = video.current
+    const s = stage.current
+    if (!v || !s) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let frame = 0
     let target = 0
     let current = 0
-    let tintHue = hueOf(getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF')
-
-    // The tint is written to <html> as an inline style, so watch that attribute
-    // rather than polling getComputedStyle on every animation frame.
-    const tintWatch = new MutationObserver(() => {
-      tintHue = hueOf(getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() || '#9B5CFF')
-      if (!frame) frame = requestAnimationFrame(tick)
-    })
-    tintWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
 
     const onMeta = () => {
       v.pause()
       if (reduced) {
-        // A single representative frame, no motion.
         try { v.currentTime = v.duration * 0.35 } catch {}
       }
     }
     v.addEventListener('loadedmetadata', onMeta)
-
     if (reduced) return () => v.removeEventListener('loadedmetadata', onMeta)
 
     const tick = () => {
       frame = 0
-      // Ease toward the target so a fast flick does not make the video stutter
-      // through every intermediate frame.
       current += (target - current) * 0.28
+      if (Math.abs(target - current) <= 0.002) current = target
+
       if (v.readyState >= 2 && Number.isFinite(v.duration)) {
         const t = current * v.duration
         if (Math.abs(v.currentTime - t) > 0.02) {
           try { v.currentTime = t } catch {}
         }
       }
-      // Anchor the footage to the chosen tint, then let scroll drift around it.
-      // A full 0-300 sweep ignored the tint entirely; a fixed offset with no
-      // drift made the backdrop static. +/-55 deg keeps it related but alive.
-      const base = (tintHue - CLIP_HUE + 360) % 360
-      const drift = Math.sin(current * Math.PI * 2) * 55
-      w.style.filter =
-        `hue-rotate(${(base + drift).toFixed(1)}deg) saturate(${(1.15 + current * 0.35).toFixed(2)})`
-      if (Math.abs(target - current) > 0.002) frame = requestAnimationFrame(tick)
-      else current = target
+      // The colour is fixed by the tint; scroll varies its intensity instead,
+      // so the backdrop still breathes without drifting off the chosen hue.
+      s.style.opacity = (0.72 + Math.sin(current * Math.PI * 2) * 0.22).toFixed(3)
+
+      if (current !== target) frame = requestAnimationFrame(tick)
     }
 
     const onScroll = () => {
@@ -102,34 +69,56 @@ export function HeroVideo() {
       v.removeEventListener('loadedmetadata', onMeta)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
-      tintWatch.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
   }, [])
 
   return (
-    <div
-      ref={wrap}
-      aria-hidden="true"
-      style={{
-        position: 'fixed', inset: 0, overflow: 'hidden',
-        pointerEvents: 'none', zIndex: 0,
-        willChange: 'filter',
-      }}
-    >
-      <video
-        ref={ref}
-        src="/video/neon.mp4"
-        muted
-        playsInline
-        preload="auto"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 'var(--backdrop-video, .85)' as unknown as number, mixBlendMode: 'var(--backdrop-blend, screen)' as React.CSSProperties['mixBlendMode'] }}
-      />
-      {/* The .dn grid sits on the page background, which this fixed layer covers,
-          so it is redrawn on top of the footage rather than lost behind it. */}
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+      {/* isolate: the tint must multiply against the footage only, not against
+          the page behind it. The stage as a whole then blends with the page. */}
+      <div
+        ref={stage}
+        style={{
+          position: 'absolute', inset: 0,
+          isolation: 'isolate',
+          mixBlendMode: 'var(--backdrop-blend, screen)' as React.CSSProperties['mixBlendMode'],
+          willChange: 'opacity',
+        }}
+      >
+        <video
+          ref={video}
+          src="/video/neon.mp4"
+          muted
+          playsInline
+          preload="auto"
+          style={{
+            width: '100%', height: '100%', objectFit: 'cover',
+            // Pure luminance, so nothing of the clip's own colour survives.
+            filter: 'grayscale(1) contrast(1.25) brightness(1.05)',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute', inset: 0,
+            background: 'var(--tint)',
+            mixBlendMode: 'multiply',
+          }}
+        />
+      </div>
+
+      {/* The .dn grid lives on the page background, which this fixed layer
+          covers, so it is redrawn above the footage. */}
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'var(--grid)' }} />
-      {/* Keeps text legible over the brightest ribbons. */}
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', opacity: 'var(--backdrop-scrim, .55)' as unknown as number }} />
+
+      {/* Holds text contrast over the brightest ribbons. */}
+      <div
+        style={{
+          position: 'absolute', inset: 0,
+          background: 'var(--bg)',
+          opacity: 'var(--backdrop-scrim, .3)' as unknown as number,
+        }}
+      />
     </div>
   )
 }
