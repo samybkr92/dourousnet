@@ -175,3 +175,52 @@ html[data-theme="light"] .dn {
   .dn .features{grid-template-columns:1fr !important}
   .dn .nav-links{display:none !important}
 }
+
+/* ── Hero headline reveal ─────────────────────────────────────────
+   CSS-driven so the finished state is reached even if the tab was
+   backgrounded during load (a rAF loop would never run, leaving the
+   headline invisible). `both` fill-mode pins the final frame. */
+@keyframes htWordIn {
+  from { opacity: 0; transform: translateY(.34em) rotate(-2deg); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes htHighlightIn {
+  from { opacity: 0; transform: translateY(.5em) rotate(-1.6deg) scale(.94); }
+  to   { opacity: 1; transform: rotate(-1.6deg); }
+}
+@keyframes htMarkerIn {
+  from { transform: skewX(-9deg) scaleX(0); }
+  to   { transform: skewX(-9deg) scaleX(1); }
+}
+
+.dn .ht-word {
+  display: inline-block;
+  white-space: pre;
+  animation: htWordIn .46s cubic-bezier(.16,1,.3,1) both;
+}
+.dn .ht-highlight {
+  display: block;
+  position: relative;
+  width: fit-content;
+  margin: .06em auto 0;
+  font-size: .7em;
+  white-space: nowrap;
+  animation: htHighlightIn .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+.dn .ht-marker {
+  position: absolute;
+  left: -.16em; right: -.16em; bottom: .14em; height: .52em;
+  background: color-mix(in srgb, var(--tint) 46%, transparent);
+  border-radius: .1em;
+  transform-origin: left center;
+  animation: htMarkerIn .52s cubic-bezier(.16,1,.3,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn .ht-word, .dn .ht-highlight, .dn .ht-marker { animation-duration: .001ms !important; }
+}
+
+/* Headings take their colour from the .dn tokens explicitly. The app's older
+   globals.css styles h1/h2 for the dashboard surface, and relying on
+   inheritance let that leak in — dark text on the dark ground. */
+.dn h1, .dn h2, .dn h3, .dn .hero-title { color: var(--fg); }

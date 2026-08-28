@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
+// .dn tokens live here and are used by the landing, AppShell and auth screens.
+import './marketing.css'
 import { UiProvider } from '@/context/UiContext'
 import { getServerLang } from '@/lib/i18n'
 

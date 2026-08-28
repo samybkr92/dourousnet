@@ -6,6 +6,7 @@ import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { ScrollReel } from '@/components/marketing/ScrollReel'
 import { HeroTitle } from '@/components/marketing/HeroTitle'
+import { HeroVideo } from '@/components/marketing/HeroVideo'
 import { Reveal } from '@/components/marketing/Reveal'
 import './marketing.css'
 
@@ -237,7 +238,8 @@ export default function HomePage() {
 
       {/* ── Hero ───────────────────────────────────────────── */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '64px 32px 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
+        <HeroVideo />
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px 32px 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
           <HeroTitle lead={L.h1a} highlight={L.h1b} />
 
           <Reveal delay={620} y={18}>

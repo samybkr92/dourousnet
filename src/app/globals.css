@@ -746,23 +746,6 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
   .card, .btn, .list-item { transition: none !important; }
 }
 
-/* ── .dn alias layer ──────────────────────────────────────────────
-   The mockup-derived components (landing, AppShell, app screens) use the
-   mockup's own variable names. Map them onto the global token set here so
-   any route can use them without importing marketing.css. */
-.dn {
-  --fg: var(--text);
-  --fg-2: var(--text-2);
-  --fg-3: var(--text-3);
-  --line: var(--border);
-  --line-2: var(--border-2);
-  --glass-bg: var(--surface);
-  --glass-bg-2: var(--bg-alt);
-  --glass-border: var(--border);
-  color: var(--text);
-}
-.dn .script { font-family: var(--font-display); font-weight: 700; }
-.dn .mono { font-family: var(--font-mono); }
 
 /* Dashboard two-column splits collapse on narrow screens. */
 @media (max-width: 900px) {
