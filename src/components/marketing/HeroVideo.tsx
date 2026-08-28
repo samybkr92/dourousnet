@@ -58,12 +58,10 @@ export function HeroVideo() {
     }
 
     const onScroll = () => {
-      const r = s.getBoundingClientRect()
-      const travel = r.height + window.innerHeight
-      // Progress of the hero past the viewport, so the clip advances as the
-      // section scrolls rather than tracking the whole document.
-      const p = travel > 0 ? 1 - (r.bottom / travel) : 0
-      target = Math.max(0, Math.min(1, p))
+      // Whole-document progress: tying it to the hero made the clip finish
+      // long before the reader reached the bottom of the page.
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      target = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0
       if (!frame) frame = requestAnimationFrame(tick)
     }
 
@@ -79,7 +77,7 @@ export function HeroVideo() {
   }, [])
 
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
       <div ref={stage} style={{ position: 'absolute', inset: 0, background: 'var(--bg)', isolation: 'isolate' }}>
         <div
           style={{
