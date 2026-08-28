@@ -75,14 +75,17 @@ export function HeroVideo() {
 
   return (
     <div aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
-      {/* isolate: the tint must multiply against the footage only, not against
-          the page behind it. The stage as a whole then blends with the page. */}
+      {/* The stage paints the page colour itself and blends the footage against
+          it here. Blending the stage against the page instead cannot work: the
+          fixed wrapper forms a stacking context, so mix-blend-mode has no
+          backdrop to reach and the clip's black field paints opaque over the
+          ground — which is why grey rendered almost black. */}
       <div
         ref={stage}
         style={{
           position: 'absolute', inset: 0,
+          background: 'var(--bg)',
           isolation: 'isolate',
-          mixBlendMode: 'var(--backdrop-blend, screen)' as React.CSSProperties['mixBlendMode'],
           willChange: 'opacity',
         }}
       >
@@ -94,8 +97,9 @@ export function HeroVideo() {
           preload="auto"
           style={{
             width: '100%', height: '100%', objectFit: 'cover',
-            // Pure luminance, so nothing of the clip's own colour survives.
             filter: 'var(--backdrop-filter, grayscale(1) contrast(1.25))',
+            mixBlendMode: 'var(--backdrop-video-blend, screen)' as React.CSSProperties['mixBlendMode'],
+            opacity: 'var(--backdrop-strength, .9)' as unknown as number,
           }}
         />
         <div
@@ -107,18 +111,8 @@ export function HeroVideo() {
         />
       </div>
 
-      {/* The .dn grid lives on the page background, which this fixed layer
-          covers, so it is redrawn above the footage. */}
+      {/* The .dn grid lives on the page background, which this layer covers. */}
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'var(--grid)' }} />
-
-      {/* Holds text contrast over the brightest ribbons. */}
-      <div
-        style={{
-          position: 'absolute', inset: 0,
-          background: 'var(--bg)',
-          opacity: 'var(--backdrop-scrim, .3)' as unknown as number,
-        }}
-      />
     </div>
   )
 }

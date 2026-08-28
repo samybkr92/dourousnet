@@ -29,7 +29,7 @@
   --panel:#080A0E; --panel-fg:#F3F1EA; --panel-fg-2:#767C89; --panel-line:rgba(255,255,255,.09);
   --fg:#F3F1EA; --fg-2:#ABB1BE; --fg-3:#6D7380;
   --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.2);
-  --grid-line:rgba(255,255,255,.07);
+  --grid-line:rgba(255,255,255,.13);
   --pink:#FF2E88; --mint:#00F5A0; --sky:#00D4FF; --violet:#9B5CFF; --amber:#FFD400; --coral:#FF6B2C;
   --accent:#00F5A0; --ink:#05060A;
   --glass-bg:#15171B; --glass-bg-2:#101216; --glass-border:rgba(255,255,255,.12);
@@ -40,7 +40,7 @@ html[data-theme="light"] .dn {
   --panel:#F1EEE7; --panel-fg:#12120F; --panel-fg-2:#5C5C55; --panel-line:rgba(0,0,0,.14);
   --fg:#0A0A0A; --fg-2:#3A3A3A; --fg-3:#737373;
   --line:rgba(0,0,0,.12); --line-2:rgba(0,0,0,.22);
-  --grid-line:rgba(0,0,0,.06);
+  --grid-line:rgba(0,0,0,.10);
   --pink:#FF1F7A; --mint:#00B871; --sky:#0093E9; --violet:#7A2BFF; --amber:#E9A400; --coral:#FF5A1F;
   --accent:#00B871; --ink:#0A0A0A;
   --glass-bg:#FFFFFF; --glass-bg-2:#F7F7F7; --glass-border:rgba(0,0,0,.13);
@@ -54,7 +54,7 @@ html[data-theme="grey"] .dn {
   --bg:#5E5E5E; --bg-2:#585858; --surface:#6C6C6C; --raised:#767676;
   --fg:#F6F6F6; --fg-2:#D2D2D2; --fg-3:#A9A9A9;
   --line:rgba(255,255,255,.16); --line-2:rgba(255,255,255,.26);
-  --grid-line:rgba(255,255,255,.08);
+  --grid-line:rgba(255,255,255,.16);
   --pink:#FF3D93; --mint:#0BEAA4; --sky:#35D7F2; --violet:#B18AFF; --amber:#FFD05C; --coral:#FF8A5C;
   --accent:#0BEAA4; --ink:#242424;
   --panel:#6A6A6A; --panel-fg:#F8F8F8; --panel-fg-2:#CFCFCF; --panel-line:rgba(255,255,255,.18);
@@ -65,8 +65,8 @@ html[data-theme="grey"] .dn {
 
 .dn {
   --accent-soft:color-mix(in srgb, var(--accent) 18%, transparent);
-  --grid:repeating-linear-gradient(0deg, transparent 0 35px, var(--grid-line) 35px 36px),
-         repeating-linear-gradient(90deg, transparent 0 35px, var(--grid-line) 35px 36px);
+  --grid:repeating-linear-gradient(0deg, transparent 0 72px, var(--grid-line) 72px 73px),
+         repeating-linear-gradient(90deg, transparent 0 72px, var(--grid-line) 72px 73px);
 
   position:relative;
   min-height:100vh;
@@ -417,19 +417,19 @@ html:not([data-theme]) .dn .card h3::after {
                          because the scrim under it lifts the floor.
    Grey takes screen too, since its ground is lighter than the clip's field. */
 .dn {
-  --backdrop-scrim:.34; --backdrop-blend:screen;
-  --backdrop-filter:grayscale(1) contrast(1.25) brightness(1.05);
-  --backdrop-tint-blend:multiply;
+  --backdrop-video-blend:screen; --backdrop-tint-blend:multiply;
+  --backdrop-filter:grayscale(1) contrast(1.3);
+  --backdrop-strength:.9;
 }
 html[data-theme="light"] .dn {
-  --backdrop-scrim:.06; --backdrop-blend:multiply;
-  --backdrop-filter:grayscale(1) invert(1) contrast(1.15);
-  --backdrop-tint-blend:screen;
+  --backdrop-video-blend:multiply; --backdrop-tint-blend:screen;
+  --backdrop-filter:grayscale(1) invert(1) contrast(1.2);
+  --backdrop-strength:.55;
 }
 html[data-theme="grey"] .dn {
-  --backdrop-scrim:.30; --backdrop-blend:screen;
-  --backdrop-filter:grayscale(1) contrast(1.2) brightness(1.02);
-  --backdrop-tint-blend:multiply;
+  --backdrop-video-blend:multiply; --backdrop-tint-blend:screen;
+  --backdrop-filter:grayscale(1) invert(1) contrast(1.15);
+  --backdrop-strength:.5;
 }
 
 /* ── Big title: thin outline in the chosen tint ───────────────────
