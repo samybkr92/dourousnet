@@ -61,7 +61,7 @@ html[data-theme="light"] .dn {
   background-image:var(--grid);
   background-attachment:scroll; /* `fixed` repaints the full grid every scroll frame */
   color:var(--fg);
-  font-family:'Kalam','Architects Daughter','Cairo',ui-rounded,system-ui,sans-serif;
+  font-family:'Patrick Hand','Shantell Sans','Cairo',ui-rounded,system-ui,sans-serif;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
   /* clip, not hidden: overflow-x:hidden computes overflow-y to auto, which makes
@@ -77,11 +77,15 @@ html[data-theme="light"] .dn {
 .dn ::selection{background:var(--pink);color:#14170F}
 
 /* Display face, used for every oversized heading in the mockup. */
-.dn .script{font-family:'Permanent Marker','Kalam','Cairo',cursive;font-weight:400;letter-spacing:.01em}
+.dn .script{font-family:'Caveat','Shantell Sans','Cairo',cursive;font-weight:700}
 .dn .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
 
 /* ── Arcade chrome: hard ink borders + offset shadows ─────────────── */
 .dn .btn{
+  font-family:'Caveat','Shantell Sans','Cairo',cursive;
+  font-size:1.12em;
+  letter-spacing:.01em;
+
   border:2.5px solid var(--ink);
   box-shadow:4px 4px 0 0 var(--ink);
   font-weight:800;
@@ -93,14 +97,42 @@ html[data-theme="light"] .dn {
 .dn .btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 .dn .card{
-  border:2.5px solid var(--ink);
-  box-shadow:5px 5px 0 0 var(--ink), 10px 10px 0 0 color-mix(in srgb, var(--tint) 45%, transparent);
-  transition:transform .16s cubic-bezier(.2,1.4,.4,1), box-shadow .16s ease;
+  position:relative;
+  border:2px solid var(--ink);
+  /* Irregular corners read as hand-cut paper rather than a UI rectangle. */
+  border-radius:3px 16px 4px 14px;
+  /* Ruled lines + a margin rule, like a torn-out notebook page. */
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 26px,
+      color-mix(in srgb, var(--fg) 8%, transparent) 26px 27px),
+    linear-gradient(90deg, transparent 0 26px,
+      color-mix(in srgb, var(--coral) 42%, transparent) 26px 27.5px,
+      transparent 27.5px);
+  background-color:var(--glass-bg);
+  box-shadow:3px 4px 0 -1px var(--ink);
+  transform:rotate(-.35deg);
+  transition:transform .18s cubic-bezier(.2,1.2,.4,1), box-shadow .18s ease;
+}
+/* Alternating tilt so a grid of them looks pinned, not printed. */
+.dn .card:nth-child(even){transform:rotate(.45deg)}
+/* Pin head. */
+.dn .card::before{
+  content:"";
+  position:absolute;
+  top:-7px; left:50%;
+  width:11px; height:11px;
+  border-radius:50%;
+  background:var(--tint);
+  border:2px solid var(--ink);
+  box-shadow:0 0 10px color-mix(in srgb, var(--tint) 70%, transparent);
+  transform:translateX(-50%);
+  z-index:2;
 }
 .dn .card:hover{
-  transform:translate(-3px,-3px);
-  box-shadow:8px 8px 0 0 var(--ink), 15px 15px 0 0 color-mix(in srgb, var(--tint) 72%, transparent);
+  transform:rotate(0deg) translateY(-5px);
+  box-shadow:5px 8px 0 -1px var(--ink);
 }
+
 
 .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--tint) 34%, transparent)}
 .dn h2,.dn h3{text-shadow:2px 2px 0 color-mix(in srgb, var(--ink) 45%, transparent)}
@@ -283,21 +315,49 @@ html:not([data-theme]) .dn .neon-rule {
 }
 
 /* Cards glow at their edge instead of casting a flat ink shadow. */
-html[data-theme="dark"] .dn .card,
-html:not([data-theme]) .dn .card {
-  box-shadow:
-    5px 5px 0 0 var(--ink),
-    0 0 0 1px color-mix(in srgb, var(--tint) 30%, transparent),
-    0 0 26px -6px color-mix(in srgb, var(--tint) 40%, transparent);
-}
-html[data-theme="dark"] .dn .card:hover,
-html:not([data-theme]) .dn .card:hover {
-  box-shadow:
-    8px 8px 0 0 var(--ink),
-    0 0 0 1px color-mix(in srgb, var(--tint) 55%, transparent),
-    0 0 38px -4px color-mix(in srgb, var(--tint) 62%, transparent);
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .dn .neon-rule { box-shadow: none; }
 }
+
+/* The logo keeps Caveat — the marker face swallowed its character when
+   .script was switched over. It is a wordmark, not a heading. */
+.dn .logo-mark { font-family:'Caveat','Shantell Sans',cursive; font-weight:700; letter-spacing:-.005em; }
+
+/* Buttons in the display face; the body face made them read as stock UI. */
+.dn .btn, .dn button.btn, .dn a.btn {
+  font-family:'Caveat','Shantell Sans','Cairo',cursive;
+  letter-spacing:.015em;
+  font-weight:700;
+  font-size:1.14em;
+}
+
+/* Headings inside a note get a marker underline, as in the reference. */
+.dn .card h2, .dn .card h3 {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 3px;
+}
+.dn .card h2::after, .dn .card h3::after {
+  content: "";
+  position: absolute;
+  left: -2px; right: -6px; bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--tint);
+  /* Slight skew so the stroke reads as drawn, not printed. */
+  transform: skewX(-14deg) scaleX(.94);
+  transform-origin: left center;
+  opacity: .85;
+}
+html[data-theme="dark"] .dn .card h2::after,
+html[data-theme="dark"] .dn .card h3::after,
+html:not([data-theme]) .dn .card h2::after,
+html:not([data-theme]) .dn .card h3::after {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tint) 75%, transparent);
+}
+
+/* Deck cards keep their 3D fan; the pin would collide with the tilt. */
+.dn .deck-card::before { display: none; }
+.dn .deck-card { border-radius: 3px 16px 4px 14px; }

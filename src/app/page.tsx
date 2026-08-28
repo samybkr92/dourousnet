@@ -121,10 +121,10 @@ const COPY = {
  * DOM paint order. Once depth is real, a nearer card occludes either edge, so the
  * card padding below is symmetric to keep text clear of the overlap. */
 const DECK_GEOM = [
-  { tilt: '-7deg', lift: '14px', depth: '-60px', yaw: '16deg', delay: '0s' },
-  { tilt: '-2.5deg', lift: '0px', depth: '10px', yaw: '5deg', delay: '.08s' },
-  { tilt: '2.5deg', lift: '6px', depth: '-10px', yaw: '-5deg', delay: '.16s' },
-  { tilt: '7deg', lift: '20px', depth: '-70px', yaw: '-16deg', delay: '.24s' },
+  { tilt: '-5deg', lift: '10px', depth: '-18px', yaw: '5deg', delay: '0s' },
+  { tilt: '-1.8deg', lift: '0px', depth: '6px', yaw: '1.5deg', delay: '.08s' },
+  { tilt: '1.8deg', lift: '4px', depth: '-2px', yaw: '-1.5deg', delay: '.16s' },
+  { tilt: '5deg', lift: '12px', depth: '-22px', yaw: '-5deg', delay: '.24s' },
 ]
 
 const DECK = {
@@ -161,7 +161,7 @@ function Logo({ size = 30 }: { size?: number }) {
   return (
     <span style={{ position: 'relative', display: 'inline-block', flexShrink: 0 }}>
       <span style={{ position: 'absolute', left: -5, right: -5, bottom: 1, height: size / 4.3, background: 'var(--amber)', transform: 'rotate(-1.6deg)', borderRadius: 2, zIndex: 0 }} />
-      <span className="script" style={{ position: 'relative', fontSize: size, lineHeight: 1.05, letterSpacing: '-.005em', whiteSpace: 'nowrap', zIndex: 1, color: 'var(--fg)' }}>
+      <span className="logo-mark" style={{ position: 'relative', fontSize: size, lineHeight: 1.05, letterSpacing: '-.005em', whiteSpace: 'nowrap', zIndex: 1, color: 'var(--fg)' }}>
         dourous<span style={{ color: 'var(--pink)' }}>.</span>net
       </span>
     </span>
@@ -169,7 +169,7 @@ function Logo({ size = 30 }: { size?: number }) {
 }
 
 export default function HomePage() {
-  const { lang, isRTL, theme, setTheme, tint, setTint, TINTS } = useUi()
+  const { lang, setLang, isRTL, theme, setTheme, tint, setTint, TINTS } = useUi()
 
   /* Theme and tint are restored from localStorage in a useState initializer, so
    * the server renders the fallback while the client's first render already has
@@ -204,6 +204,20 @@ export default function HomePage() {
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* Language. The landing had no switcher, so English was unreachable
+              until after sign-in. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, ...glass }}>
+            {(['fr', 'en', 'ar'] as const).map((l) => (
+              <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
+                title={l === 'fr' ? 'Français' : l === 'en' ? 'English' : 'العربية'}
+                style={{ padding: '6px 9px', border: 'none', borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
+                  color: (mounted ? lang === l : l === 'fr') ? 'var(--tint-fg)' : 'var(--fg-2)',
+                  background: (mounted ? lang === l : l === 'fr') ? 'var(--tint)' : 'transparent' }}>
+                {l === 'ar' ? 'ع' : l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
           {/* Tint picker — recolours every card's hard shadow. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 6px', borderRadius: 12, ...glass }}>
             {TINTS.map((t2) => (
@@ -274,11 +288,15 @@ export default function HomePage() {
                     display: 'flex', flexDirection: 'column', padding: '20px 38px',
                     textAlign: isRTL ? 'right' : 'left',
                     border: '2.5px solid var(--ink)', borderTop: `5px solid ${d.color}`,
-                    borderRadius: '6px 6px 20px 20px', background: 'var(--glass-bg)',
+                    borderRadius: '6px 6px 20px 20px', background: 'var(--surface)', position: 'relative',
                     boxShadow: '5px 5px 0 0 var(--ink)', cursor: 'pointer',
                   }}
                 >
-                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: d.color, marginBottom: 12 }}>{d.tag}</span>
+                  {/* Tape strip, as on a pinned note. */}
+                  <span aria-hidden="true" style={{ position: 'absolute', top: -9, left: '50%', transform: 'translateX(-50%) rotate(-2deg)', width: 74, height: 17, background: `color-mix(in srgb, ${d.color} 34%, transparent)`, borderInline: '1px dashed color-mix(in srgb, var(--fg) 22%, transparent)', borderRadius: 2 }} />
+                  <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: d.color, marginBottom: 4 }}>{d.tag}</span>
+                  {/* Marker underline under the label, as in the notes. */}
+                  <span aria-hidden="true" className="neon-rule" style={{ color: d.color, width: 42, marginBottom: 10 }} />
                   <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.3, minHeight: 42, marginBottom: 6 }}>{d.title}</div>
                   <div style={{ fontSize: 12.5, color: 'var(--fg-3)', minHeight: 34, marginBottom: 16 }}>{d.sub}</div>
                   <div style={{ height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden', margin: 'auto 0 14px' }}>
