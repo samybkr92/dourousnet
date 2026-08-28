@@ -51,7 +51,7 @@ export function HeroVideo() {
       }
       // The colour is fixed by the tint; scroll varies its intensity instead,
       // so the backdrop still breathes without drifting off the chosen hue.
-      s.style.opacity = (0.72 + Math.sin(current * Math.PI * 2) * 0.22).toFixed(3)
+      s.style.opacity = (0.88 + Math.sin(current * Math.PI * 2) * 0.12).toFixed(3)
 
       if (current !== target) frame = requestAnimationFrame(tick)
     }
@@ -95,14 +95,14 @@ export function HeroVideo() {
           style={{
             width: '100%', height: '100%', objectFit: 'cover',
             // Pure luminance, so nothing of the clip's own colour survives.
-            filter: 'grayscale(1) contrast(1.25) brightness(1.05)',
+            filter: 'var(--backdrop-filter, grayscale(1) contrast(1.25))',
           }}
         />
         <div
           style={{
             position: 'absolute', inset: 0,
             background: 'var(--tint)',
-            mixBlendMode: 'multiply',
+            mixBlendMode: 'var(--backdrop-tint-blend, multiply)' as React.CSSProperties['mixBlendMode'],
           }}
         />
       </div>

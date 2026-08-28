@@ -329,7 +329,7 @@ export default function HomePage() {
       <section style={{ maxWidth: 1240, margin: '78px auto 0', padding: '0 32px' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--tint)', marginBottom: 8 }}>{L.reelKicker}</div>
-          <h2 className="script" style={{ fontSize: 'clamp(40px,5.6vw,78px)', lineHeight: 1, margin: 0 }}>{L.reelTitle}</h2>
+          <h2 className="script" style={{ fontSize: 'clamp(48px,7vw,104px)', lineHeight: 1, margin: 0 }}>{L.reelTitle}</h2>
         </div>
       </section>
 
@@ -354,7 +354,7 @@ export default function HomePage() {
         <div className="split" style={{ display: 'grid', gridTemplateColumns: '.8fr 1.2fr', gap: 56, alignItems: 'start' }}>
           <div className="sticky-col" style={{ position: 'sticky', top: 96 }}>
             <div className="mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: 14 }}>{L.howKicker}</div>
-            <h2 className="script" style={{ fontSize: 'clamp(38px,4.6vw,58px)', lineHeight: 1.02, margin: '0 0 16px' }}>{L.howTitle}</h2>
+            <h2 className="script" style={{ fontSize: 'clamp(44px,5.8vw,80px)', lineHeight: 1.02, margin: '0 0 16px' }}>{L.howTitle}</h2>
             <p style={{ fontSize: 15, color: 'var(--fg-2)', margin: 0, maxWidth: 320 }}>{L.howLede}</p>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
@@ -402,7 +402,7 @@ export default function HomePage() {
           </div>
           <div className="mono" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)', marginBottom: 22 }}>{L.alreadyHere}</div>
 
-          <h2 className="script" style={{ fontSize: 'clamp(44px,6vw,72px)', lineHeight: 1, margin: '0 0 18px' }}>{L.finalTitle}</h2>
+          <h2 className="script" style={{ fontSize: 'clamp(52px,7.4vw,100px)', lineHeight: 1, margin: '0 0 18px' }}>{L.finalTitle}</h2>
           <p style={{ fontSize: 16, color: 'var(--fg-2)', margin: '0 0 28px' }}>{L.finalLede}</p>
           <Link href="/auth/register" className="btn" style={{ display: 'inline-block', padding: '15px 30px', fontSize: 15, background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '18px 8px 18px 8px' }}>{L.finalBtn}</Link>
         </div>

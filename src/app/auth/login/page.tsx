@@ -65,7 +65,7 @@ export default function LoginPage() {
         </div>
 
         <button type="submit" disabled={loading} className="btn"
-          style={{ width: '100%', padding: 11, fontSize: 14, background: 'var(--violet)', color: '#fff', borderRadius: '18px 8px 18px 8px', opacity: loading ? .7 : 1 }}>
+          style={{ width: '100%', padding: 11, fontSize: 14, background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '18px 8px 18px 8px', opacity: loading ? .7 : 1 }}>
           {loading ? T('Connexion…', 'Signing in…', '...جارٍ') : T('Se connecter', 'Sign in', 'دخول')}
         </button>
 

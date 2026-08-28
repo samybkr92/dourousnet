@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "computedAt": 1787936479332,
+  "computedAt": 1787952298062,
   "entries": [
     {
       "id": "mem-never-build-while-dev-runs-----0",
       "content": "name: never-build-while-dev-runs\ndescription: Running next build while the Next dev server is up silently breaks the running site\nmetadata:\n  type: feedback\n---\n\nNever run `next build` (or `npm run build`) while the Next.js dev server is\nrunning on this project. The build rewrites `.next/`, which invalidates the\ndev server's chunk manifest: `main-app.js` and `app-pages-internals.js` start\nreturning 404, React never hydrates, and every interactive control silently\nstops responding — theme picker…",
       "summary": "---",
       "category": "never-build-while-dev-runs",
-      "confidence": 0.9000000000000004,
+      "confidence": 0.5,
       "pageRank": 1,
-      "accessCount": 8,
+      "accessCount": 0,
       "words": [
         "name",
         "never-build-while-dev-runs",

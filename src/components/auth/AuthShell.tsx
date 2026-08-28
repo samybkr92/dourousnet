@@ -26,11 +26,11 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
 
       {/* ── Pitch panel ─────────────────────────────────────── */}
       <aside className="auth-panel"
-        style={{ position: 'relative', background: 'var(--panel, #080A0E)', color: 'var(--panel-fg, #F3F1EA)', padding: '28px 34px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
+        style={{ position: 'relative', background: 'var(--panel)', color: 'var(--panel-fg)', padding: '28px 34px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative' }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
             <span style={{ position: 'absolute', left: -5, right: -5, bottom: 1, height: 7, background: 'var(--amber)', transform: 'rotate(-1.6deg)', borderRadius: 2 }} />
-            <span className="script" style={{ position: 'relative', fontSize: 28, lineHeight: 1.05, color: 'var(--panel-fg, #F3F1EA)' }}>
+            <span className="script" style={{ position: 'relative', fontSize: 28, lineHeight: 1.05, color: 'var(--panel-fg)' }}>
               dourous<span style={{ color: 'var(--pink)' }}>.</span>net
             </span>
           </span>
@@ -48,12 +48,12 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {[T('Fini la chasse dans les groupes', 'No group-chat hunting', 'لا بحث في المجموعات'),
               T('Hors ligne une fois téléchargé', 'Works offline once downloaded', 'يعمل دون اتصال')].map((c) => (
-              <span key={c} style={{ padding: '6px 12px', border: '1px solid var(--panel-line, rgba(255,255,255,.09))', borderRadius: 999, fontSize: 12.5, color: 'var(--panel-fg-2, #767C89)' }}>{c}</span>
+              <span key={c} style={{ padding: '6px 12px', border: '1px solid var(--panel-line)', borderRadius: 999, fontSize: 12.5, color: 'var(--panel-fg-2)' }}>{c}</span>
             ))}
           </div>
         </div>
 
-        <div className="mono" style={{ position: 'relative', display: 'flex', gap: 22, fontSize: 11, fontWeight: 600, color: 'var(--panel-fg-2, #767C89)', flexWrap: 'wrap' }}>
+        <div className="mono" style={{ position: 'relative', display: 'flex', gap: 22, fontSize: 11, fontWeight: 600, color: 'var(--panel-fg-2)', flexWrap: 'wrap' }}>
           <span>150+ {T('enseignants', 'teachers', 'أستاذ')}</span>
           <span>2.4k {T('cours', 'lessons', 'درس')}</span>
           <span>48 {T('wilayas', 'wilayas', 'ولاية')}</span>
