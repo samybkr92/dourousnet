@@ -8,6 +8,21 @@ function misconfig(e: unknown) {
   return /Cannot reach Supabase|Missing env/.test(m) ? m : null  // MISCONFIG
 }
 
+/** Turn a Supabase auth error into something a student can read. */
+function readableAuthError(raw: unknown): string {
+  const text = typeof raw === 'string' ? raw : ''
+  let code = ''
+  try {
+    code = String(JSON.parse(text)?.error_code ?? '')
+  } catch {
+    code = ''
+  }
+  if (code === 'invalid_credentials') return 'Email ou mot de passe incorrect.'
+  if (code === 'email_not_confirmed') return 'Confirmez votre email avant de vous connecter.'
+  if (code === 'over_request_rate_limit') return 'Trop de tentatives. Réessayez dans une minute.'
+  return 'Connexion échouée. Vérifiez vos identifiants.'
+}
+
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
   const email = String(body?.email ?? '').trim().toLowerCase()
@@ -27,7 +42,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: m ?? 'Login failed' }, { status: m ? 503 : 401 })
   }
   if (error || !session?.access_token) {
-    return NextResponse.json({ error: error ?? 'Login failed' }, { status: 401 })
+    // Supabase returns its error as a JSON string. Passing it straight through
+    // printed raw JSON in the form's error box, so unwrap it to the message.
+    return NextResponse.json({ error: readableAuthError(error) }, { status: 401 })
   }
 
   // Auto-sync role and full_name to public.profiles for older accounts
