@@ -18,6 +18,10 @@
 :root {
   --tint: #9B5CFF;
   --tint-fg: #FFFFFF;
+  /* Frosted-glass calibration, overridden per theme below. */
+  --glass-fill: 58%;
+  --glass-edge: 18%;
+  --glass-blur: 18px;
 }
 
 .dn {
@@ -29,6 +33,9 @@
   --accent:#00F5A0; --ink:#05060A;
   --glass-bg:#15171B; --glass-bg-2:#101216; --glass-border:rgba(255,255,255,.12);
 }
+
+html[data-theme="light"] .dn { --glass-fill: 72%; --glass-edge: 22%; }
+html[data-theme="grey"] .dn  { --glass-fill: 64%; --glass-edge: 24%; }
 
 html[data-theme="grey"] .dn {
   --bg:#7C7F85; --bg-2:#75787E; --surface:#86898F; --raised:#93969C;
@@ -98,24 +105,22 @@ html[data-theme="light"] .dn {
 
 .dn .card{
   position:relative;
-  border:2px solid var(--ink);
-  /* Irregular corners read as hand-cut paper rather than a UI rectangle. */
+  /* Frosted glass. The fill has to stay partly transparent for backdrop-filter
+     to have anything to blur, so the alpha is a per-theme token rather than a
+     single value that would be unreadable on one ground or another. */
+  background:color-mix(in srgb, var(--surface) var(--glass-fill), transparent) !important;
+  backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  border:1.5px solid color-mix(in srgb, var(--fg) var(--glass-edge), transparent);
   border-radius:3px 16px 4px 14px;
-  /* Ruled lines + a margin rule, like a torn-out notebook page. */
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 26px,
-      color-mix(in srgb, var(--fg) 8%, transparent) 26px 27px),
-    linear-gradient(90deg, transparent 0 26px,
-      color-mix(in srgb, var(--coral) 42%, transparent) 26px 27.5px,
-      transparent 27.5px);
-  background-color:var(--glass-bg);
-  box-shadow:3px 4px 0 -1px var(--ink);
+  box-shadow:
+    0 10px 30px -14px rgba(0,0,0,.55),
+    inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent);
   transform:rotate(-.35deg);
-  transition:transform .18s cubic-bezier(.2,1.2,.4,1), box-shadow .18s ease;
+  transition:transform .18s cubic-bezier(.2,1.2,.4,1), box-shadow .18s ease, border-color .18s ease;
 }
-/* Alternating tilt so a grid of them looks pinned, not printed. */
 .dn .card:nth-child(even){transform:rotate(.45deg)}
-/* Pin head. */
+/* Pin head, kept from the notes treatment. */
 .dn .card::before{
   content:"";
   position:absolute;
@@ -130,10 +135,14 @@ html[data-theme="light"] .dn {
 }
 .dn .card:hover{
   transform:rotate(-.35deg) translateY(-6px);
-  box-shadow:5px 9px 0 -1px var(--ink),
-             0 0 30px -8px color-mix(in srgb, var(--tint) 60%, transparent);
+  border-color:color-mix(in srgb, var(--tint) 55%, transparent);
+  box-shadow:
+    0 18px 40px -16px rgba(0,0,0,.6),
+    0 0 34px -10px color-mix(in srgb, var(--tint) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent);
 }
 .dn .card:nth-child(even):hover{transform:rotate(.45deg) translateY(-6px)}
+
 
 
 .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--tint) 34%, transparent)}
@@ -370,3 +379,25 @@ html:not([data-theme]) .dn .card h3::after {
 .dn > section,
 .dn > footer,
 .dn > div:not([aria-hidden="true"]) { position: relative; z-index: 1; }
+
+/* The deck cards and the header share the same glass, so the surface reads as
+   one material rather than three different panel styles. */
+.dn .deck-card{
+  background:color-mix(in srgb, var(--surface) var(--glass-fill), transparent) !important;
+  backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  border:1.5px solid color-mix(in srgb, var(--fg) var(--glass-edge), transparent) !important;
+  box-shadow:0 12px 34px -16px rgba(0,0,0,.6) !important;
+}
+.dn > header{
+  background:color-mix(in srgb, var(--bg) 62%, transparent) !important;
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1.5px solid color-mix(in srgb, var(--fg) var(--glass-edge), transparent) !important;
+}
+
+/* Safari and Firefox without backdrop-filter fall back to a solid panel, or
+   the text would sit on whatever is behind it. */
+@supports not (backdrop-filter: blur(1px)) {
+  .dn .card, .dn .deck-card, .dn > header { background:var(--surface) !important; }
+}
