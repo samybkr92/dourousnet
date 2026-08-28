@@ -112,14 +112,12 @@ export function ScrollReel({ copy, label }: { copy: Copy; label: string }) {
 
   const sceneBase: React.CSSProperties = {
     position: 'absolute', inset: 0, padding: '26px 30px',
-    // Centred so a short scene does not leave a block of empty panel below it.
-    display: 'flex', flexDirection: 'column', justifyContent: 'center',
     transition: 'opacity .18s linear',
   }
 
   return (
     /* 300vh of travel gives the three scenes room to breathe while pinned. */
-    <div ref={outer} style={{ position: 'relative', height: '220vh' }}>
+    <div ref={outer} style={{ position: 'relative', height: '300vh' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22 }}>
         <div style={{ position: 'relative', width: 'min(920px, 92vw)' }}>
           <div style={{ position: 'absolute', inset: '14px 6px -18px', borderRadius: 26, background: 'radial-gradient(60% 70% at 50% 60%, var(--tint), transparent 72%)', filter: 'blur(34px)', animation: 'dnGlowPulse 6s ease-in-out infinite', pointerEvents: 'none' }} />
@@ -132,7 +130,7 @@ export function ScrollReel({ copy, label }: { copy: Copy; label: string }) {
               <span className="mono" style={{ marginInlineStart: 10, fontSize: 11, fontWeight: 700, color: 'var(--fg-3)' }}>dourous.net</span>
             </div>
 
-            <div style={{ position: 'relative', height: 'min(300px, 38vh)', minHeight: 240, background: 'var(--bg-2)' }}>
+            <div style={{ position: 'relative', height: 'min(340px, 46vh)', background: 'var(--bg-2)' }}>
               {/* Scene 1 — the teacher uploads */}
               <div ref={(n) => { scenes.current[0] = n }} style={sceneBase}>
                 <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--violet)', marginBottom: 6 }}>{copy.s1}</div>
