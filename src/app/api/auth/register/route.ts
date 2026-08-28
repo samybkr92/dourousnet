@@ -3,6 +3,12 @@ import { supabaseSignUp, supabaseSignInWithPassword, supabaseUpdateProfile } fro
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth/session'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 
+/** Configuration failures are 500s, not bad credentials — keep them distinct. */
+function misconfig(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e)
+  return /Cannot reach Supabase|Missing env/.test(m) ? m : null  // MISCONFIG
+}
+
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
   const email = String(body?.email ?? '').trim().toLowerCase()
@@ -20,11 +26,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
   }
 
-  const { error: signUpErr } = await supabaseSignUp({
-    email,
-    password,
-    data: { full_name, role },
-  })
+  let signUpErr: string | null = null
+  try {
+    ({ error: signUpErr } = await supabaseSignUp({ email, password, data: { full_name, role } }))
+  } catch (e) {
+    const m = misconfig(e)
+    return NextResponse.json({ error: m ?? 'Sign-up failed' }, { status: m ? 503 : 400 })
+  }
   if (signUpErr) {
     return NextResponse.json({ error: signUpErr }, { status: 400 })
   }
@@ -64,14 +72,22 @@ export async function POST(req: Request) {
   res.cookies.set(ACCESS_COOKIE, session.access_token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    // Vercel serves over HTTPS; a non-secure auth cookie is sent in the clear.
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
+    // Without a lifetime these are session cookies and the user is signed out
+    // as soon as the browser closes.
+    maxAge: 60 * 60 * 24 * 30,
   })
   res.cookies.set(REFRESH_COOKIE, session.refresh_token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    // Vercel serves over HTTPS; a non-secure auth cookie is sent in the clear.
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
+    // Without a lifetime these are session cookies and the user is signed out
+    // as soon as the browser closes.
+    maxAge: 60 * 60 * 24 * 30,
   })
   return res
 }

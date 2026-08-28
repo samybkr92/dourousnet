@@ -580,7 +580,7 @@ body {
   background-image:
     repeating-linear-gradient(0deg,  transparent 0 35px, var(--grid-line) 35px 36px),
     repeating-linear-gradient(90deg, transparent 0 35px, var(--grid-line) 35px 36px);
-  background-attachment: fixed;
+  background-attachment: scroll; /* `fixed` repaints the full grid every scroll frame */
   color: var(--text);
 }
 body::before { display: none; }
@@ -770,4 +770,22 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 }
 @media (max-width: 620px) {
   .dn header .nav-label { display: none; }
+}
+
+/* The mockup disables backdrop blur outright (`backdrop-filter:none !important`).
+   Matching it also removes a per-frame composite on the sticky headers, which
+   was a major source of scroll jank on low-end devices. */
+.dn [style*="backdrop-filter"],
+.dn header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Large blurred blobs animated forever are expensive; the mockup has none. */
+.dn .blob { display: none !important; }
+
+/* Auth split screen: the mockup's 1fr/1fr is unreadable on phones, so the
+   pitch panel is dropped below 860px and the card takes the full width. */
+@media (max-width: 860px) {
+  .dn.auth-grid { grid-template-columns: 1fr !important; }
+  .dn.auth-grid .auth-panel { display: none !important; }
 }

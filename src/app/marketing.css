@@ -50,7 +50,7 @@ html[data-theme="light"] .dn {
   min-height:100vh;
   background-color:var(--bg);
   background-image:var(--grid);
-  background-attachment:fixed;
+  background-attachment:scroll; /* `fixed` repaints the full grid every scroll frame */
   color:var(--fg);
   font-family:'Patrick Hand','Shantell Sans',ui-rounded,'Segoe UI',system-ui,sans-serif;
   line-height:1.6;

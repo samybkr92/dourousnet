@@ -6,7 +6,7 @@ export async function POST() {
   const clearOptions = {
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: false,
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 0,
   }

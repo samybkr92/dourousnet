@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { ScrollReel } from '@/components/marketing/ScrollReel'
+import { HeroTitle } from '@/components/marketing/HeroTitle'
+import { Reveal } from '@/components/marketing/Reveal'
 import './marketing.css'
 
 /* Copy, per language. The mockup ships FR/EN; Arabic follows the app's existing trio. */
@@ -191,7 +193,7 @@ export default function HomePage() {
   return (
     <div className="dn" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* ── Header ─────────────────────────────────────────── */}
-      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: 18, padding: '12px 22px', background: 'var(--glass-bg-2)', backdropFilter: 'blur(18px) saturate(160%)', borderBottom: '3px solid var(--ink)' }}>
+      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: 18, padding: '12px 22px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Logo /></Link>
 
         <nav className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: 20, whiteSpace: 'nowrap' }}>
@@ -236,15 +238,11 @@ export default function HomePage() {
       {/* ── Hero ───────────────────────────────────────────── */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'relative', maxWidth: 1180, margin: '0 auto', padding: '64px 32px 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
-          <h1 className="script" style={{ fontSize: 'clamp(52px,9.4vw,146px)', lineHeight: .9, margin: '0 auto 26px', maxWidth: '20ch', textWrap: 'balance' }}>
-            {L.h1a}{' '}
-            <span style={{ display: 'inline-block', position: 'relative', whiteSpace: 'nowrap', fontSize: '.68em', transform: 'rotate(-1.6deg)' }}>
-              <span style={{ position: 'absolute', left: '-.16em', right: '-.16em', bottom: '.16em', height: '.52em', background: 'color-mix(in srgb, var(--tint) 46%, transparent)', borderRadius: '.1em', transform: 'skewX(-9deg)' }} />
-              <span style={{ position: 'relative' }}>{L.h1b}</span>
-            </span>
-          </h1>
+          <HeroTitle lead={L.h1a} highlight={L.h1b} />
 
-          <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--fg-2)', maxWidth: 560, margin: '0 auto 28px' }}>{L.lede}</p>
+          <Reveal delay={620} y={18}>
+            <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--fg-2)', maxWidth: 560, margin: '0 auto 28px' }}>{L.lede}</p>
+          </Reveal>
 
           <div style={{ display: 'flex', gap: 26, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
             <Link href="/auth/register" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '20px 40px', fontSize: 20, background: 'var(--tint)', color: '#fff', borderRadius: '16px 8px 16px 8px' }}>
@@ -254,7 +252,9 @@ export default function HomePage() {
             <Link href="/auth/register?role=teacher" className="btn" style={{ padding: '20px 40px', fontSize: 20, background: 'transparent', color: 'var(--fg)', borderRadius: '16px 8px 16px 8px' }}>{L.ctaB}</Link>
           </div>
 
-          <div className="script" style={{ fontSize: 20, color: 'var(--fg-3)', marginBottom: 44 }}>{L.noCard}</div>
+          <Reveal delay={860} y={12}>
+            <div className="script" style={{ fontSize: 20, color: 'var(--fg-3)', marginBottom: 44 }}>{L.noCard}</div>
+          </Reveal>
 
           {/* 3D card deck. Geometry per card is driven by CSS custom properties. */}
           <div className="deck" style={{ position: 'relative', display: 'flex', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'stretch', minHeight: 300, padding: '44px 104px 0' }}>
@@ -337,14 +337,16 @@ export default function HomePage() {
             <p style={{ fontSize: 15, color: 'var(--fg-2)', margin: 0, maxWidth: 320 }}>{L.howLede}</p>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
-            {L.steps.map((s) => (
-              <div key={s.n} className="card" style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: 22, padding: '26px 26px 26px 22px', background: 'var(--glass-bg)', borderRadius: '26px 12px 26px 12px' }}>
+            {L.steps.map((s, si) => (
+              <Reveal key={s.n} delay={si * 110} x={22} y={18}>
+              <div className="card" style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: 22, padding: '26px 26px 26px 22px', background: 'var(--glass-bg)', borderRadius: '26px 12px 26px 12px' }}>
                 <div className="script" style={{ fontSize: 40, lineHeight: 1, color: s.color }}>{s.n}</div>
                 <div>
                   <h3 style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-.01em', margin: '0 0 8px' }}>{s.title}</h3>
                   <p style={{ fontSize: 14.5, color: 'var(--fg-2)', margin: 0, maxWidth: 520 }}>{s.body}</p>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -354,13 +356,15 @@ export default function HomePage() {
       <section style={{ maxWidth: 1240, margin: '0 auto', padding: '0 32px 84px' }}>
         <div className="features" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14 }}>
           {L.feats.map((f, i) => (
-            <div key={f.t} className="card" style={{ background: 'var(--glass-bg)', borderRadius: i % 2 ? '12px 26px 12px 26px' : '26px 12px 26px 12px', padding: '26px 22px' }}>
+            <Reveal key={f.t} delay={i * 90} y={30} scale={0.94} rotate={i % 2 ? 1.5 : -1.5}>
+            <div className="card" style={{ background: 'var(--glass-bg)', borderRadius: i % 2 ? '12px 26px 12px 26px' : '26px 12px 26px 12px', padding: '26px 22px' }}>
               <div style={{ width: 38, height: 38, borderRadius: 12, background: `color-mix(in srgb, var(--${f.c}) 22%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
                 <span style={{ width: 15, height: 15, borderRadius: 5, background: `var(--${f.c})` }} />
               </div>
               <h3 style={{ fontSize: 16.5, fontWeight: 800, margin: '0 0 7px' }}>{f.t}</h3>
               <p style={{ fontSize: 13, color: 'var(--fg-2)', margin: 0 }}>{f.b}</p>
             </div>
+            </Reveal>
           ))}
         </div>
       </section>

@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server'
 import { supabaseSignInWithPassword, supabaseUpdateProfile } from '@/lib/supabase/rest'
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth/session'
 
+/** Configuration failures are 500s, not bad credentials — keep them distinct. */
+function misconfig(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e)
+  return /Cannot reach Supabase|Missing env/.test(m) ? m : null  // MISCONFIG
+}
+
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
   const email = String(body?.email ?? '').trim().toLowerCase()
@@ -11,7 +17,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing email or password' }, { status: 400 })
   }
 
-  const { session, error } = await supabaseSignInWithPassword({ email, password })
+  let session, error
+  try {
+    ({ session, error } = await supabaseSignInWithPassword({ email, password }))
+  } catch (e) {
+    const m = misconfig(e)
+    // A misconfigured backend is a server fault; returning 401 would tell the
+    // user their password is wrong when the project simply is not reachable.
+    return NextResponse.json({ error: m ?? 'Login failed' }, { status: m ? 503 : 401 })
+  }
   if (error || !session?.access_token) {
     return NextResponse.json({ error: error ?? 'Login failed' }, { status: 401 })
   }
@@ -36,14 +50,22 @@ export async function POST(req: Request) {
   res.cookies.set(ACCESS_COOKIE, session.access_token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    // Vercel serves over HTTPS; a non-secure auth cookie is sent in the clear.
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
+    // Without a lifetime these are session cookies and the user is signed out
+    // as soon as the browser closes.
+    maxAge: 60 * 60 * 24 * 30,
   })
   res.cookies.set(REFRESH_COOKIE, session.refresh_token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    // Vercel serves over HTTPS; a non-secure auth cookie is sent in the clear.
+    secure: process.env.NODE_ENV === 'production',
     path: '/',
+    // Without a lifetime these are session cookies and the user is signed out
+    // as soon as the browser closes.
+    maxAge: 60 * 60 * 24 * 30,
   })
   return res
 }

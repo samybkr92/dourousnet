@@ -21,6 +21,27 @@ export function supabaseAnonKey() {
   return mustEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
 }
 
+/**
+ * Fetch with a hard timeout and a legible failure.
+ *
+ * A deleted or paused Supabase project stops resolving in DNS, which otherwise
+ * surfaces as a hung request and a blank "login failed" with nothing in the
+ * logs. Fail fast and say which host could not be reached instead.
+ */
+async function sbFetch(url: string, init: RequestInit, ms = 10000): Promise<Response> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), ms)
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal })
+  } catch (e: any) {
+    const host = (() => { try { return new URL(url).host } catch { return url } })()
+    const why = e?.name === 'AbortError' ? `timed out after ${ms}ms` : (e?.cause?.code || e?.message || 'network error')
+    throw new Error(`Cannot reach Supabase at ${host} (${why}). Check NEXT_PUBLIC_SUPABASE_URL.`)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function readBody(res: Response): Promise<{ text: string; json: any | null }> {
   const text = await res.text().catch(() => '')
   if (!text) return { text: '', json: null }
@@ -36,7 +57,7 @@ export async function supabaseSignUp(args: {
   password: string
   data?: Record<string, unknown>
 }): Promise<{ session: SupabaseSession | null; error: string | null }> {
-  const res = await fetch(`${supabaseUrl()}/auth/v1/signup`, {
+  const res = await sbFetch(`${supabaseUrl()}/auth/v1/signup`, {
     method: 'POST',
     headers: {
       apikey: supabaseAnonKey(),
@@ -63,16 +84,19 @@ export async function supabaseSignUp(args: {
     }
   }
 
-  // Depending on email confirmation settings, session can be null.
-  // Supabase returns a user object; session may not be included.
-  return { session: (json?.session ?? null) as any, error: null }
+  // GoTrue returns the session fields at the TOP LEVEL on /signup (same shape as
+  // the token endpoint) when email confirmation is off, and a bare user object
+  // when it is on. Reading json.session found neither, so registration never
+  // established a session.
+  const session = json?.access_token ? json : (json?.session ?? null)
+  return { session: session as any, error: null }
 }
 
 export async function supabaseSignInWithPassword(args: {
   email: string
   password: string
 }): Promise<{ session: SupabaseSession | null; error: string | null }> {
-  const res = await fetch(`${supabaseUrl()}/auth/v1/token?grant_type=password`, {
+  const res = await sbFetch(`${supabaseUrl()}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: {
       apikey: supabaseAnonKey(),

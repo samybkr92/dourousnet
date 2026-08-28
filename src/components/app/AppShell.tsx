@@ -79,7 +79,7 @@ export function AppShell({
 
   return (
     <div className="dn" dir={isRTL ? 'rtl' : 'ltr'} style={{ minHeight: '100vh' }}>
-      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--glass-bg-2)', backdropFilter: 'blur(20px) saturate(160%)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
+      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
             <span style={{ position: 'absolute', left: -5, right: -5, bottom: 1, height: 7, background: 'var(--amber)', transform: 'rotate(-1.6deg)', borderRadius: 2 }} />
