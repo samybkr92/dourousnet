@@ -1,0 +1,20 @@
+{
+  "id": "session-1788038108076",
+  "startedAt": "2026-08-29T21:15:08.076Z",
+  "cwd": "/Users/macbookm3/Downloads/Dourous-Net-main",
+  "context": {
+    "lastMatchedPatterns": [
+      "mem-never-build-while-dev-runs-----0"
+    ]
+  },
+  "metrics": {
+    "edits": 0,
+    "commands": 0,
+    "tasks": 0,
+    "errors": 0
+  },
+  "updatedAt": "2026-08-29T21:15:10.622Z",
+  "restoredAt": "2026-08-29T21:21:02.083Z",
+  "endedAt": "2026-08-29T21:21:02.846Z",
+  "duration": 354773
+}
