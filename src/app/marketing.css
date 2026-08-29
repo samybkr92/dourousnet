@@ -212,7 +212,7 @@ html[data-theme="dark"] .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--ti
   .dn .split .sticky-col{position:static !important}
   .dn .features{grid-template-columns:repeat(2,1fr) !important}
 }
-@media (max-width:900px){
+@media (max-width:640px){
   .dn .deck{
     padding:28px 12px 0 !important;
     flex-wrap:wrap !important;
@@ -491,4 +491,21 @@ html[data-theme="grey"]  .dn { --backdrop-scrim: .18; }
 @media (max-width: 420px) {
   .dn > header .lang-switch { display: none !important; }
   .dn > header { padding: 9px 10px !important; }
+}
+
+/* ── Hero deck between phone and desktop ──────────────────────────
+   Four in a row down to 640px, as on desktop. The card tightens instead of
+   the layout changing: at 768px the default clamp gave 168px cards whose
+   titles broke across four lines, so padding and type step down with width. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .dn .deck { padding: 34px 8px 0 !important; }
+  .dn .deck-card {
+    width: clamp(150px, 23.2vw, 210px) !important;
+    margin: 0 -4px !important;
+    padding: 15px 13px !important;
+  }
+  .dn .deck-card > div:nth-of-type(1) { font-size: 14px !important; min-height: 38px !important; }
+  .dn .deck-card > div:nth-of-type(2) { font-size: 11.5px !important; min-height: 30px !important; }
+  .dn .deck-card span { font-size: 9.5px !important; }
+  .dn .sticky-note { display: none; }
 }

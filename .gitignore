@@ -40,3 +40,4 @@ next-env.d.ts
 # Skill tooling installed by `npx skills add` (symlinks into .agents/)
 .claude/skills/
 skills-lock.json
+.env*
