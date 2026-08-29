@@ -130,6 +130,7 @@ export function HeroVideo() {
               position: 'absolute', inset: 0,
               background: 'var(--tint)',
               mixBlendMode: 'var(--backdrop-tint-blend, multiply)' as React.CSSProperties['mixBlendMode'],
+              opacity: 'var(--backdrop-tint-opacity, 1)' as unknown as number,
             }}
           />
         </div>

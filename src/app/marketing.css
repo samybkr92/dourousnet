@@ -418,16 +418,19 @@ html:not([data-theme]) .dn .card h3::after {
    Grey takes screen too, since its ground is lighter than the clip's field. */
 .dn {
   --backdrop-group-blend:screen; --backdrop-tint-blend:multiply;
+  --backdrop-tint-opacity:1;
   --backdrop-filter:grayscale(1) contrast(1.35) brightness(1.05);
   --backdrop-strength:.7;
 }
 html[data-theme="light"] .dn {
   --backdrop-group-blend:multiply; --backdrop-tint-blend:screen;
+  --backdrop-tint-opacity:0;
   --backdrop-filter:grayscale(1) invert(1) contrast(1.25);
   --backdrop-strength:.55;
 }
 html[data-theme="grey"] .dn {
   --backdrop-group-blend:multiply; --backdrop-tint-blend:screen;
+  --backdrop-tint-opacity:0;
   --backdrop-filter:grayscale(1) invert(1) contrast(1.2);
   --backdrop-strength:.5;
 }
