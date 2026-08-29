@@ -437,12 +437,27 @@ html[data-theme="grey"] .dn {
    full weight instead of being eaten from both sides. */
 .dn .hero-title .ht-word,
 .dn .hero-title .ht-highlight > span:last-child {
-  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--tint) 80%, transparent);
+  -webkit-text-stroke: 1.6px var(--tint);
   paint-order: stroke fill;
+  /* A stroke cannot glow on its own, so the neon halo is layered shadows in
+     the same colour: tight and bright first, then wider and softer. */
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--tint) 90%, transparent),
+    0 0 16px color-mix(in srgb, var(--tint) 70%, transparent),
+    0 0 34px color-mix(in srgb, var(--tint) 45%, transparent);
+}
+/* On the pale grounds the same halo turns into a smudge, so it is tightened. */
+html[data-theme="light"] .dn .hero-title .ht-word,
+html[data-theme="light"] .dn .hero-title .ht-highlight > span:last-child,
+html[data-theme="grey"] .dn .hero-title .ht-word,
+html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
+  text-shadow:
+    0 0 4px color-mix(in srgb, var(--tint) 60%, transparent),
+    0 0 12px color-mix(in srgb, var(--tint) 35%, transparent);
 }
 @media (max-width: 700px) {
   .dn .hero-title .ht-word,
-  .dn .hero-title .ht-highlight > span:last-child { -webkit-text-stroke-width: .7px; }
+  .dn .hero-title .ht-highlight > span:last-child { -webkit-text-stroke-width: 1px; }
 }
 
 /* ── Larger headings ──────────────────────────────────────────────

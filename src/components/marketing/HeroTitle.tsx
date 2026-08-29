@@ -32,10 +32,10 @@ export function HeroTitle({
       // The finished sentence is announced in one piece; the reveal is decoration.
       aria-label={`${lead} ${highlight}`}
       style={{
-        fontSize: 'clamp(33px,6.6vw,104px)',
+        fontSize: 'clamp(36px,7.4vw,118px)',
         lineHeight: 0.98,
         margin: '0 auto 26px',
-        maxWidth: '32ch',
+        maxWidth: '30ch',
         textWrap: 'balance',
       }}
     >

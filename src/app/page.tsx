@@ -271,7 +271,7 @@ export default function HomePage() {
           
 
           {/* 3D card deck. Geometry per card is driven by CSS custom properties. */}
-          <div className="deck" style={{ position: 'relative', display: 'flex', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'stretch', minHeight: 300, padding: '34px 104px 0' }}>
+          <div className="deck" style={{ position: 'relative', display: 'flex', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'stretch', minHeight: 300, padding: '58px 104px 0' }}>
             {deck.map((d, i) => {
               const g = DECK_GEOM[i]
               return (
