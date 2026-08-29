@@ -1,0 +1,9 @@
+# None of this is needed to build on Vercel, and uploading it pushed the
+# deployment payload past 300MB, which timed out before the build could start.
+node_modules
+.next
+.next-*
+.agents
+.claude-flow
+.claude
+*.zip
