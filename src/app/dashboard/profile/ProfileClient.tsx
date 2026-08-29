@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, CheckCircle, User, Mail, GraduationCap, MapPin, Calendar, BookOpen, Star, TriangleAlert } from 'lucide-react'
 import { useUi } from '@/context/UiContext'
+import { AvatarComposer } from '@/components/app/AvatarComposer'
+import { Avatar, DEFAULT_AVATAR, seedAvatar, type AvatarConfig } from '@/components/avatar/Avatar'
 
 const LEVELS = ['Primaire','Moyen (CEM)','Lycée','Université'];
 const WILAYAS = ['Alger','Oran','Constantine','Annaba','Batna','Sétif','Blida','Béjaïa'];
@@ -20,6 +22,12 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
   const [error,   setError]   = useState('')
 
   const fallbackName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || ''
+
+  // Falls back to a face derived from the name, so an account that has never
+  // opened the composer still shows a stable character rather than a blank.
+  const [avatar, setAvatar] = useState<AvatarConfig>(
+    () => ({ ...DEFAULT_AVATAR, ...(profile?.avatar ?? seedAvatar(fallbackName || 'dourous')) }),
+  )
 
   const [form, setForm] = useState({
     fullName:       fallbackName,
@@ -45,6 +53,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
           level: isTeacher ? undefined : form.level,
           specialty: isTeacher ? form.specialty : undefined,
           experience_years: isTeacher ? Number(form.experience) : undefined,
+          avatar,
         })
       })
       const json = await res.json().catch(() => null)
@@ -100,8 +109,8 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
         {/* Avatar card */}
         <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-          <div style={{ width: 72, height: 72, borderRadius: 'var(--r-full)', background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', fontWeight: 800, boxShadow: '0 4px 16px var(--primary-shadow)', margin: '0 auto 1.1rem' }}>
-            {inital}
+          <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', border: '2.5px solid var(--ink, #05060A)', background: 'var(--surface)', display: 'grid', placeItems: 'center', margin: '0 auto 1.1rem' }}>
+            <Avatar {...avatar} size={92} title={form.fullName} />
           </div>
           <p style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text)', margin: '0 0 .25rem', wordBreak: 'break-word', fontFamily: F }}>{form.fullName}</p>
           <span className={isTeacher ? 'badge badge-teacher' : 'badge badge-student'} style={{ fontSize: '.67rem' }}>
@@ -131,6 +140,20 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
           </div>
 
           {/* Removed Role Switcher per user request */}
+        </div>
+
+        {/* Character composer */}
+        <div className="card dn" style={{ padding: '1.5rem' }}>
+          <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: '0 0 .25rem', fontFamily: F }}>
+            {t('profile', 'avatarTitle')}
+          </h2>
+          <p style={{ fontSize: '.85rem', color: 'var(--text-3)', margin: '0 0 1.25rem' }}>
+            {t('profile', 'avatarSub')}
+          </p>
+          <AvatarComposer value={avatar} onChange={setAvatar} />
+          <p style={{ fontSize: '.8rem', color: 'var(--text-3)', margin: '1rem 0 0' }}>
+            {t('profile', 'avatarHint')}
+          </p>
         </div>
 
         {/* Edit card */}

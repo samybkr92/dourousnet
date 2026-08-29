@@ -437,12 +437,12 @@ html[data-theme="grey"] .dn {
    full weight instead of being eaten from both sides. */
 .dn .hero-title .ht-word,
 .dn .hero-title .ht-highlight > span:last-child {
-  -webkit-text-stroke: .6px color-mix(in srgb, var(--tint) 55%, transparent);
+  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--tint) 80%, transparent);
   paint-order: stroke fill;
 }
 @media (max-width: 700px) {
   .dn .hero-title .ht-word,
-  .dn .hero-title .ht-highlight > span:last-child { -webkit-text-stroke-width: .4px; }
+  .dn .hero-title .ht-highlight > span:last-child { -webkit-text-stroke-width: .7px; }
 }
 
 /* ── Larger headings ──────────────────────────────────────────────

@@ -3,6 +3,46 @@ import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { supabaseUpdateProfile } from '@/lib/supabase/rest'
 
+const HEX = /^#[0-9a-fA-F]{6}$/
+const GENDERS = ['boy', 'girl']
+const EXPRESSIONS = ['calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig']
+const BEARDS = ['', 'chin', 'goatee1', 'full', 'full3', 'moustache2']
+
+/**
+ * Validate the character config before it reaches the database.
+ *
+ * This is user-controlled JSON headed for a jsonb column, so it is rebuilt
+ * field by field from an allow-list rather than stored as received — an
+ * unchecked object would let a client write arbitrary structure into the row.
+ */
+function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== 'object') return null
+  const a = raw as Record<string, unknown>
+
+  const gender = String(a.gender ?? '')
+  if (!GENDERS.includes(gender)) return null
+
+  const hairIdx = Number(a.hairIdx)
+  // 12 styles per set today; the cap keeps a stale client from writing an
+  // index the renderer would have to clamp on every read.
+  if (!Number.isInteger(hairIdx) || hairIdx < 0 || hairIdx > 31) return null
+
+  const expression = String(a.expression ?? '')
+  if (!EXPRESSIONS.includes(expression)) return null
+
+  const beard = String(a.beard ?? '')
+  if (!BEARDS.includes(beard)) return null
+
+  const colors: Record<string, string> = {}
+  for (const k of ['skinC', 'hairC', 'shirtC', 'hatC']) {
+    const v = String(a[k] ?? '')
+    if (!HEX.test(v)) return null
+    colors[k] = v
+  }
+
+  return { gender, hairIdx, expression, beard, ...colors }
+}
+
 export async function PATCH(req: Request) {
   const access = cookies().get('dn_sb_access')?.value
   if (!access) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
@@ -22,6 +62,11 @@ export async function PATCH(req: Request) {
   if (body.level !== undefined) patch.level = String(body.level).trim()
   if (body.specialty !== undefined) patch.specialty = String(body.specialty).trim()
   if (body.experience_years !== undefined) patch.experience_years = Number(body.experience_years) || 0
+  if (body.avatar !== undefined) {
+    const a = sanitizeAvatar(body.avatar)
+    if (!a) return NextResponse.json({ error: 'Invalid avatar' }, { status: 400 })
+    patch.avatar = a
+  }
 
   if (Object.keys(patch).length === 0) {
     return NextResponse.json({ ok: true })

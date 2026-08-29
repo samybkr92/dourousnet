@@ -268,12 +268,10 @@ export default function HomePage() {
             <Link href="/auth/register?role=teacher" className="btn" style={{ padding: '20px 40px', fontSize: 20, background: 'transparent', color: 'var(--fg)', borderRadius: '16px 8px 16px 8px' }}>{L.ctaB}</Link>
           </div>
 
-          <Reveal delay={860} y={12}>
-            <div className="script" style={{ fontSize: 20, color: 'var(--fg-3)', marginBottom: 44 }}>{L.noCard}</div>
-          </Reveal>
+          
 
           {/* 3D card deck. Geometry per card is driven by CSS custom properties. */}
-          <div className="deck" style={{ position: 'relative', display: 'flex', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'stretch', minHeight: 300, padding: '44px 104px 0' }}>
+          <div className="deck" style={{ position: 'relative', display: 'flex', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'stretch', minHeight: 300, padding: '34px 104px 0' }}>
             {deck.map((d, i) => {
               const g = DECK_GEOM[i]
               return (

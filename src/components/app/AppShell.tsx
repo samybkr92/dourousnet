@@ -92,7 +92,7 @@ export function AppShell({
         <nav style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 16, flexShrink: 0, ...glass }}>
           {NAV.map((n) => {
             const active = n.href === '/dashboard' ? path === '/dashboard' : path.startsWith(n.href)
-            const label = lang === 'fr' ? n.fr : lang === 'ar' ? n.ar : n.en
+            const label = lang === 'fr' ? n.fr : n.en
             return (
               <Link key={n.key} href={n.href} style={chip(active)}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">{n.icon}</svg>
@@ -103,10 +103,10 @@ export function AppShell({
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
-          {(['fr', 'en', 'ar'] as const).map((l) => (
+          {(['fr', 'en'] as const).map((l) => (
             <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
               style={{ padding: '6px 9px', border: 'none', borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', color: lang === l ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: lang === l ? 'var(--tint)' : 'transparent' }}>
-              {l === 'ar' ? 'ع' : l.toUpperCase()}
+              {l.toUpperCase()}
             </button>
           ))}
         </div>
