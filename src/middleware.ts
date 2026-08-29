@@ -26,6 +26,13 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request })
 
   const pathname = request.nextUrl.pathname
+
+  // Internal preview pages for components that live behind auth. They render
+  // real data shapes and must not be reachable on a public deployment.
+  if (pathname.startsWith('/lab') && process.env.NODE_ENV === 'production') {
+    return new NextResponse(null, { status: 404 })
+  }
+
   const isDashboard = pathname.startsWith('/dashboard')
   const isAuth = pathname.startsWith('/auth')
 
@@ -52,4 +59,4 @@ export async function middleware(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ['/dashboard/:path*', '/auth/:path*'] }
+export const config = { matcher: ['/dashboard/:path*', '/auth/:path*', '/lab/:path*'] }

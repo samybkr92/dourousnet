@@ -509,3 +509,24 @@ html[data-theme="grey"]  .dn { --backdrop-scrim: .18; }
   .dn .deck-card span { font-size: 9.5px !important; }
   .dn .sticky-note { display: none; }
 }
+
+/* ── Performance on touch devices ─────────────────────────────────
+   backdrop-filter forces the compositor to re-blur the layer behind every
+   panel on each frame; with a moving video behind it that is the single most
+   expensive thing on the page. Coarse pointers get an opaque panel instead —
+   visually near-identical over a dark ground, and it removes the per-frame
+   blur entirely. Same reasoning for the heading glow, which repaints a large
+   shadow on every scroll. */
+@media (pointer: coarse) {
+  .dn .card,
+  .dn .deck-card,
+  .dn > header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface) !important;
+  }
+  .dn .script { text-shadow: none !important; }
+  .dn .ht-marker { box-shadow: none !important; }
+  /* A fixed layer with a playing video repaints the whole viewport on scroll. */
+  .dn .card:hover { transform: none; }
+}

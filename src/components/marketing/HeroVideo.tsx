@@ -30,27 +30,56 @@ export function HeroVideo() {
     if (!v || !s) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame = 0
-    let target = 0
-    let current = 0
+
+    // Seeking a video is expensive: every currentTime write forces a decode,
+    // and doing that once per scroll frame is what made the page stutter.
+    // Coarse pointers (phones, tablets) and low-core machines let the clip play
+    // on its own instead of being scrubbed; desktop still scrubs but at ~12/s,
+    // past the point where the eye reads it as continuous.
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
+    const lowPower = coarse || saveData || (navigator.hardwareConcurrency ?? 8) <= 4
 
     const onMeta = () => {
-      v.pause()
       if (reduced) {
+        v.pause()
         try { v.currentTime = v.duration * 0.35 } catch {}
+        return
+      }
+      if (lowPower) {
+        v.loop = true
+        v.playbackRate = 0.6
+        v.play().catch(() => {})
+      } else {
+        v.pause()
       }
     }
     v.addEventListener('loadedmetadata', onMeta)
-    if (reduced) return () => v.removeEventListener('loadedmetadata', onMeta)
 
-    const tick = () => {
+    if (reduced || lowPower) {
+      // Decoding a background clip in a hidden tab is pure battery drain.
+      const onVis = () => { if (document.hidden) v.pause(); else v.play().catch(() => {}) }
+      if (!reduced) document.addEventListener('visibilitychange', onVis)
+      return () => {
+        v.removeEventListener('loadedmetadata', onMeta)
+        document.removeEventListener('visibilitychange', onVis)
+      }
+    }
+
+    let frame = 0
+    let target = 0
+    let current = 0
+    let lastSeek = 0
+
+    const tick = (now: number) => {
       frame = 0
       current += (target - current) * 0.28
       if (Math.abs(target - current) <= 0.002) current = target
 
-      if (v.readyState >= 2 && Number.isFinite(v.duration)) {
+      if (v.readyState >= 2 && Number.isFinite(v.duration) && now - lastSeek > 80) {
         const t = current * v.duration
-        if (Math.abs(v.currentTime - t) > 0.02) {
+        if (Math.abs(v.currentTime - t) > 0.05) {
+          lastSeek = now
           try { v.currentTime = t } catch {}
         }
       }
@@ -58,8 +87,6 @@ export function HeroVideo() {
     }
 
     const onScroll = () => {
-      // Whole-document progress: tying it to the hero made the clip finish
-      // long before the reader reached the bottom of the page.
       const max = document.documentElement.scrollHeight - window.innerHeight
       target = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0
       if (!frame) frame = requestAnimationFrame(tick)
