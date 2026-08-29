@@ -212,7 +212,7 @@ html[data-theme="dark"] .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--ti
   .dn .split .sticky-col{position:static !important}
   .dn .features{grid-template-columns:repeat(2,1fr) !important}
 }
-@media (max-width:760px){
+@media (max-width:900px){
   .dn .deck{
     padding:28px 12px 0 !important;
     flex-wrap:wrap !important;
@@ -473,3 +473,22 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
    tint plane and a thinner scrim bring them back without hurting text. */
 html[data-theme="light"] .dn { --backdrop-scrim: .16; }
 html[data-theme="grey"]  .dn { --backdrop-scrim: .18; }
+
+/* ── Header at narrow widths ──────────────────────────────────────
+   Measured 828px of content in a 762px bar at tablet size, which clipped the
+   logo and the primary action. The bar may wrap, and the secondary pieces drop
+   out in order of importance: section links first (the sections are still
+   reachable by scrolling), then the tint picker, then the language toggle. */
+@media (max-width: 1000px) {
+  .dn > header { flex-wrap: wrap !important; row-gap: 8px; padding: 10px 14px !important; }
+  .dn > header .nav-links { display: none !important; }
+}
+@media (max-width: 720px) {
+  /* The tint picker is eight targets wide; it is the biggest single block. */
+  .dn > header .tint-picker { display: none !important; }
+  .dn > header { gap: 7px !important; }
+}
+@media (max-width: 420px) {
+  .dn > header .lang-switch { display: none !important; }
+  .dn > header { padding: 9px 10px !important; }
+}

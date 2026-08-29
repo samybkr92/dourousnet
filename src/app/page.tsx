@@ -207,7 +207,7 @@ export default function HomePage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {/* Language. The landing had no switcher, so English was unreachable
               until after sign-in. */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, ...glass }}>
+          <div className="lang-switch" style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, ...glass }}>
             {(['fr', 'en'] as const).map((l) => (
               <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
                 title={l === 'fr' ? 'Français' : l === 'en' ? 'English' : 'العربية'}
@@ -220,7 +220,7 @@ export default function HomePage() {
           </div>
 
           {/* Tint picker — recolours every card's hard shadow. */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 6px', borderRadius: 12, ...glass }}>
+          <div className="tint-picker" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 6px', borderRadius: 12, ...glass }}>
             {TINTS.map((t2) => (
               <button
                 key={t2.c}
