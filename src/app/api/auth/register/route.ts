@@ -62,7 +62,11 @@ export async function POST(req: Request) {
   const payload = decodeJwtPayload(session.access_token)
   const userId = String(payload?.sub ?? '')
   if (userId) {
-    const patch: any = { role, full_name }
+    // `role` is deliberately absent. It is set by the handle_new_user trigger
+    // from the signup metadata, which runs as the table owner, and the column
+    // is no longer writable by the account itself — otherwise anyone could
+    // promote themselves to teacher by editing their own profile.
+    const patch: any = { full_name }
     if (wilaya) patch.wilaya = wilaya
     if (role === 'student' && level) patch.level = level
     if (role === 'teacher' && specialty) patch.specialty = specialty

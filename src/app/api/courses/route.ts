@@ -79,28 +79,10 @@ export async function POST(req: Request) {
   } catch {}
 
   if (created) {
-    try {
-      const profRes = await fetch(`${supabaseUrl()}/rest/v1/profiles?select=total_sessions&id=eq.${encodeURIComponent(userId)}`, {
-        headers: {
-          apikey: supabaseAnonKey(),
-          Authorization: `Bearer ${access}`,
-        }
-      })
-      const profData = await profRes.json().catch(() => null)
-      if (profData && profData[0]) {
-        const currentSessions = Number(profData[0].total_sessions) || 0
-        await fetch(`${supabaseUrl()}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
-          method: 'PATCH',
-          headers: {
-            apikey: supabaseAnonKey(),
-            Authorization: `Bearer ${access}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal',
-          },
-          body: JSON.stringify({ total_sessions: currentSessions + 1 })
-        })
-      }
-    } catch {}
+    // profiles.total_sessions is maintained by a trigger on `courses` now.
+    // Counting it here meant a read, a write and a race between two tabs, and
+    // it went through the teacher's own token — so the number a student sees
+    // in the directory could simply be typed in.
   }
 
   return NextResponse.json({ ok: true, course: created })
@@ -145,27 +127,7 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    const profRes = await fetch(`${supabaseUrl()}/rest/v1/profiles?select=total_sessions&id=eq.${encodeURIComponent(userId)}`, {
-      headers: {
-        apikey: supabaseAnonKey(),
-        Authorization: `Bearer ${access}`,
-      }
-    })
-    const profData = await profRes.json().catch(() => null)
-    if (profData && profData[0]) {
-      const currentSessions = Number(profData[0].total_sessions) || 0
-      const newSessions = Math.max(0, currentSessions - 1)
-      await fetch(`${supabaseUrl()}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
-        method: 'PATCH',
-        headers: {
-          apikey: supabaseAnonKey(),
-          Authorization: `Bearer ${access}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({ total_sessions: newSessions })
-      })
-    }
+    // Same as above: the trigger decrements it.
   } catch {}
 
   return NextResponse.json({ ok: true })
