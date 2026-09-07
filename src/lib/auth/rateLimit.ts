@@ -1,76 +1,67 @@
+import { createHash } from 'crypto'
+import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
+
 /**
  * Throttle for failed sign-in attempts.
  *
- * Eight wrong passwords in a row against a real address drew eight identical
- * errors and no delay, so guessing cost an attacker nothing. Supabase does
- * rate-limit GoTrue, but every request here arrives from the Vercel function
- * rather than from the visitor, so the whole site shares one bucket: it would
- * punish everybody at once and only after a very high threshold.
+ * Eight wrong passwords in a row drew eight identical errors and no delay, so
+ * guessing cost an attacker nothing. Supabase does rate-limit GoTrue, but every
+ * request arrives there from the Vercel function rather than from the visitor,
+ * so the whole site shares one bucket — it would punish everybody at once and
+ * only at a very high threshold.
  *
- * In-memory and per-instance, which is the honest limit of this approach on
- * serverless — a determined attacker who lands on cold instances gets a few
- * extra tries. It still turns "unlimited guesses" into "a handful per instance
- * per window", which is the difference that matters. A shared store (Upstash,
- * Vercel KV) is the upgrade if this ever needs to be strict.
+ * The counters live in Postgres rather than in this process. An earlier version
+ * kept them in a Map, which did nothing: on Vercel each request can land on a
+ * different serverless instance, so six failures never accumulated anywhere and
+ * the probe sailed straight through. A throttle that does not share state is
+ * not a throttle.
+ *
+ * The key is hashed before it leaves here, so the table stores no addresses.
+ * Every call fails OPEN: if the database is unreachable, sign-in still works.
+ * An outage must not lock everybody out.
  */
 
-type Entry = { fails: number; first: number; blockedUntil: number }
-
-const attempts = new Map<string, Entry>()
-
-/** Attempts allowed inside the window before the key is blocked. */
-const MAX_FAILS = 6
-const WINDOW_MS = 10 * 60 * 1000
-const BLOCK_MS = 10 * 60 * 1000
-/** Bound the map so a flood of unique keys cannot grow it without limit. */
-const MAX_KEYS = 5000
-
-function sweep(now: number) {
-  if (attempts.size < MAX_KEYS) return
-  for (const [k, v] of Array.from(attempts.entries())) {
-    if (now > v.blockedUntil && now - v.first > WINDOW_MS) attempts.delete(k)
-  }
-  // Still full of live entries: drop the oldest rather than grow unbounded.
-  if (attempts.size >= MAX_KEYS) {
-    const oldest = Array.from(attempts.entries()).sort((a, b) => a[1].first - b[1].first)
-    for (let i = 0; i < Math.ceil(MAX_KEYS / 4); i++) attempts.delete(oldest[i][0])
-  }
-}
-
-/** The caller's address, as far as the proxy in front of us reports it. */
-export function clientIp(req: Request): string {
+/** Opaque per-address, per-account key. Never contains the email itself. */
+export function throttleKey(req: Request, email: string): string {
   const fwd = req.headers.get('x-forwarded-for')
-  if (fwd) return fwd.split(',')[0].trim()
-  return req.headers.get('x-real-ip') ?? 'unknown'
+  const ip = fwd ? fwd.split(',')[0].trim() : (req.headers.get('x-real-ip') ?? 'unknown')
+  return createHash('sha256').update(`${ip}|${email.toLowerCase()}`).digest('hex')
 }
 
-/** Seconds left on a block, or 0 when the key may try again. */
-export function retryAfter(key: string): number {
-  const e = attempts.get(key)
-  if (!e) return 0
-  const left = e.blockedUntil - Date.now()
-  return left > 0 ? Math.ceil(left / 1000) : 0
-}
-
-export function recordFailure(key: string) {
-  const now = Date.now()
-  sweep(now)
-  const e = attempts.get(key)
-
-  if (!e || now - e.first > WINDOW_MS) {
-    attempts.set(key, { fails: 1, first: now, blockedUntil: 0 })
-    return
-  }
-
-  e.fails += 1
-  if (e.fails >= MAX_FAILS) {
-    e.blockedUntil = now + BLOCK_MS
-    e.fails = 0
-    e.first = now
+async function rpc(fn: string, key: string, ms = 2500): Promise<any> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), ms)
+  try {
+    const res = await fetch(`${supabaseUrl()}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: {
+        apikey: supabaseAnonKey(),
+        Authorization: `Bearer ${supabaseAnonKey()}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_key: key }),
+      signal: ctrl.signal,
+      cache: 'no-store',
+    })
+    if (!res.ok) return null
+    return await res.json().catch(() => null)
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
   }
 }
 
-/** A correct password clears the record, so normal use is never penalised. */
-export function recordSuccess(key: string) {
-  attempts.delete(key)
+/** Seconds left on a block, or 0 when this key may try again. */
+export async function retryAfter(key: string): Promise<number> {
+  const n = await rpc('auth_throttle_check', key)
+  return typeof n === 'number' && n > 0 ? n : 0
+}
+
+export async function recordFailure(key: string): Promise<void> {
+  await rpc('auth_throttle_fail', key)
+}
+
+export async function recordSuccess(key: string): Promise<void> {
+  await rpc('auth_throttle_ok', key)
 }
