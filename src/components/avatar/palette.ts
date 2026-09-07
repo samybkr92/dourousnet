@@ -42,27 +42,94 @@ export const EXPRESSIONS: { v: Expression; label: string }[] = [
 ]
 
 /**
- * Backgrounds for the character portrait — the disc behind the head.
+ * Banners — the patterned tile behind the character.
  *
- * Thirty, arranged as five hues x six steps so the picker reads as a palette
- * rather than a jumble: warm, rose, violet, blue, green, then a neutral column
- * for anyone who wants the character to carry the colour instead.
+ * These were thirty flat colours, which was the wrong idea entirely: a banner
+ * is a pattern, not a swatch. Stripes, grids, dots, waves, checks and
+ * sunbursts, built from CSS gradients rather than images so they cost nothing
+ * to load, stay sharp at any size, and tile correctly behind both the profile
+ * cover and the portrait itself.
  *
- * Solid fills rather than gradients: the portrait is drawn at 40px in lists
- * and a gradient at that size is just a muddy average of its two ends.
+ * `bg` is the flat colour under the pattern; `img` is the pattern painted on
+ * top; `size` is its tile. Kept as plain strings so they can go straight into
+ * a style object or a CSS variable.
  */
-export const AVATAR_BGS: string[] = [
-  // warm
-  '#FFE3C2', '#FFCB94', '#FFAE5C', '#F58A2E', '#D96A16', '#A34C08',
-  // rose
-  '#FFDCE4', '#FFB8C8', '#FF8AA6', '#F0537D', '#C93460', '#961F44',
-  // violet
-  '#E8DEFF', '#CDBAFF', '#AC91FF', '#8B63F5', '#6A41CC', '#4B2A99',
-  // blue / teal
-  '#D3F0FF', '#A6E2FF', '#6FCFF5', '#33ADDD', '#1B84AF', '#0E5C7D',
-  // green
-  '#D8F7E2', '#AEEEC6', '#79DDA1', '#41C179', '#249C58', '#12723D',
+export type Banner = { id: string; bg: string; img: string; size: string }
+
+const stripe = (id: string, bg: string, ink: string, w = 14): Banner => ({
+  id, bg,
+  img: `repeating-linear-gradient(45deg, ${ink} 0 ${w / 2}px, transparent ${w / 2}px ${w}px)`,
+  size: 'auto',
+})
+const grid = (id: string, bg: string, ink: string, w = 16): Banner => ({
+  id, bg,
+  img: `linear-gradient(${ink} 1px, transparent 1px), linear-gradient(90deg, ${ink} 1px, transparent 1px)`,
+  size: `${w}px ${w}px`,
+})
+const dots = (id: string, bg: string, ink: string, w = 16, r = 3): Banner => ({
+  id, bg,
+  img: `radial-gradient(${ink} ${r}px, transparent ${r}px)`,
+  size: `${w}px ${w}px`,
+})
+const rays = (id: string, bg: string, ink: string): Banner => ({
+  id, bg,
+  img: `repeating-conic-gradient(from 0deg at 50% 120%, ${ink} 0deg 6deg, transparent 6deg 12deg)`,
+  size: 'auto',
+})
+const waves = (id: string, bg: string, ink: string): Banner => ({
+  id, bg,
+  img: `radial-gradient(circle at 50% 100%, transparent 9px, ${ink} 9px 11px, transparent 11px)`,
+  size: '24px 14px',
+})
+const check = (id: string, bg: string, ink: string, w = 18): Banner => ({
+  id, bg,
+  img: `repeating-linear-gradient(45deg, ${ink} 0 ${w / 2}px, transparent ${w / 2}px ${w}px), repeating-linear-gradient(-45deg, ${ink} 0 ${w / 2}px, transparent ${w / 2}px ${w}px)`,
+  size: 'auto',
+})
+const plain = (id: string, bg: string): Banner => ({ id, bg, img: 'none', size: 'auto' })
+
+/** Thirty. Ordered so the picker reads dark → warm → bright → cool. */
+export const BANNERS: Banner[] = [
+  stripe('slateStripe', '#3A4150', 'rgba(255,255,255,.14)'),
+  grid('slateGrid', '#2E3440', 'rgba(255,255,255,.13)'),
+  dots('inkDots', '#22262F', 'rgba(255,255,255,.16)'),
+  check('inkCheck', '#2B3240', 'rgba(255,255,255,.08)'),
+  plain('inkPlain', '#2A2F3A'),
+  rays('inkRays', '#242A36', 'rgba(255,255,255,.07)'),
+
+  stripe('sandStripe', '#E8D5B7', 'rgba(120,80,30,.20)'),
+  grid('creamGrid', '#F5EBDC', 'rgba(150,110,60,.20)'),
+  dots('sandDots', '#EBD9BE', 'rgba(140,95,40,.24)'),
+  plain('creamPlain', '#F3E9D8'),
+  stripe('clayStripe', '#D99B6C', 'rgba(90,45,15,.22)'),
+  waves('sandWaves', '#EFDCC0', 'rgba(140,95,40,.30)'),
+
+  stripe('orangeStripe', '#F58A2E', 'rgba(120,50,0,.20)'),
+  dots('amberDots', '#FFC94A', 'rgba(140,85,0,.26)'),
+  rays('amberRays', '#FFD45E', 'rgba(150,90,0,.16)'),
+  plain('amberPlain', '#FFC94A'),
+  stripe('coralStripe', '#F07566', 'rgba(110,25,15,.20)'),
+  dots('roseDots', '#FFB3C4', 'rgba(150,30,70,.24)'),
+
+  plain('rosePlain', '#FF9BB4'),
+  check('roseCheck', '#F58AA6', 'rgba(140,20,60,.14)'),
+  stripe('magentaStripe', '#E0489A', 'rgba(90,0,45,.22)'),
+  rays('magentaRays', '#EC5BA6', 'rgba(90,0,45,.16)'),
+  dots('violetDots', '#AC91FF', 'rgba(50,10,120,.26)'),
+  grid('violetGrid', '#9B7BF5', 'rgba(40,5,110,.24)'),
+
+  plain('violetPlain', '#8B63F5'),
+  stripe('indigoStripe', '#6A6BE0', 'rgba(20,15,90,.22)'),
+  rays('skyRays', '#4FB8E8', 'rgba(0,50,90,.16)'),
+  dots('skyDots', '#6FCFF5', 'rgba(0,60,100,.24)'),
+  grid('tealGrid', '#3FC4B0', 'rgba(0,60,55,.22)'),
+  stripe('mintStripe', '#5BD99A', 'rgba(0,70,40,.20)'),
 ]
+
+/** Falls back to the first banner for anything unrecognised. */
+export function bannerById(id: string | undefined): Banner {
+  return BANNERS.find((b) => b.id === id) ?? BANNERS[0]
+}
 
 export const TOPS: { v: TopId; label: string }[] = [
   { v: 'tee', label: 'T-shirt' },

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUi } from '@/context/UiContext'
 import { AuthShell, authField, authLabel } from '@/components/auth/AuthShell'
 
@@ -15,6 +15,20 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
+
+  // The address is filled in from last time. The session already lasts thirty
+  // days, so this only bites after a sign-out — but retyping your own email to
+  // get back into your own account is a small, repeated annoyance, and the
+  // address is not a secret. The password is never stored.
+  useEffect(() => {
+    try {
+      const last = localStorage.getItem('dn_last_email')
+      if (last) setEmail(last)
+    } catch {
+      // Private windows and blocked site data throw on access; an empty field
+      // is the correct fallback, not a crash.
+    }
+  }, [])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -34,6 +48,9 @@ export default function LoginPage() {
       setLoading(false)
       return
     }
+    try {
+      localStorage.setItem('dn_last_email', email)
+    } catch {}
     router.push('/dashboard')
   }
 

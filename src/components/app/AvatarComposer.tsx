@@ -4,8 +4,9 @@ import { useState } from 'react'
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
-  EXPRESSIONS, BEARDS, TOPS, AVATAR_BGS, type Gender,
+  EXPRESSIONS, BEARDS, TOPS, BANNERS, type Gender,
 } from '@/components/avatar/Avatar'
+import { bannerStyle } from '@/components/avatar/banner'
 import { useUi } from '@/context/UiContext'
 
 /**
@@ -110,16 +111,21 @@ export function AvatarComposer({
         </div>
 
         <div>
-          <span style={label}>{T('Fond', 'Background', 'الخلفية')}</span>
-          {/* Six per row, so the five hue families read as columns. */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 7, maxWidth: 280 }}>
-            {AVATAR_BGS.map((c) => (
-              <button key={c} type="button" title={c} aria-label={c} aria-pressed={value.bgC === c}
-                onClick={() => set({ bgC: c })}
+          <span style={label}>{T('Bannière', 'Banner', 'الخلفية')}</span>
+          <p style={{ fontSize: 11.5, color: 'var(--fg-3)', margin: '0 0 8px' }}>
+            {T('30 motifs — il sert aussi de fond à votre personnage.',
+               '30 patterns — it doubles as your character\u2019s background.',
+               '30 نمطاً — تُستخدم أيضاً كخلفية لشخصيتك.')}
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8 }}>
+            {BANNERS.map((b) => (
+              <button key={b.id} type="button" title={b.id} aria-label={b.id} aria-pressed={value.banner === b.id}
+                onClick={() => set({ banner: b.id })}
                 style={{
-                  aspectRatio: '1', padding: 0, borderRadius: '50%', background: c,
+                  ...bannerStyle(b.id),
+                  aspectRatio: '1', padding: 0, borderRadius: 8,
                   border: '2px solid var(--ink)', cursor: 'pointer',
-                  boxShadow: value.bgC === c ? '0 0 0 3px var(--fg)' : 'none',
+                  boxShadow: value.banner === b.id ? '0 0 0 3px var(--fg)' : 'none',
                 }} />
             ))}
           </div>

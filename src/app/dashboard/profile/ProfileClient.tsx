@@ -6,6 +6,7 @@ import { Loader2, CheckCircle, User, Mail, GraduationCap, MapPin, Calendar, Book
 import { useUi } from '@/context/UiContext'
 import { AvatarComposer } from '@/components/app/AvatarComposer'
 import { Avatar, DEFAULT_AVATAR, seedAvatar, type AvatarConfig } from '@/components/avatar/Avatar'
+import { bannerStyle } from '@/components/avatar/banner'
 
 const LEVELS = ['Primaire','Moyen (CEM)','Lycée','Université'];
 
@@ -114,12 +115,8 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)', overflow: 'hidden',
         background: 'var(--bg-alt)', boxShadow: 'var(--shadow-md)',
       }}>
-        <div style={{
-          height: 132,
-          background: avatar.bgC || 'var(--surface-2)',
-          backgroundImage: 'var(--grid)',
-          borderBottom: '1px solid var(--border)',
-        }} />
+        {/* The chosen banner, full width. */}
+        <div style={{ ...bannerStyle(avatar.banner), height: 132, borderBottom: '1px solid var(--border)' }} />
 
         <div style={{ padding: '0 1.8rem 1.5rem', marginTop: -46 }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.1rem', flexWrap: 'wrap' }}>

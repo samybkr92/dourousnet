@@ -14,7 +14,8 @@ import {
   EXPRESSIONS,
   BEARDS,
   TOPS,
-  AVATAR_BGS,
+  BANNERS,
+  bannerById,
   type Gender,
   type Expression,
   type BeardId,
@@ -29,8 +30,8 @@ export type AvatarConfig = {
   beard: BeardId
   /** What they are wearing; the shoulders are no longer one fixed shape. */
   top: TopId
-  /** The disc behind the character. Chosen from AVATAR_BGS. */
-  bgC: string
+  /** The patterned banner behind the character. An id from BANNERS. */
+  banner: string
   skinC: string
   hairC: string
   shirtC: string
@@ -43,7 +44,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   expression: 'calm',
   beard: '',
   top: 'tee',
-  bgC: '#E8DEFF',
+  banner: 'violetDots',
   skinC: '#EFC08F',
   hairC: '#241813',
   shirtC: '#0080D6',
@@ -65,7 +66,7 @@ export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
     // Only men get facial hair, and only some of them.
     beard: g === 'boy' && h % 5 < 2 ? BEARDS[1 + (Math.floor(h / 17) % (BEARDS.length - 1))].v : '',
     top: TOPS[Math.floor(h / 19) % TOPS.length].v,
-    bgC: AVATAR_BGS[Math.floor(h / 41) % AVATAR_BGS.length],
+    banner: BANNERS[Math.floor(h / 41) % BANNERS.length].id,
     skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
     hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
     shirtC: SHIRT_COLORS[Math.floor(h / 31) % SHIRT_COLORS.length],
@@ -115,9 +116,12 @@ export function Avatar({
       aria-hidden={title ? undefined : true}
       shapeRendering="geometricPrecision"
     >
-      {/* The character's own background, unless the caller overrides it —
-          lists and pickers pass `bg` to sit the portrait on their own surface. */}
-      {(bg ?? cfg.bgC) && <circle cx={60} cy={60} r={60} fill={bg ?? cfg.bgC} />}
+      {/* The banner's flat colour, unless the caller overrides it. The
+          pattern itself is painted by whatever frames the portrait, since SVG
+          cannot carry a CSS gradient. */}
+      {(bg ?? bannerById(cfg.banner).bg) && (
+        <circle cx={60} cy={60} r={60} fill={bg ?? bannerById(cfg.banner).bg} />
+      )}
 
       {/* 1 — hair that falls behind the head and shoulders */}
       {style.back?.(hairFill, hairDark)}

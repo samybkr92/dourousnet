@@ -8,6 +8,15 @@ const GENDERS = ['boy', 'girl']
 const EXPRESSIONS = ['calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig']
 const BEARDS = ['', 'stubble', 'chin', 'goatee1', 'full', 'full3', 'moustache2', 'long']
 const TOPS = ['tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'gandoura', 'track']
+// Mirrors BANNERS in the palette. Listed here so the route validates without
+// pulling a client module into the API bundle.
+const BANNERS = [
+  'slateStripe','slateGrid','inkDots','inkCheck','inkPlain','inkRays',
+  'sandStripe','creamGrid','sandDots','creamPlain','clayStripe','sandWaves',
+  'orangeStripe','amberDots','amberRays','amberPlain','coralStripe','roseDots',
+  'rosePlain','roseCheck','magentaStripe','magentaRays','violetDots','violetGrid',
+  'violetPlain','indigoStripe','skyRays','skyDots','tealGrid','mintStripe',
+]
 
 /**
  * Validate the character config before it reaches the database.
@@ -39,16 +48,20 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   const top = String(a.top ?? 'tee')
   if (!TOPS.includes(top)) return null
 
+  // The banner is an id from a fixed list, not a colour, so it is validated
+  // against that list rather than as hex. An avatar saved before banners
+  // existed takes the default instead of failing.
+  const banner = String(a.banner ?? 'violetDots')
+  if (!BANNERS.includes(banner)) return null
+
   const colors: Record<string, string> = {}
-  // bgC joins the colour fields: same hex validation, and an avatar saved
-  // before backgrounds existed simply gets the default rather than failing.
-  for (const k of ['skinC', 'hairC', 'shirtC', 'hatC', 'bgC']) {
-    const v = String(a[k] ?? (k === 'bgC' ? '#E8DEFF' : ''))
+  for (const k of ['skinC', 'hairC', 'shirtC', 'hatC']) {
+    const v = String(a[k] ?? '')
     if (!HEX.test(v)) return null
     colors[k] = v
   }
 
-  return { gender, hairIdx, expression, beard, top, ...colors }
+  return { gender, hairIdx, expression, beard, top, banner, ...colors }
 }
 
 export async function PATCH(req: Request) {
