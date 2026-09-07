@@ -207,7 +207,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'Annuler',
     },
     profile: {
-      avatarTitle:'Composez votre personnage', avatarSub:'Coiffure, barbe, teint, tenue.', avatarHint:'Enregistrez pour l’appliquer partout.',
+      avatarTitle:'Composez votre personnage', avatarSub:'Coiffure, barbe, teint, tenue.', avatarHint:'Enregistrez pour l’appliquer partout.', coursesLabel:'cours',
       title:'Mon Profil', subtitle:'Gérez vos informations',
       personalInfo:'Informations personnelles', edit:'Modifier', save:'Enregistrer',
       saving:'Enregistrement…', saved:'Profil sauvegardé !',
@@ -379,7 +379,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'Cancel',
     },
     profile: {
-      avatarTitle:'Build your character', avatarSub:'Haircut, facial hair, skin tone, outfit.', avatarHint:'Save to apply it everywhere.',
+      avatarTitle:'Build your character', avatarSub:'Haircut, facial hair, skin tone, outfit.', avatarHint:'Save to apply it everywhere.', coursesLabel:'lessons',
       title:'My Profile', subtitle:'Manage your information',
       personalInfo:'Personal information', edit:'Edit', save:'Save',
       saving:'Saving…', saved:'Profile saved!',
@@ -551,7 +551,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'إلغاء',
     },
     profile: {
-      avatarTitle:'اصنع شخصيتك', avatarSub:'تسريحة، لحية، لون البشرة، اللباس.', avatarHint:'احفظ لتطبيقها في كل مكان.',
+      avatarTitle:'اصنع شخصيتك', avatarSub:'تسريحة، لحية، لون البشرة، اللباس.', avatarHint:'احفظ لتطبيقها في كل مكان.', coursesLabel:'دروس',
       title:'ملفي الشخصي', subtitle:'إدارة معلوماتك',
       personalInfo:'المعلومات الشخصية', edit:'تعديل', save:'حفظ',
       saving:'جارٍ الحفظ…', saved:'تم حفظ الملف!',

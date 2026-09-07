@@ -100,56 +100,80 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
     : '—'
 
   return (
-    <div dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="fade-up" style={{ marginBottom: '1.65rem', paddingBottom: '1.2rem', borderBottom: '1px solid var(--border)' }}>
-        <p className="kicker" style={{ marginBottom: '.3rem', fontFamily: F }}>{t('profile', 'subtitle')}</p>
-        <h1 className="page-title" style={{ fontFamily: F }}>{t('profile', 'title')}</h1>
-      </div>
+    <div dir={isRTL ? 'rtl' : 'ltr'} style={{ display: 'grid', gap: '1.25rem' }}>
 
-      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: '220px minmax(0,1fr)', gap: '1.5rem', alignItems: 'flex-start' }}>
+      {/* ── Cover ──────────────────────────────────────────────────
+          The page used to be a page title, then a 220px column beside a
+          composer, then the edit card wrapping underneath it — which left a
+          column of blank screen the height of the form. A cover carries the
+          identity across the full width and the two panels below fill the
+          rest, so there is no leftover. The chosen background lives here,
+          which is what a profile background is: the banner, not a disc behind
+          the face. */}
+      <section className="fade-up" style={{
+        border: '1px solid var(--border)', borderRadius: 'var(--r-2xl)', overflow: 'hidden',
+        background: 'var(--bg-alt)', boxShadow: 'var(--shadow-md)',
+      }}>
+        <div style={{
+          height: 132,
+          background: avatar.bgC || 'var(--surface-2)',
+          backgroundImage: 'var(--grid)',
+          borderBottom: '1px solid var(--border)',
+        }} />
 
-        {/* Avatar card */}
-        <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-          <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', border: '2.5px solid var(--ink, #05060A)', background: avatar.bgC ?? 'var(--surface)', display: 'grid', placeItems: 'center', margin: '0 auto 1.1rem' }}>
-            <Avatar {...avatar} size={92} title={form.fullName} />
-          </div>
-          <p style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text)', margin: '0 0 .25rem', wordBreak: 'break-word', fontFamily: F }}>{form.fullName}</p>
-          <span className={isTeacher ? 'badge badge-teacher' : 'badge badge-student'} style={{ fontSize: '.67rem' }}>
-            {t('auth', isTeacher ? 'teacher' : 'student')}
-          </span>
-          {isTeacher && (
-            <div style={{ marginTop: '.75rem', display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
-              {/* Only once somebody has actually rated. "0.0 / 5" reads as a
-                  bad score rather than as no score yet. */}
-              {profile?.rating != null && Number(profile.rating) > 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', justifyContent: 'center' }}>
-                  <Star size={13} fill="#f59e0b" color="#f59e0b" />
-                  <span style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--text)', fontFamily: F }}>{Number(profile.rating).toFixed(1)} / 5</span>
-                </div>
-              ) : (
-                <span style={{ fontSize: '.78rem', color: 'var(--text-3)', fontFamily: F }}>
-                  {t('teachers', 'notRated')}
-                </span>
-              )}
-              <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--text-3)', fontFamily: F }}>{courseCount} cours</p>
+        <div style={{ padding: '0 1.8rem 1.5rem', marginTop: -46 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.1rem', flexWrap: 'wrap' }}>
+            <div style={{
+              width: 104, height: 104, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
+              border: '4px solid var(--bg-alt)', background: 'var(--surface)',
+              display: 'grid', placeItems: 'center',
+            }}>
+              <Avatar {...avatar} size={100} bg="transparent" title={form.fullName} />
             </div>
-          )}
-          <div style={{ marginTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '.5rem', textAlign: 'start' }}>
+
+            <div style={{ flex: 1, minWidth: 220, paddingBottom: '.35rem' }}>
+              <p className="kicker" style={{ margin: '0 0 .2rem', fontFamily: F }}>{t('profile', 'subtitle')}</p>
+              <h1 style={{ fontSize: '1.55rem', fontWeight: 800, margin: '0 0 .45rem', wordBreak: 'break-word', fontFamily: F }}>
+                {form.fullName}
+              </h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', flexWrap: 'wrap' }}>
+                <span className={isTeacher ? 'badge badge-teacher' : 'badge badge-student'} style={{ fontSize: '.67rem' }}>
+                  {t('auth', isTeacher ? 'teacher' : 'student')}
+                </span>
+                {isTeacher && (
+                  profile?.rating != null && Number(profile.rating) > 0 ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem', fontSize: '.8rem', fontWeight: 700, fontFamily: F }}>
+                      <Star size={13} fill="#f59e0b" color="#f59e0b" />
+                      {Number(profile.rating).toFixed(1)} / 5
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: '.76rem', color: 'var(--text-3)', fontFamily: F }}>{t('teachers', 'notRated')}</span>
+                  )
+                )}
+                {isTeacher && <span style={{ fontSize: '.76rem', color: 'var(--text-3)', fontFamily: F }}>{courseCount} {t('profile', 'coursesLabel')}</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* The facts, on one line instead of stacked down a narrow column. */}
+          <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginTop: '1.1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
             {[
               { icon: Mail,     val: profile?.email },
               { icon: MapPin,   val: form.wilaya },
               { icon: Calendar, val: joined },
               isTeacher ? { icon: BookOpen, val: tData(form.specialty) } : { icon: GraduationCap, val: tData(form.level) },
             ].map(({ icon: Icon, val }, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
-                <Icon size={12} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
-                <span style={{ fontSize: '.78rem', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: F }}>{val}</span>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '.45rem', minWidth: 0 }}>
+                <Icon size={13} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
+                <span style={{ fontSize: '.82rem', color: 'var(--text-2, var(--text-3))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: F }}>{val}</span>
               </div>
             ))}
           </div>
-
-          {/* Removed Role Switcher per user request */}
         </div>
+      </section>
+
+      {/* ── Two equal panels, so neither leaves a gap ───────────── */}
+      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.25rem', alignItems: 'start' }}>
 
         {/* Character composer */}
         <div className="card dn" style={{ padding: '1.5rem' }}>
