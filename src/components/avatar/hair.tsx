@@ -196,16 +196,6 @@ export const BOY_HAIR: HairStyle[] = [
     ),
   },
   {
-    // Centre-parted, falling either side of the brow with a gap between.
-    id: 'curtains', label: 'Curtains',
-    front: (c, dark) => (
-      <g>
-        <path d="M 32.6 53 C 31.4 28.6 44 16.6 60 16.6 C 76 16.6 88.6 28.6 87.4 53 C 85.4 43 82 36.6 77 34 C 70.6 31.4 65 35.4 62.4 45 C 61.4 36.6 60.8 28.6 60 21 C 59.2 28.6 58.6 36.6 57.6 45 C 55 35.4 49.4 31.4 43 34 C 38 36.6 34.6 43 32.6 53 Z" fill={c} {...edge} />
-        <path d="M 60 21 L 60 43" stroke={dark} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
-      </g>
-    ),
-  },
-  {
     // Short sides, length kept on top and pushed back.
     id: 'taperTop', label: 'Taper',
     front: (c, dark) => (
@@ -249,49 +239,13 @@ export const BOY_HAIR: HairStyle[] = [
     ),
   },
   {
-    // A full round halo, well outside the head on every side.
-    id: 'afro', label: 'Afro',
-    front: (c, dark) => (
-      <g>
-        <path d="M 21.4 60 C 14 30.6 33 5.4 60 5.4 C 87 5.4 106 30.6 98.6 60 C 94.6 46.6 88 39.4 78.6 36 C 69 32.6 51 32.6 41.4 36 C 32 39.4 25.4 46.6 21.4 60 Z" fill={c} {...edge} />
-        <Shine d="M 38 24 Q 55 13.4 72 17.4" dark={dark} w={3.4} />
-      </g>
-    ),
-  },
-  {
     // Nothing at all — the silhouette is the head, which is what makes it
     // unmistakable beside fifteen cuts that add mass.
     id: 'shaved', label: 'Shaved',
-    front: (c) => (
-      <path d="M 38.6 47.6 C 40.4 35.6 49 28.6 60 28.6 C 71 28.6 79.6 35.6 81.4 47.6 C 78 41 70.4 37.6 60 37.6 C 49.6 37.6 42 41 38.6 47.6 Z" fill={c} opacity={0.26} />
-    ),
-  },
-  {
-    // Prayer cap: a flat dome with a banded brim.
-    id: 'kufi', label: 'Kufi', usesHat: true,
-    front: (c, dark) => (
-      <g>
-        <path d="M 36.6 43 C 36.6 29.4 46.6 21.4 60 21.4 C 73.4 21.4 83.4 29.4 83.4 43 Z" fill={c} {...edge} />
-        <path d="M 34.6 43 L 85.4 43 C 86.6 43 87.4 43.8 87.4 45 L 87.4 47.8 C 87.4 49 86.6 49.8 85.4 49.8 L 34.6 49.8 C 33.4 49.8 32.6 49 32.6 47.8 L 32.6 45 C 32.6 43.8 33.4 43 34.6 43 Z" fill={shade(c, 0.22)} {...edge} />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M ${43 + i * 8.5} 27.4 L ${43 + i * 8.5} 38`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.55} />
-        ))}
-      </g>
-    ),
-  },
-  {
-    // Knitted hat with a folded brim, hair showing beneath.
-    id: 'beanie', label: 'Beanie', usesHat: true,
-    back: (c) => <path d="M 34 56 C 33 39 45 27.4 60 27.4 C 75 27.4 87 39 86 56 L 86 68 L 34 68 Z" fill={shade(c, 0.5)} {...edge} />,
-    front: (c, dark) => (
-      <g>
-        <path d="M 35 42.6 C 35 26.6 46 16.6 60 16.6 C 74 16.6 85 26.6 85 42.6 Z" fill={c} {...edge} />
-        <path d="M 33 42.6 L 87 42.6 C 88.4 42.6 89.4 43.6 89.4 45 L 89.4 49 C 89.4 50.4 88.4 51.4 87 51.4 L 33 51.4 C 31.6 51.4 30.6 50.4 30.6 49 L 30.6 45 C 30.6 43.6 31.6 42.6 33 42.6 Z" fill={shade(c, 0.2)} {...edge} />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={i} d={`M ${41 + i * 7.6} 21.4 L ${41 + i * 7.6} 40`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.45} />
-        ))}
-      </g>
-    ),
+    // Nothing at all. It used to wash a faint tint over the crown, which read
+    // as thin hair rather than a shaved head — the whole point of this option
+    // is that the silhouette IS the head.
+    front: () => <g />,
   },
 ]
 
@@ -299,24 +253,6 @@ export const GIRL_HAIR: HairStyle[] = [
   // ── Hijab ────────────────────────────────────────────────────────────
   // Five, not one. They differ in how the fabric sits and how far it falls,
   // which is what actually distinguishes them in life.
-  {
-    // Classic drape: follows the jaw, tucks under the chin, falls over the
-    // shoulders and down the chest.
-    id: 'hijabDraped', label: 'Hijab', usesHat: true,
-    back: (c) => <path d="M 27.4 56 C 25.4 28.6 40.6 13.4 60 13.4 C 79.4 13.4 94.6 28.6 92.6 56 L 92.6 80 L 27.4 80 Z" fill={c} {...edge} />,
-    overShoulder: (c, dark) => (
-      <g>
-        <path d="M 27.4 54 C 25.4 76 28.6 98 35 114 L 85 114 C 91.4 98 94.6 76 92.6 54 C 90 70 84.6 81 76 86.4 C 69.4 90.4 50.6 90.4 44 86.4 C 35.4 81 30 70 27.4 54 Z" fill={c} {...edge} />
-        <path d="M 43 64 C 47.4 79 54 85.4 60 85.4 C 66 85.4 72.6 79 77 64 C 70.6 74.6 66 79 60 79 C 54 79 49.4 74.6 43 64 Z" fill={shade(c, 0.34)} {...edge} />
-      </g>
-    ),
-    front: (c, dark) => (
-      <g>
-        <path d={band(31, 14.6, 74)} fill={c} {...edge} />
-        <path d="M 42.6 40 C 48 33 72 33 77.4 40" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.5} />
-      </g>
-    ),
-  },
   {
     // Wrapped turban-style: same coverage at the hairline, no drape, and the
     // fold sits to one side.
@@ -330,55 +266,6 @@ export const GIRL_HAIR: HairStyle[] = [
         <path d={band(29.4, 15.4, 66)} fill={c} {...edge} />
         <path d="M 33 38 C 44.6 29.4 75.4 29.4 87 38" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.55} />
         <path d="M 74 24 C 84.6 20.6 92 25.4 90.6 33 C 86.6 27.4 81 24.6 74 24 Z" fill={shade(c, 0.3)} {...edge} />
-      </g>
-    ),
-  },
-  {
-    // Long and loose: falls well past the chest.
-    id: 'hijabLoose', label: 'Hijab long', usesHat: true,
-    back: (c) => <path d="M 25.4 56 C 23.4 28 39.4 12.6 60 12.6 C 80.6 12.6 96.6 28 94.6 56 L 94.6 86 L 25.4 86 Z" fill={c} {...edge} />,
-    overShoulder: (c, dark) => (
-      <g>
-        <path d="M 25.4 54 C 22.6 80 26.6 104 33.4 120 L 86.6 120 C 93.4 104 97.4 80 94.6 54 C 92 72 86 84 77 89.4 C 70 93.4 50 93.4 43 89.4 C 34 84 28 72 25.4 54 Z" fill={c} {...edge} />
-        <path d="M 42 66 C 46.6 82 54 89 60 89 C 66 89 73.4 82 78 66 C 71 77.4 66 82 60 82 C 54 82 49 77.4 42 66 Z" fill={shade(c, 0.34)} {...edge} />
-      </g>
-    ),
-    front: (c, dark) => (
-      <g>
-        <path d={band(34.6, 12.6, 78, 39.4)} fill={c} {...edge} />
-      </g>
-    ),
-  },
-  {
-    // Pinned close under the chin, neat and short — the school version.
-    id: 'hijabPinned', label: 'Hijab pinned', usesHat: true,
-    back: (c) => <path d="M 30.6 56 C 29 30 43.4 15.4 60 15.4 C 76.6 15.4 91 30 89.4 56 L 89.4 70 L 30.6 70 Z" fill={c} {...edge} />,
-    overShoulder: (c, dark) => (
-      <g>
-        <path d="M 30.6 54 C 30 68 32.6 80 37.4 88 L 82.6 88 C 87.4 80 90 68 89.4 54 C 87 68 81.4 77.4 74 81.4 C 68 84.6 52 84.6 46 81.4 C 38.6 77.4 33 68 30.6 54 Z" fill={c} {...edge} />
-        <circle cx={60} cy={82.6} r={3} fill={shade(c, 0.4)} {...edge} />
-      </g>
-    ),
-    front: (c, dark) => (
-      <g>
-        <path d={band(27.4, 16.6, 70, 42.6)} fill={c} {...edge} />
-      </g>
-    ),
-  },
-  {
-    // Two-tone: an under-cap band showing along the hairline.
-    id: 'hijabBand', label: 'Hijab band', usesHat: true,
-    back: (c) => <path d="M 28.6 56 C 26.6 29.4 41.4 14.6 60 14.6 C 78.6 14.6 93.4 29.4 91.4 56 L 91.4 78 L 28.6 78 Z" fill={c} {...edge} />,
-    overShoulder: (c, dark) => (
-      <g>
-        <path d="M 28.6 54 C 27 74 30 94 36 108 L 84 108 C 90 94 93 74 91.4 54 C 89 69.4 83.4 79.4 75.4 84.6 C 69 88.4 51 88.4 44.6 84.6 C 36.6 79.4 31 69.4 28.6 54 Z" fill={c} {...edge} />
-      </g>
-    ),
-    front: (c, dark) => (
-      <g>
-        <path d={band(30.6, 15, 74)} fill={c} {...edge} />
-        {/* The under-cap band, showing along the hairline. */}
-        <path d="M 41.6 42.6 C 44 34.6 50.6 30.6 60 30.6 C 69.4 30.6 76 34.6 78.4 42.6 C 74 36.6 67.4 33.6 60 33.6 C 52.6 33.6 46 36.6 41.6 42.6 Z" fill={shade(c, 0.34)} {...edge} />
       </g>
     ),
   },
