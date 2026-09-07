@@ -41,8 +41,17 @@ export default function QuizPage() {
   const done = deck.length > 0 && i >= deck.length
 
   const score = known.filter(Boolean).length
+  const missed = known.length - score
+  const remaining = Math.max(0, deck.length - i)
   const pct = known.length ? Math.round((score / known.length) * 100) : 0
   const card = deck[i]
+
+  /** How the deck breaks down by lesson, for the side panel. */
+  const bySubject = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const c of deck) m.set(c.subject, (m.get(c.subject) ?? 0) + 1)
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1])
+  }, [deck])
 
   const answer = (ok: boolean) => {
     setKnown((k) => [...k, ok])
@@ -95,8 +104,13 @@ export default function QuizPage() {
     )
   }
 
+  const sideLabel: React.CSSProperties = { fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }
+
   return (
-    <div style={{ display: 'grid', gap: 18, width: '100%', maxWidth: 780, margin: '0 auto' }}>
+    // Two columns from 900px up. The card stays a comfortable reading width;
+    // the space beside it carries the session rather than sitting blank.
+    <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.7fr) minmax(0,1fr)', gap: 18, width: '100%', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 18, minWidth: 0 }}>
       <section style={{ ...shell, borderRadius: '40px 18px 40px 18px', textAlign: 'center' }}>
         <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
           {T('Cartes mémo', 'Flashcards', 'بطاقات')}
@@ -129,7 +143,7 @@ export default function QuizPage() {
                   <span style={{ display: 'block', marginTop: 16, fontSize: 12.5, color: 'var(--fg-3)' }}>{T('Cliquez pour retourner', 'Click to flip', 'اضغط للقلب')}</span>
                 </span>
               </span>
-              <span style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', border: '2.5px solid var(--ink)', borderRadius: 22, background: 'var(--mint)', color: '#06150F', boxShadow: '6px 6px 0 0 var(--ink)', display: 'grid', placeItems: 'center', padding: 28, textAlign: 'center' }}>
+              <span style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', border: '2.5px solid var(--ink)', borderRadius: 22, background: 'var(--tint)', color: 'var(--tint-fg, #fff)', boxShadow: '6px 6px 0 0 var(--ink)', display: 'grid', placeItems: 'center', padding: 28, textAlign: 'center' }}>
                 <span>
                   <span className="mono" style={{ display: 'block', fontSize: 10, opacity: .7, marginBottom: 12 }}>{T('RÉPONSE', 'ANSWER', 'جواب')}</span>
                   <span style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.35 }}>{card.a}</span>
@@ -167,6 +181,43 @@ export default function QuizPage() {
           </div>
         </section>
       )}
+    </div>
+
+    {/* The session, as it stands. Every figure below is live state, not a
+        placeholder — the panel exists because the page had a column of empty
+        screen beside a 780px card. */}
+    <aside style={{ display: 'grid', gap: 18, minWidth: 0 }}>
+      <section style={{ ...shell }}>
+        <div className="mono" style={sideLabel}>{T('Cette session', 'This session', 'هذه الجلسة')}</div>
+        <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+          {([
+            [T('Sues', 'Known', 'معروفة'), score, 'mint'],
+            [T('À revoir', 'To review', 'للمراجعة'), missed, 'coral'],
+            [T('Restantes', 'Remaining', 'متبقية'), remaining, 'fg-3'],
+          ] as [string, number, string][]).map(([label, val, tone]) => (
+            <div key={label} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{label}</span>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 800, color: tone === 'fg-3' ? 'var(--fg-3)' : `var(--${tone})` }}>{val}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ ...shell }}>
+        <div className="mono" style={sideLabel}>{T('Votre paquet', 'Your deck', 'مجموعتك')}</div>
+        <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+          {bySubject.map(([subject, n]) => (
+            <div key={subject} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: 13, color: 'var(--fg-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subject}</span>
+              <span className="mono" style={{ fontSize: 12, color: 'var(--fg-3)', flexShrink: 0 }}>{n}</span>
+            </div>
+          ))}
+        </div>
+        <Link href="/dashboard/library" className="btn btn-outline btn-sm" style={{ width: '100%', justifyContent: 'center', marginTop: 14 }}>
+          {T('Voir la bibliothèque', 'Open the library', 'افتح المكتبة')}
+        </Link>
+      </section>
+    </aside>
     </div>
   )
 }

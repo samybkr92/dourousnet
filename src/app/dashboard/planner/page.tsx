@@ -26,6 +26,19 @@ export default function PlannerPage() {
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState({ day: 0, title: '', mins: 30 })
 
+  // The lessons the reader could plan around. The page had a column of dead
+  // screen below the week, and "what am I supposed to revise" is the question
+  // the planner cannot answer on its own.
+  const [lessons, setLessons] = useState<{ id: string; title: string; subject: string }[]>([])
+  useEffect(() => {
+    let live = true
+    fetch('/api/courses')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { if (live) setLessons(Array.isArray(j?.courses) ? j.courses.slice(0, 6) : []) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [])
+
   useEffect(() => {
     let live = true
     fetch('/api/planner')
@@ -139,7 +152,8 @@ export default function PlannerPage() {
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14 }}>
+      <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,3fr) minmax(0,1fr)', gap: 18, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 14, minWidth: 0 }}>
         {days.map((d, i) => {
           const items = slots.filter((s) => s.day === i)
           const mins = items.reduce((n, s) => n + s.mins, 0)
@@ -169,6 +183,54 @@ export default function PlannerPage() {
             </section>
           )
         })}
+      </div>
+
+      <aside style={{ display: 'grid', gap: 18, minWidth: 0 }}>
+        <section style={{ ...card, padding: 18 }}>
+          <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+            {T('Vos cours', 'Your lessons', 'دروسك')}
+          </div>
+          <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '8px 0 12px', lineHeight: 1.5 }}>
+            {T('Touchez un cours pour préparer une séance.', 'Tap a lesson to start a session from it.', 'اضغط على درس لتحضير حصة.')}
+          </p>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {lessons.length === 0 && (
+              <span style={{ fontSize: 12.5, color: 'var(--fg-3)' }}>
+                {T('Aucun cours pour l’instant.', 'No lessons yet.', 'لا دروس بعد.')}
+              </span>
+            )}
+            {lessons.map((l) => (
+              <button key={l.id} type="button"
+                onClick={() => setDraft((d) => ({ ...d, title: l.title }))}
+                style={{ textAlign: 'start', padding: '10px 12px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px',
+                  background: 'var(--raised)', cursor: 'pointer', display: 'grid', gap: 2 }}>
+                <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.3 }}>{l.title}</span>
+                <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>{l.subject}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section style={{ ...card, padding: 18 }}>
+          <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+            {T('Cette semaine', 'This week', 'هذا الأسبوع')}
+          </div>
+          <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Séances', 'Sessions', 'حصص')}</span>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 800 }}>{slots.length}</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Jours occupés', 'Days booked', 'أيام مشغولة')}</span>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 800 }}>{new Set(slots.map((s) => s.day)).size}/7</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Total', 'Total', 'المجموع')}</span>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 800, color: 'var(--tint)' }}>{Math.floor(total / 60)}h {total % 60}m</span>
+            </div>
+          </div>
+        </section>
+      </aside>
       </div>
     </div>
   )
