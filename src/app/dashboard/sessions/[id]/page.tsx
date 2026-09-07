@@ -1,4 +1,5 @@
 import SessionDetailClient from './SessionDetailClient'
+import { notFound } from 'next/navigation'
 import { FlashcardEditor } from '@/components/dashboard/FlashcardEditor'
 import { getServerUserAndProfile } from '@/lib/auth/session'
 import { cookies } from 'next/headers'
@@ -41,6 +42,13 @@ export default async function SessionDetailPage({ params }: { params: { id: stri
   ])
 
   const course = courseRes.ok ? (await courseRes.json().catch(() => []))?.[0] : null
+
+  // A lesson id that matches nothing is a wrong address, not a lesson with
+  // every field missing. Without this the page rendered an empty shell — and
+  // since this route is [id], any unmatched path under /dashboard/sessions
+  // landed here and answered 200 instead of 404.
+  if (!course) notFound()
+
   const interactions = interactionsRes.ok ? ((await interactionsRes.json().catch(() => [])) as any[]) : []
 
   let teacher = { full_name: 'Prof. Anonyme', specialty: '—' }
