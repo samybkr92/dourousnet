@@ -206,6 +206,13 @@ html[data-theme="dark"] .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--ti
      scene cross-fades stay, since they convey the content rather than motion. */
 }
 
+/* Side padding of the hero column. The headline divides the remaining width
+   by its longest clause to pick a type size, so the two must stay in step —
+   see HERO_WIDTH_EM in page.tsx. Phones give the padding back to the type:
+   at 375px, 32px a side dropped the headline to 28px. */
+.dn { --hero-pad: 32px; }
+@media (max-width:640px){ .dn { --hero-pad: 18px; } }
+
 /* ── Responsive: no horizontal scrolling on any device ────────────── */
 @media (max-width:1024px){
   .dn .split{grid-template-columns:1fr !important;gap:28px !important}

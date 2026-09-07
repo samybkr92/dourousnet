@@ -12,14 +12,26 @@
  * for text that is content rather than decoration. CSS animations settle on
  * their final frame regardless, and `animation-fill-mode: both` guarantees
  * the finished state even if the start is missed entirely.
+ *
+ * SIZING. A fixed `clamp()` sized the type off the viewport and let the text
+ * fall where it may, so the headline changed shape with the language: at
+ * 1440px the French lead sat on one line (182px tall) while the English one
+ * wrapped to two (286px). The block is sized instead off `widthEm` — the
+ * width of the longest clause in ANY language, in em — so the lead is one
+ * line and the same size whatever is selected. If the estimate is ever short
+ * the line wraps rather than overflowing, which keeps the page free of
+ * sideways scroll.
  */
 export function HeroTitle({
   lead,
   highlight,
+  widthEm,
   wordMs = 95,
 }: {
   lead: string
   highlight: string
+  /** Width of the longest clause across every language, in em. */
+  widthEm: number
   /** Delay between successive words of the lead clause. */
   wordMs?: number
 }) {
@@ -32,10 +44,13 @@ export function HeroTitle({
       // The finished sentence is announced in one piece; the reveal is decoration.
       aria-label={`${lead} ${highlight}`}
       style={{
-        fontSize: 'clamp(36px,7.4vw,118px)',
+        // The hero column is `min(1180px, 100vw)` wide, less --hero-pad either
+        // side. Divide what is left by the longest clause to get the largest
+        // type that still fits it on one line. The 26px floor keeps the
+        // headline legible on a narrow phone, where it may wrap again.
+        fontSize: `clamp(26px, calc((min(1180px, 100vw) - var(--hero-pad) * 2) / ${widthEm}), 118px)`,
         lineHeight: 0.98,
         margin: '0 auto 26px',
-        maxWidth: '30ch',
         textWrap: 'balance',
       }}
     >

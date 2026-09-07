@@ -116,6 +116,28 @@ const COPY = {
   },
 } as const
 
+/**
+ * Width of the widest hero clause, in em, measured on the display face
+ * (Caveat for Latin, Cairo for Arabic) at the weight the headline uses.
+ *
+ * The headline is sized off this number rather than off the viewport, so the
+ * lead sits on a single line at the same size in French, English and Arabic
+ * instead of wrapping in one language and not the others.
+ *
+ * Re-measure after editing h1a/h1b. In the browser console, on the landing
+ * page:
+ *
+ *   const h = document.querySelector('.hero-title'), f = getComputedStyle(h)
+ *   const cv = document.createElement('canvas').getContext('2d')
+ *   cv.font = `${f.fontStyle} ${f.fontWeight} 100px ${f.fontFamily}`
+ *   cv.measureText('<the clause>').width / 100
+ *
+ * Take the largest lead, and the largest highlight scaled by 0.7 (the
+ * highlight renders at .7em), then add a few percent of slack. As of the
+ * current copy the widest is the English lead at 10.70em.
+ */
+const HERO_WIDTH_EM = 11.1
+
 /* Hero deck geometry from the mockup's heroDeck map.
  * Note: the mockup renders these flat, so its asymmetric card padding relied on
  * DOM paint order. Once depth is real, a nearer card occludes either edge, so the
@@ -253,8 +275,8 @@ export default function HomePage() {
 
       {/* ── Hero ───────────────────────────────────────────── */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px 32px 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
-          <HeroTitle lead={L.h1a} highlight={L.h1b} />
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px var(--hero-pad) 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
+          <HeroTitle lead={L.h1a} highlight={L.h1b} widthEm={HERO_WIDTH_EM} />
 
           <Reveal delay={620} y={18}>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--fg-2)', maxWidth: 560, margin: '0 auto 28px' }}>{L.lede}</p>
