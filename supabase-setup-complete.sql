@@ -400,3 +400,129 @@ revoke execute on function public.auto_confirm_email() from public, anon, authen
 
 -- Anyone who registered before the trigger existed.
 update auth.users set email_confirmed_at = now() where email_confirmed_at is null;
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  Column-level write permissions on profiles
+--
+--  profiles_update_own says WHICH ROW you may write, not which columns, and a
+--  table-level UPDATE grant covers every one of them — so editing your own bio
+--  and promoting yourself to teacher were the same privilege. Verified: a
+--  freshly registered student could PATCH role = 'teacher' onto its own row.
+--
+--  Postgres has no per-column WITH CHECK, so table-level UPDATE is withdrawn
+--  and handed back only for the fields a person edits about themselves. RLS
+--  still applies on top: your own row, and only these columns. role, rating,
+--  total_sessions and created_at are not writable by the account they describe;
+--  handle_new_user() and rate_teacher() set them as the owner.
+-- ═══════════════════════════════════════════════════════════════════════
+
+revoke update on public.profiles from authenticated, anon;
+
+grant update (
+  full_name, wilaya, level, specialty, bio,
+  experience_years, hourly_rate, google_meet_link, dahabia_number, avatar
+) on public.profiles to authenticated;
+
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  profiles.total_sessions, maintained by the database
+--
+--  It was incremented by the API through the teacher's own token, which made
+--  the directory's "N sessions" a number a teacher could simply type in — and
+--  unwritable once the column was locked above. It is a count of their courses,
+--  recomputed whenever one is added or removed.
+-- ═══════════════════════════════════════════════════════════════════════
+
+create or replace function public.sync_teacher_course_count()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_teacher uuid := coalesce(new.teacher_id, old.teacher_id);
+begin
+  update public.profiles p
+  set total_sessions = (select count(*) from public.courses c where c.teacher_id = v_teacher)
+  where p.id = v_teacher;
+  return coalesce(new, old);
+end;
+$$;
+
+revoke execute on function public.sync_teacher_course_count() from public, anon, authenticated;
+
+drop trigger if exists courses_count_after_insert on public.courses;
+create trigger courses_count_after_insert
+  after insert on public.courses
+  for each row execute function public.sync_teacher_course_count();
+
+drop trigger if exists courses_count_after_delete on public.courses;
+create trigger courses_count_after_delete
+  after delete on public.courses
+  for each row execute function public.sync_teacher_course_count();
+
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  Failed sign-in throttle
+--
+--  Eight wrong passwords in a row drew eight identical errors and no delay.
+--  Supabase rate-limits GoTrue, but every request reaches it from the Vercel
+--  function rather than the visitor, so the whole site shares one bucket.
+--
+--  Counters live here rather than in the Node process: on Vercel each request
+--  can land on a different instance, so an in-memory counter never accumulated
+--  and the probe sailed straight through. The key is a SHA-256 of address plus
+--  account computed by the caller, so no email address is stored.
+-- ═══════════════════════════════════════════════════════════════════════
+
+create table if not exists public.auth_throttle (
+  key           text primary key,
+  fails         integer not null default 0,
+  first_at      timestamptz not null default now(),
+  blocked_until timestamptz
+);
+
+alter table public.auth_throttle enable row level security;
+-- No policies: the three functions below are the only way in.
+
+create or replace function public.auth_throttle_check(p_key text)
+returns integer language plpgsql security definer set search_path = public as $$
+declare v_until timestamptz;
+begin
+  select blocked_until into v_until from public.auth_throttle where key = p_key;
+  if v_until is null or v_until <= now() then return 0; end if;
+  return ceil(extract(epoch from (v_until - now())))::integer;
+end; $$;
+
+create or replace function public.auth_throttle_fail(p_key text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_fails integer; v_first timestamptz;
+begin
+  insert into public.auth_throttle (key, fails, first_at)
+  values (p_key, 1, now())
+  on conflict (key) do update
+    set fails    = case when now() - public.auth_throttle.first_at > interval '10 minutes'
+                        then 1 else public.auth_throttle.fails + 1 end,
+        first_at = case when now() - public.auth_throttle.first_at > interval '10 minutes'
+                        then now() else public.auth_throttle.first_at end
+  returning fails, first_at into v_fails, v_first;
+
+  if v_fails >= 6 then
+    update public.auth_throttle
+    set blocked_until = now() + interval '10 minutes', fails = 0, first_at = now()
+    where key = p_key;
+  end if;
+
+  delete from public.auth_throttle
+  where coalesce(blocked_until, first_at) < now() - interval '1 day';
+end; $$;
+
+create or replace function public.auth_throttle_ok(p_key text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.auth_throttle where key = p_key;
+end; $$;
+
+grant execute on function public.auth_throttle_check(text) to anon, authenticated;
+grant execute on function public.auth_throttle_fail(text)  to anon, authenticated;
+grant execute on function public.auth_throttle_ok(text)    to anon, authenticated;
