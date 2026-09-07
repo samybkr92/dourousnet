@@ -20,11 +20,11 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
   if (access) {
     const h = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
     const [coursesRes, teachRes, interRes] = await Promise.all([
-      fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,created_at&order=created_at.desc&limit=8`,
+      fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at&order=created_at.desc&limit=8`,
         { headers: h, next: { revalidate: 15 } }),
       fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating&role=eq.teacher&order=rating.desc.nullslast&limit=5`,
         { headers: h, next: { revalidate: 30 } }),
-      fetch(`${supabaseUrl()}/rest/v1/interactions?select=course_id,created_at&user_id=eq.${profile?.id ?? ''}`,
+      fetch(`${supabaseUrl()}/rest/v1/interactions?select=course_id,status,created_at&user_id=eq.${profile?.id ?? ''}`,
         { headers: h, cache: 'no-store' }),
     ])
 
@@ -32,7 +32,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
     const teachRaw: any[] = teachRes.ok ? await teachRes.json().catch(() => []) : []
     const inter: any[] = interRes.ok ? await interRes.json().catch(() => []) : []
 
-    const seen = new Set(inter.map((i) => i.course_id))
+    const statusByCourse: Record<string, string> = Object.fromEntries(inter.map((i) => [i.course_id, i.status]))
 
     // Teacher names for the courses on screen.
     const ids = Array.from(new Set(raw.map((c) => c.teacher_id).filter(Boolean)))
@@ -57,9 +57,10 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
       title: c.title || c.subject || '—',
       subject: c.subject || '—',
       teacher: byId[c.teacher_id]?.full_name ?? '—',
-      files: 1,
-      // Without a per-file read log, "opened" is the honest signal available.
-      progress: seen.has(c.id) ? 60 : 0,
+      files: Number(c.file_count ?? 0),
+      // The interaction row is the only progress signal there is, so it maps
+      // straight across rather than being invented. Same scale as the library.
+      progress: statusByCourse[c.id] === 'completed' ? 100 : statusByCourse[c.id] === 'pending' ? 50 : 0,
       updated: c.created_at ? rel(c.created_at) : '',
       tone: TONES[i % TONES.length],
     }))
