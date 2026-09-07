@@ -35,6 +35,11 @@ create table if not exists public.courses (
   title       text not null,
   subject     text,
   description text,
+  -- How many files the lesson carries. Kept on the row because counting at
+  -- read time would mean one storage listing per card in the library. It is
+  -- recounted after every upload and delete rather than incremented, since
+  -- uploads use x-upsert and replacing a file would otherwise inflate it.
+  file_count  integer not null default 0,
   created_at  timestamptz not null default now()
 );
 create index if not exists courses_teacher_idx on public.courses(teacher_id);
@@ -216,6 +221,61 @@ grant  execute on function public.rate_teacher(uuid, integer) to authenticated;
 -- auto_confirm_email() is created further down and revoked there, once it
 -- exists; revoking it here would fail on a fresh database.
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ── Table E · flashcards ──────────────────────────────────────────────
+-- The quiz screen shipped with five cards written into the page, the same for
+-- every student. Cards belong to a lesson and are written by its author.
+create table if not exists public.flashcards (
+  id         uuid primary key default gen_random_uuid(),
+  course_id  uuid not null references public.courses(id) on delete cascade,
+  question   text not null check (length(btrim(question)) between 1 and 500),
+  answer     text not null check (length(btrim(answer))   between 1 and 800),
+  created_at timestamptz not null default now()
+);
+create index if not exists flashcards_course_idx on public.flashcards(course_id);
+alter table public.flashcards enable row level security;
+
+-- Anyone signed in may study any lesson's cards.
+drop policy if exists flashcards_select on public.flashcards;
+create policy flashcards_select on public.flashcards
+  for select to authenticated using (true);
+
+-- Only the teacher who owns the lesson may write them. Enforced here rather
+-- than by hiding the editor, so a forged request is refused too.
+drop policy if exists flashcards_write_own on public.flashcards;
+create policy flashcards_write_own on public.flashcards
+  for all to authenticated
+  using (
+    exists (select 1 from public.courses c
+            where c.id = flashcards.course_id and c.teacher_id = auth.uid())
+  )
+  with check (
+    exists (select 1 from public.courses c
+            where c.id = flashcards.course_id and c.teacher_id = auth.uid())
+  );
+
+
+-- ── Table F · planner_slots ───────────────────────────────────────────
+-- The planner was editable but held its slots in React state alone, so a
+-- reload discarded whatever the student had planned.
+create table if not exists public.planner_slots (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  day        smallint not null check (day between 0 and 6),   -- 0 = Monday
+  title      text not null check (length(btrim(title)) between 1 and 120),
+  mins       integer not null default 30 check (mins between 5 and 600),
+  tone       text not null default 'violet'
+             check (tone in ('violet','mint','pink','sky','amber','coral')),
+  created_at timestamptz not null default now()
+);
+create index if not exists planner_slots_user_idx on public.planner_slots(user_id, day);
+alter table public.planner_slots enable row level security;
+
+drop policy if exists planner_slots_own on public.planner_slots;
+create policy planner_slots_own on public.planner_slots
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 
 -- ── Storage ───────────────────────────────────────────────────────────
 -- Everything the app stores goes to one bucket, under two path shapes:
