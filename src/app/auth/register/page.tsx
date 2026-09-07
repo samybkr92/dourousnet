@@ -37,6 +37,8 @@ export default function RegisterPage() {
         email: form.email,
         password: form.password,
         role,
+        // So a rejected password comes back worded in the reader's language.
+        lang,
         wilaya: form.wilaya,
         level: role === 'student' ? form.level : undefined,
         specialty: role === 'teacher' ? form.specialty : undefined,

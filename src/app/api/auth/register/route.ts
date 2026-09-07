@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { supabaseSignUp, supabaseSignInWithPassword, supabaseUpdateProfile } from '@/lib/supabase/rest'
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth/session'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
+import { checkPassword, passwordMessage } from '@/lib/auth/passwordStrength'
 
 /** Configuration failures are 500s, not bad credentials — keep them distinct. */
 function misconfig(e: unknown) {
@@ -24,6 +25,16 @@ export async function POST(req: Request) {
   }
   if (role !== 'student' && role !== 'teacher') {
     return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
+  }
+
+  // Length, and whether this password is already in a breach corpus. Supabase
+  // offers the same check as a project setting that is not reachable from
+  // here; see passwordStrength.ts for how it stays private and why it fails
+  // open.
+  const verdict = await checkPassword(password)
+  if (!verdict.ok) {
+    const lang = String(body?.lang ?? 'fr')
+    return NextResponse.json({ error: passwordMessage(verdict.reason, lang) }, { status: 400 })
   }
 
   let signUpErr: string | null = null

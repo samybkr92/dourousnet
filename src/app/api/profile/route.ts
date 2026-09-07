@@ -23,7 +23,7 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   if (!GENDERS.includes(gender)) return null
 
   const hairIdx = Number(a.hairIdx)
-  // 12 styles per set today; the cap keeps a stale client from writing an
+  // 18 styles per set today; the cap keeps a stale client from writing an
   // index the renderer would have to clamp on every read.
   if (!Number.isInteger(hairIdx) || hairIdx < 0 || hairIdx > 31) return null
 
