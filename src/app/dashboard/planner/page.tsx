@@ -46,7 +46,14 @@ export default function PlannerPage() {
       const res = await fetch('/api/planner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ day: draft.day, title, mins: draft.mins, tone: TONES[slots.length % TONES.length] }),
+        // Clamped rather than sent raw: a blank or out-of-range box should
+        // still add a sensible session instead of returning an error.
+        body: JSON.stringify({
+          day: draft.day,
+          title,
+          mins: Math.min(240, Math.max(5, Math.round(draft.mins) || 30)),
+          tone: TONES[slots.length % TONES.length],
+        }),
       })
       const json = await res.json().catch(() => null)
       if (!res.ok || !json?.slot) throw new Error(json?.error ?? 'failed')
@@ -120,7 +127,10 @@ export default function PlannerPage() {
           </label>
           <label style={{ display: 'grid', gap: 5 }}>
             <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{T('Minutes', 'Minutes', 'دقائق')}</span>
-            <input className="input" type="number" min={5} max={240} step={5} value={draft.mins}
+            {/* Empty renders as blank rather than 0: clearing the field to retype
+                used to make Number('') === 0, which the server rejects as
+                out of range, so the add failed for no visible reason. */}
+            <input className="input" type="number" min={5} max={240} step={5} value={draft.mins || ''}
               onChange={(e) => setDraft({ ...draft, mins: Number(e.target.value) })} style={{ padding: '11px 13px' }} />
           </label>
           <button className="btn btn-primary" onClick={add} style={{ padding: '12px 22px' }}>{T('Ajouter', 'Add', 'أضف')}</button>
