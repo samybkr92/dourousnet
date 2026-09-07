@@ -41,15 +41,28 @@ create index if not exists courses_teacher_idx on public.courses(teacher_id);
 create index if not exists courses_created_idx on public.courses(created_at desc);
 
 -- ── Table C · interactions ────────────────────────────────────────────
--- A student opening / submitting against a course. Drives the dashboard's
+-- A student opening or submitting against a course. Drives the dashboard's
 -- progress rings and the weekly reading chart.
+--
+-- Every column here is one the API actually reads or writes. An earlier
+-- version of this file guessed the shape and got four things wrong, each of
+-- which broke an endpoint in production:
+--   * the app writes `status`, not `kind`
+--   * GET /api/interactions selects interaction_date and file_mime
+--   * both upload paths POST with on_conflict=user_id,course_id, which needs
+--     the unique constraint below
+--   * the upload flow inserts, uploads, then PATCHes file_path back, so the
+--     student needs UPDATE on their own row and not only INSERT
 create table if not exists public.interactions (
-  id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null references public.profiles(id) on delete cascade,
-  course_id  uuid not null references public.courses(id) on delete cascade,
-  kind       text not null default 'view' check (kind in ('view','download','submit')),
-  file_path  text,
-  created_at timestamptz not null default now()
+  id               uuid primary key default gen_random_uuid(),
+  user_id          uuid not null references public.profiles(id) on delete cascade,
+  course_id        uuid not null references public.courses(id) on delete cascade,
+  status           text not null default 'completed' check (status in ('completed','pending')),
+  interaction_date timestamptz not null default now(),
+  file_path        text,
+  file_mime        text,
+  created_at       timestamptz not null default now(),
+  constraint interactions_user_course_key unique (user_id, course_id)
 );
 create index if not exists interactions_user_idx   on public.interactions(user_id);
 create index if not exists interactions_course_idx on public.interactions(course_id);
@@ -121,32 +134,129 @@ drop policy if exists interactions_insert_own on public.interactions;
 create policy interactions_insert_own on public.interactions
   for insert to authenticated with check (auth.uid() = user_id);
 
+drop policy if exists interactions_update_own on public.interactions;
+create policy interactions_update_own on public.interactions
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 drop policy if exists interactions_delete_own on public.interactions;
 create policy interactions_delete_own on public.interactions
   for delete to authenticated using (auth.uid() = user_id);
 
--- ── Storage buckets ───────────────────────────────────────────────────
-insert into storage.buckets (id, name, public)
-values ('course-files', 'course-files', true)
-on conflict (id) do nothing;
 
+-- ── Table D · teacher_ratings ─────────────────────────────────────────
+-- One rating per student per teacher; profiles.rating holds the average.
+-- Written only through rate_teacher() below, never directly.
+create table if not exists public.teacher_ratings (
+  teacher_id uuid not null references public.profiles(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  rating     integer not null check (rating between 1 and 5),
+  created_at timestamptz not null default now(),
+  primary key (teacher_id, student_id)
+);
+alter table public.teacher_ratings enable row level security;
+
+drop policy if exists teacher_ratings_select on public.teacher_ratings;
+create policy teacher_ratings_select on public.teacher_ratings
+  for select to authenticated using (true);
+
+-- POST /api/teachers/rating calls this RPC.
+--
+-- SECURITY DEFINER is required: a student has no RLS right to update another
+-- person's profile row. The function therefore does its own authorisation. It
+-- takes the caller from auth.uid() rather than from an argument, so nobody can
+-- rate as someone else; it refuses self-rating; it bounds the value; and it
+-- checks the target is really a teacher. EXECUTE is granted to signed-in users
+-- only. Supabase's linter flags every SECURITY DEFINER function reachable over
+-- the API — this one is meant to be reachable, and the checks above are why
+-- that is safe.
+create or replace function public.rate_teacher(p_teacher_id uuid, p_rating integer)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_student uuid := auth.uid();
+begin
+  if v_student is null then
+    raise exception 'not authenticated' using errcode = '28000';
+  end if;
+  if p_rating is null or p_rating < 1 or p_rating > 5 then
+    raise exception 'rating must be between 1 and 5' using errcode = '22023';
+  end if;
+  if v_student = p_teacher_id then
+    raise exception 'cannot rate yourself' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_teacher_id and role = 'teacher') then
+    raise exception 'no such teacher' using errcode = '22023';
+  end if;
+
+  insert into public.teacher_ratings (teacher_id, student_id, rating)
+  values (p_teacher_id, v_student, p_rating)
+  on conflict (teacher_id, student_id)
+    do update set rating = excluded.rating, created_at = now();
+
+  update public.profiles p
+  set rating = (
+    select round(avg(r.rating)::numeric, 2)
+    from public.teacher_ratings r
+    where r.teacher_id = p_teacher_id
+  )
+  where p.id = p_teacher_id;
+end;
+$$;
+
+revoke execute on function public.rate_teacher(uuid, integer) from public, anon;
+grant  execute on function public.rate_teacher(uuid, integer) to authenticated;
+
+-- The two trigger functions are not meant to be reachable as RPC, but they sit
+-- in `public`, which PostgREST exposes, and they run SECURITY DEFINER. Triggers
+-- fire as the table owner and keep their rights regardless, so revoking costs
+-- nothing and closes /rest/v1/rpc/handle_new_user and /rest/v1/rpc/auto_confirm_email.
+-- auto_confirm_email() is created further down and revoked there, once it
+-- exists; revoking it here would fail on a fresh database.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ── Storage ───────────────────────────────────────────────────────────
+-- Everything the app stores goes to one bucket, under two path shapes:
+--   <teacherId>/courses/<courseId>/<name>   course material, read by students
+--   <userId>/<interactionId>/<name>         a student's own submission
+-- Read is widened to course material -- scoping select to the owner would stop
+-- any student opening their teacher's lesson. Writing stays inside your own
+-- prefix, so nobody can drop a file under someone else's id.
 insert into storage.buckets (id, name, public)
 values ('interaction-files', 'interaction-files', false)
 on conflict (id) do nothing;
 
-drop policy if exists course_files_read on storage.objects;
-create policy course_files_read on storage.objects
-  for select using (bucket_id = 'course-files');
+drop policy if exists interaction_files_own    on storage.objects;
+drop policy if exists interaction_files_read   on storage.objects;
+drop policy if exists interaction_files_insert on storage.objects;
+drop policy if exists interaction_files_update on storage.objects;
+drop policy if exists interaction_files_delete on storage.objects;
 
-drop policy if exists course_files_write on storage.objects;
-create policy course_files_write on storage.objects
-  for insert to authenticated with check (bucket_id = 'course-files');
+create policy interaction_files_read on storage.objects
+  for select to authenticated using (
+    bucket_id = 'interaction-files'
+    and (
+      split_part(name, '/', 1) = auth.uid()::text
+      or split_part(name, '/', 2) = 'courses'
+    )
+  );
 
-drop policy if exists interaction_files_own on storage.objects;
-create policy interaction_files_own on storage.objects
-  for all to authenticated
-  using (bucket_id = 'interaction-files' and owner = auth.uid())
-  with check (bucket_id = 'interaction-files' and owner = auth.uid());
+create policy interaction_files_insert on storage.objects
+  for insert to authenticated with check (
+    bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text
+  );
+
+create policy interaction_files_update on storage.objects
+  for update to authenticated
+  using      (bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text)
+  with check (bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text);
+
+create policy interaction_files_delete on storage.objects
+  for delete to authenticated using (
+    bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text
+  );
 
 -- ── Done ──────────────────────────────────────────────────────────────
 select 'Dourous-Net schema ready' as status;
@@ -191,6 +301,10 @@ drop trigger if exists on_auth_user_autoconfirm on auth.users;
 create trigger on_auth_user_autoconfirm
   before insert on auth.users
   for each row execute function public.auto_confirm_email();
+
+-- Same reasoning as handle_new_user: a trigger function has no business being
+-- reachable at /rest/v1/rpc, and the trigger itself is unaffected.
+revoke execute on function public.auto_confirm_email() from public, anon, authenticated;
 
 -- Anyone who registered before the trigger existed.
 update auth.users set email_confirmed_at = now() where email_confirmed_at is null;
