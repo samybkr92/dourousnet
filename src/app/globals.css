@@ -329,6 +329,14 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .icon-btn.accent-active{background:var(--primary-gradient);border-color:transparent;color:#fff;}
 
 /* ── Stat card ── */
+/* The character builder's control groups.
+   They were one column beside the preview, so twenty hair swatches and thirty
+   banners ran straight down the page. Across the width they read as a panel
+   rather than a list — except the two that need the room, which span it. */
+.composer-groups{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+.composer-groups > .span-all{grid-column:1 / -1;}
+@media (max-width:640px){.composer-groups{grid-template-columns:1fr;}}
+
 /* The study week. Seven across on a wide screen, then four, two, one — always
    a whole number of rows, so the grid never ends with a row of gaps. */
 .week-grid{grid-template-columns:repeat(7,minmax(0,1fr));}

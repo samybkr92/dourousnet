@@ -54,19 +54,29 @@ export function AvatarComposer({
   })
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,220px) minmax(0,1fr)', gap: 26 }} className="dash-split">
-      {/* Live preview — the same component the rest of the app uses. */}
-      <div style={{ display: 'grid', gap: 14, alignContent: 'start', justifyItems: 'center' }}>
-        <div style={{ border: '2.5px solid var(--ink)', borderRadius: '26px 12px 26px 12px', background: 'var(--raised)', padding: 14, boxShadow: '4px 4px 0 0 var(--ink)' }}>
-          <Avatar {...value} size={190} title={T('Votre personnage', 'Your character', 'شخصيتك')} />
+    // Centred, then divided. The preview used to sit in a column at the side
+    // with every control stacked beside it in one long list. It leads now — on
+    // its own banner, at the top, in the middle — and the controls sit below it
+    // in groups that flow across the width instead of down it.
+    <div style={{ display: 'grid', gap: 22 }}>
+
+      <div style={{ display: 'grid', justifyItems: 'center', gap: 12 }}>
+        <div style={{
+          ...bannerStyle(value.banner),
+          position: 'relative', display: 'grid', placeItems: 'center',
+          width: 200, height: 200, borderRadius: '50%',
+          border: '3px solid var(--ink)', boxShadow: 'var(--sh-2)',
+        }}>
+          <Avatar {...value} size={186} bg="transparent" title={T('Votre personnage', 'Your character', 'شخصيتك')} />
         </div>
         <button type="button" className="btn" onClick={() => onChange({ ...DEFAULT_AVATAR, gender: value.gender })}
-          style={{ padding: '9px 16px', fontSize: 13, background: 'var(--raised)', color: 'var(--fg)', borderRadius: '14px 6px 14px 6px' }}>
+          style={{ padding: '8px 18px', fontSize: 12.5, background: 'var(--raised)', color: 'var(--fg)', borderRadius: 999 }}>
           {T('Réinitialiser', 'Reset', 'إعادة')}
         </button>
       </div>
 
-      <div style={{ display: 'grid', gap: 18, alignContent: 'start' }}>
+      {/* Groups, flowing across. */}
+      <div className="composer-groups" style={{ display: 'grid', gap: 18, alignContent: 'start' }}>
         <div>
           <span style={label}>{T('Silhouette', 'Body', 'الشكل')}</span>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -81,7 +91,7 @@ export function AvatarComposer({
           </div>
         </div>
 
-        <div>
+        <div className="span-all">
           <span style={label}>{T('Coiffure', 'Hair', 'تسريحة')} — {style.label}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {styles.map((h, i) => (
@@ -110,7 +120,7 @@ export function AvatarComposer({
           </div>
         </div>
 
-        <div>
+        <div className="span-all">
           <span style={label}>{T('Bannière', 'Banner', 'الخلفية')}</span>
           <p style={{ fontSize: 11.5, color: 'var(--fg-3)', margin: '0 0 8px' }}>
             {T('30 motifs — il sert aussi de fond à votre personnage.',

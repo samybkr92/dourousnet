@@ -18,18 +18,36 @@ export const SKIN_TONES = [
   '#F6DCC0', '#EFC08F', '#E3A970', '#CE8C58', '#B0703F', '#8D542C', '#6B3D22',
 ] as const
 
+/**
+ * Hair colours — natural only.
+ *
+ * Fifteen shades running black through the browns to blonde, then auburn and
+ * ginger, then the greys. No pinks, blues or greens: hair is the one part of
+ * the character where an invented colour stops it looking like a person, and
+ * the eight-swatch row had no room for the browns that most of the people
+ * using this actually have.
+ */
 export const HAIR_COLORS = [
-  '#241813', '#3B2418', '#5A3825', '#8A5A2B', '#B8823C', '#2B2F38', '#7C7F85', '#E8E4DC',
+  '#141014', '#241813', '#332017', '#3B2418', '#4A2E1E',
+  '#5A3825', '#6E4529', '#8A5A2B', '#A97038', '#C9964B',
+  '#D9B675', '#7A3520', '#A6431C', '#6B7078', '#C9C6C0',
 ] as const
 
-/** Matches the mockup's SHIRTS array. */
+/**
+ * Fifteen colours for tops, spread round the wheel with a few neutrals, so
+ * there is something to wear whatever the banner behind it.
+ */
 export const SHIRT_COLORS = [
-  '#E01E1E', '#00F5A0', '#FF2E88', '#00D4FF', '#FFD400', '#9B5CFF', '#FF6B2C', '#0080D6',
+  '#E01E1E', '#FF6B2C', '#FFA51F', '#FFD400', '#B6D63A',
+  '#3FBF63', '#00A86B', '#00C2A8', '#00D4FF', '#0080D6',
+  '#4B5BD6', '#9B5CFF', '#E0489A', '#F4EFE6', '#2A2E38',
 ] as const
 
-/** Matches the mockup's HATC array — used for hijab, turban and beanie. */
+/** Fifteen for headwear — hijab, kufi, beanie. Softer, cloth-like tones. */
 export const HAT_COLORS = [
-  '#0080D6', '#FF2E88', '#00A86B', '#F2E4C9', '#7A4A2B', '#2B2F38', '#9B5CFF', '#E01E1E',
+  '#1E2129', '#3A3F4A', '#5A6270', '#8A93A3', '#C9CDD6',
+  '#F2E4C9', '#D9B98C', '#B08050', '#7A4A2B', '#8C2F3A',
+  '#C04A5C', '#2F6D5A', '#0080D6', '#4B5BD6', '#7A5AA8',
 ] as const
 
 export const EXPRESSIONS: { v: Expression; label: string }[] = [

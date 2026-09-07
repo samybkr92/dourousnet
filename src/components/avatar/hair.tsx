@@ -255,13 +255,24 @@ export const BOY_HAIR: HairStyle[] = [
     front: () => <g />,
   },
   {
-    // Long on top, clipped to the skin at the sides, with a hard disconnect
-    // line between them — no blend, which is what separates it from the fade.
-    id: 'undercut', label: 'Undercut',
+    // Curls grown long: a wide lumpy mass on top that carries on past the ears
+    // and onto the neck. The short curls stop at the hairline; this does not.
+    id: 'curlyLongBoy', label: 'Long curly',
+    back: (c) => <path d="M 26 58 C 20.6 28 38.6 10.6 60 10.6 C 81.4 10.6 99.4 28 94 58 L 94 84 L 26 84 Z" fill={c} {...edge} />,
+    overShoulder: (c) => (
+      <g>
+        {[0, 1, 2].map((i) => (
+          <circle key={`l${i}`} cx={30 + (i % 2) * 6} cy={60 + i * 12} r={9} fill={c} {...edge} />
+        ))}
+        {[0, 1, 2].map((i) => (
+          <circle key={`r${i}`} cx={90 - (i % 2) * 6} cy={60 + i * 12} r={9} fill={c} {...edge} />
+        ))}
+      </g>
+    ),
     front: (c, dark) => (
       <g>
-        <path d="M 42 50 C 40 25.4 48.6 13.4 61.4 13.4 C 74.6 13.4 82.6 25.4 80.6 50 C 79.4 40 76.6 35.4 72 33.6 C 64 30.6 52 32.6 44.6 39.4 C 43 42.6 42.2 46 42 50 Z" fill={c} {...edge} />
-        <path d="M 42 50 L 42 33 M 80.6 50 L 80.6 33" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.7} />
+        <path d="M 26.6 56 C 18.6 47.4 20.6 31.4 31 25.4 C 29 14.6 40 5.4 50.6 9 C 55 1.4 68 1.4 72.6 8.6 C 84 4 95.4 13.4 93 25.4 C 102 31.4 100.6 48.6 93.4 56 C 90.6 45.4 85.4 39.4 78 36.6 C 68.6 33 51.4 33 42 36.6 C 34.6 39.4 29.4 45.4 26.6 56 Z" fill={c} {...edge} />
+        <Shine d="M 38 25 Q 54 15.4 70 19" dark={dark} w={3.4} />
       </g>
     ),
   },
@@ -290,9 +301,14 @@ export const BOY_HAIR: HairStyle[] = [
   {
     // Short at the front and sides, long down the back only.
     id: 'mullet', label: 'Mullet',
-    back: (c) => <path d="M 36 50 C 34.6 28.6 45.4 17.4 60 17.4 C 74.6 17.4 85.4 28.6 84 50 L 84 88 L 36 88 Z" fill={c} {...edge} />,
-    overShoulder: (c) => (
-      <path d="M 40 60 C 39 74 41 86 45 94 L 75 94 C 79 86 81 74 80 60 C 76 72 68 78 60 78 C 52 78 44 72 40 60 Z" fill={c} {...edge} />
+    // The length belongs BEHIND the shoulders and tapers to a point; it used
+    // to hang in front as a shapeless bib across the chest, which is what made
+    // it look wrong rather than like a mullet.
+    back: (c, dark) => (
+      <g>
+        <path d="M 36.6 50 C 35 28.6 45.4 17.4 60 17.4 C 74.6 17.4 85 28.6 83.4 50 L 83.4 66 C 80 82 72 94 60 100 C 48 94 40 82 36.6 66 Z" fill={c} {...edge} />
+        <path d="M 47 68 C 50 80 54 89 60 94 C 66 89 70 80 73 68" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
+      </g>
     ),
     front: (c, dark) => (
       <g>
