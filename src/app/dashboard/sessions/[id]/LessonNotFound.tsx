@@ -4,16 +4,15 @@ import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 
 /**
- * Not-found boundary for the signed-in area.
+ * Shown when a lesson id matches nothing.
  *
- * The root not-found sits above this segment's loading.tsx, so a notFound()
- * thrown by a dashboard page had no boundary below the Suspense that the
- * skeleton opens: the stream never resolved and the page hung on the skeleton
- * for ever. A boundary inside the segment resolves it, and has the added
- * benefit of keeping the reader inside the app shell — nav and all — instead
- * of dropping them onto a full-page error.
+ * Rendered in place rather than via notFound(). This segment has a loading.tsx,
+ * and a notFound thrown inside the Suspense its skeleton opens never resolved —
+ * the page hung on the skeleton for ever, with the boundary at the root and
+ * again inside /dashboard. Returning a component is boring and it works, which
+ * is the trade worth making.
  */
-export default function DashboardNotFound() {
+export function LessonNotFound() {
   const { lang } = useUi()
   const fr = lang === 'fr'
   const ar = lang === 'ar'
