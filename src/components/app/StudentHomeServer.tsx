@@ -20,7 +20,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
   if (access) {
     const h = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
     const [coursesRes, teachRes, interRes] = await Promise.all([
-      fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at&order=created_at.desc&limit=8`,
+      fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at,profiles(full_name,specialty)&order=created_at.desc&limit=8`,
         { headers: h, next: { revalidate: 15 } }),
       fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating&role=eq.teacher&order=rating.desc.nullslast&limit=5`,
         { headers: h, next: { revalidate: 30 } }),
@@ -34,16 +34,6 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
 
     const statusByCourse: Record<string, string> = Object.fromEntries(inter.map((i) => [i.course_id, i.status]))
 
-    // Teacher names for the courses on screen.
-    const ids = Array.from(new Set(raw.map((c) => c.teacher_id).filter(Boolean)))
-    let byId: Record<string, any> = {}
-    if (ids.length) {
-      const inList = `(${ids.map((i) => `"${i}"`).join(',')})`
-      const r = await fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty&id=in.${encodeURIComponent(inList)}`,
-        { headers: h, cache: 'no-store' })
-      if (r.ok) byId = Object.fromEntries(((await r.json().catch(() => [])) as any[]).map((p) => [p.id, p]))
-    }
-
     const rel = (iso: string) => {
       const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)
       if (d <= 0) return lang === 'fr' ? "aujourd'hui" : 'today'
@@ -56,7 +46,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
       id: c.id,
       title: c.title || c.subject || '—',
       subject: c.subject || '—',
-      teacher: byId[c.teacher_id]?.full_name ?? '—',
+      teacher: c.profiles?.full_name ?? '—',
       files: Number(c.file_count ?? 0),
       // The interaction row is the only progress signal there is, so it maps
       // straight across rather than being invented. Same scale as the library.

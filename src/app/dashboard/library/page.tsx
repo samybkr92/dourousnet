@@ -30,7 +30,7 @@ export default async function LibraryPage() {
 
   const [coursesRes, interRes] = await Promise.all([
     fetch(
-      `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at&order=created_at.desc&limit=200`,
+      `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at,profiles(full_name)&order=created_at.desc&limit=200`,
       { headers: h, cache: 'no-store' },
     ),
     fetch(
@@ -45,25 +45,11 @@ export default async function LibraryPage() {
     inter.map((i) => [i.course_id, i.status]),
   )
 
-  // One request for every teacher on screen rather than one per lesson.
-  const teacherIds = Array.from(new Set(courses.map((c) => c.teacher_id).filter(Boolean)))
-  let teacherById: Record<string, any> = {}
-  if (teacherIds.length) {
-    const inList = `(${teacherIds.map((i) => `"${i}"`).join(',')})`
-    const r = await fetch(
-      `${supabaseUrl()}/rest/v1/profiles?select=id,full_name&id=in.${encodeURIComponent(inList)}`,
-      { headers: h, cache: 'no-store' },
-    )
-    if (r.ok) {
-      teacherById = Object.fromEntries(((await r.json().catch(() => [])) as any[]).map((p) => [p.id, p]))
-    }
-  }
-
   const items: Item[] = courses.map((c, i) => ({
     id: c.id,
     title: c.title || c.subject || '—',
     subject: c.subject || '—',
-    teacher: teacherById[c.teacher_id]?.full_name ?? '—',
+    teacher: c.profiles?.full_name ?? '—',
     files: Number(c.file_count ?? 0),
     progress: progressFor(statusByCourse[c.id]),
     // Stable per lesson, so a card keeps its colour between visits.

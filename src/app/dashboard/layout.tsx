@@ -65,8 +65,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const h = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
 
     const [coursesRes, interRes] = await Promise.all([
+      // The teacher's name rides along on the same request. Fetching the
+      // courses and then their authors was two round trips, and the second
+      // could not start until the first came back.
       fetch(
-        `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,created_at&order=created_at.desc&limit=5`,
+        `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,created_at,profiles(full_name)&order=created_at.desc&limit=5`,
         { headers: h, cache: 'no-store' },
       ),
       fetch(
@@ -81,18 +84,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     streak = streakFrom(inter.map((i) => String(i.created_at)).filter(Boolean))
     const seen = new Set(inter.map((i) => i.course_id))
 
-    // Teacher names, in one request rather than one per lesson.
-    const ids = Array.from(new Set(courses.map((c) => c.teacher_id).filter(Boolean)))
-    let byId: Record<string, any> = {}
-    if (ids.length) {
-      const inList = `(${ids.map((i) => `"${i}"`).join(',')})`
-      const r = await fetch(
-        `${supabaseUrl()}/rest/v1/profiles?select=id,full_name&id=in.${encodeURIComponent(inList)}`,
-        { headers: h, cache: 'no-store' },
-      )
-      if (r.ok) byId = Object.fromEntries(((await r.json().catch(() => [])) as any[]).map((p) => [p.id, p]))
-    }
-
     notifs = courses.map((c, i) => ({
       id: String(c.id),
       icon: '📘',
@@ -100,7 +91,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       // Unread means the reader has not opened this lesson yet.
       unread: !seen.has(c.id),
       title: fr ? 'Nouveau cours publié' : 'New lesson published',
-      sub: `${c.title || c.subject || '—'} — ${byId[c.teacher_id]?.full_name ?? '—'}`,
+      sub: `${c.title || c.subject || '—'} — ${c.profiles?.full_name ?? '—'}`,
       time: relative(String(c.created_at), fr),
     }))
   }
