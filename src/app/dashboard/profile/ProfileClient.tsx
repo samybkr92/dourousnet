@@ -119,10 +119,18 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
           </span>
           {isTeacher && (
             <div style={{ marginTop: '.75rem', display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', justifyContent: 'center' }}>
-                <Star size={13} fill="#f59e0b" color="#f59e0b" />
-                <span style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--text)', fontFamily: F }}>{Number(profile?.rating ?? 0).toFixed(1)} / 5</span>
-              </div>
+              {/* Only once somebody has actually rated. "0.0 / 5" reads as a
+                  bad score rather than as no score yet. */}
+              {profile?.rating != null && Number(profile.rating) > 0 ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', justifyContent: 'center' }}>
+                  <Star size={13} fill="#f59e0b" color="#f59e0b" />
+                  <span style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--text)', fontFamily: F }}>{Number(profile.rating).toFixed(1)} / 5</span>
+                </div>
+              ) : (
+                <span style={{ fontSize: '.78rem', color: 'var(--text-3)', fontFamily: F }}>
+                  {t('teachers', 'notRated')}
+                </span>
+              )}
               <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--text-3)', fontFamily: F }}>{courseCount} cours</p>
             </div>
           )}

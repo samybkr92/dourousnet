@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, BookOpen, FileText, Eye, Users, Plus, Star } from 'lucide-react'
 import { ts } from '@/lib/i18n'
 import StatCards from './StatCards'
+import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
 
@@ -12,18 +13,42 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
 
   const access = (await cookies()).get('dn_sb_access')?.value
   let courses: any[] = []
+  let activity: any[] = []
+
   if (access && profile?.id) {
+    const h2 = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
+
     const res = await fetch(
-      `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,created_at,teacher_id&teacher_id=eq.${encodeURIComponent(profile.id)}&order=created_at.desc&limit=5`,
-      { headers: { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }, next: { revalidate: 15 } }
+      `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,created_at,file_count,teacher_id&teacher_id=eq.${encodeURIComponent(profile.id)}&order=created_at.desc&limit=8`,
+      { headers: h2, cache: 'no-store' },
     )
     courses = res.ok ? ((await res.json().catch(() => [])) as any[]) : []
+
+    // Who has opened these lessons. RLS already limits interactions to the
+    // student who made them and the teacher whose course they point at, so
+    // asking for all of them returns exactly this teacher's.
+    if (courses.length) {
+      const ids = `(${courses.map((c) => `"${c.id}"`).join(',')})`
+      const r = await fetch(
+        `${supabaseUrl()}/rest/v1/interactions` +
+        `?select=id,course_id,user_id,status,created_at,profiles!interactions_user_id_fkey(full_name,level)` +
+        `&course_id=in.${encodeURIComponent(ids)}&order=created_at.desc&limit=40`,
+        { headers: h2, cache: 'no-store' },
+      )
+      activity = r.ok ? ((await r.json().catch(() => [])) as any[]) : []
+    }
   }
 
+  // Counted, not assumed. These three were written as literal zeros, so the
+  // strip reported nothing on a teacher whose lessons had genuinely been read.
+  const viewsByCourse = activity.reduce<Record<string, number>>((acc, a) => {
+    acc[a.course_id] = (acc[a.course_id] ?? 0) + 1
+    return acc
+  }, {})
   const totalCourses = courses.length
-  const totalViews = 0
-  const totalStudents = 0
-  const totalPdfs = 0
+  const totalViews = activity.length
+  const totalStudents = new Set(activity.map((a) => a.user_id)).size
+  const totalPdfs = courses.reduce((n, c) => n + Number(c.file_count ?? 0), 0)
 
   const h = new Date().getHours()
   const greet = h < 12 ? t('dashboard','greetMorning') : h < 18 ? t('dashboard','greetAfternoon') : t('dashboard','greetEvening')
@@ -45,12 +70,15 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
 
       <StatCards stats={stats} lang={lang} />
 
-      <div className="fade-up d2" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem' }}>
+      <div className="fade-up d2 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
           <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '.9rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
-              <p className="section-title">📚 {t('dashboard','recentCourses')} ({courses.length})</p>
+              {/* No emoji in a section heading — every other heading in the
+                  app is set in the display face without one, and one stray
+                  glyph made this panel look like a different product. */}
+              <p className="section-title">{t('dashboard','recentCourses')} ({courses.length})</p>
               <Link href="/dashboard/sessions" style={{ display: 'flex', alignItems: 'center', gap: '.3rem', fontSize: '.78rem', fontWeight: 600, color: 'var(--primary)' }}>
                 {t('dashboard','viewAll')} <ArrowRight size={12}/>
               </Link>
@@ -64,8 +92,8 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
                   <p style={{ margin: 0, fontSize: '.76rem', color: 'var(--text-3)' }}>{c.subject} · {new Date(c.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0, fontSize: '.78rem', color: 'var(--text-4)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><FileText size={14}/> —</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><Eye size={14}/> —</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><FileText size={14}/> {Number(c.file_count ?? 0)}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><Eye size={14}/> {viewsByCourse[c.id] ?? 0}</div>
                   <Link href={`/dashboard/sessions/${c.id}`} className="btn btn-outline btn-sm">{t('dashboard','manage')}</Link>
                 </div>
               </div>
@@ -77,16 +105,58 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
           </div>
         </div>
 
-        {/* Info card / Sidebar for dashboard */}
-        <div className="card" style={{ height: 'fit-content' }}>
-          <p style={{ fontWeight: 700, fontSize: '.9rem', marginBottom: '1rem', color: 'var(--text)' }}>{t('dashboard','quickActions')}</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
-            <Link href="/dashboard/sessions/create" className="btn btn-primary btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
-              <Plus size={16} /> {t('dashboard','createNewCourse')}
-            </Link>
-            <Link href="/dashboard/profile" className="btn btn-outline btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
-              <Star size={14} /> {t('dashboard','updateProfile')}
-            </Link>
+        {/* The column used to hold one short panel with `height: fit-content`,
+            which left most of it empty on any screen taller than the buttons.
+            It is a column now: the actions, then who has actually been reading
+            these lessons, which is the thing a teacher opens this page for. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="card">
+            <p style={{ fontWeight: 700, fontSize: '.9rem', marginBottom: '1rem', color: 'var(--text)' }}>{t('dashboard','quickActions')}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
+              <Link href="/dashboard/sessions/create" className="btn btn-primary btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
+                <Plus size={16} /> {t('dashboard','createNewCourse')}
+              </Link>
+              <Link href="/dashboard/profile" className="btn btn-outline btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
+                <Star size={14} /> {t('dashboard','updateProfile')}
+              </Link>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: 0, overflow: 'hidden', flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ padding: '.9rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+              <p className="section-title">{t('dashboard','recentActivity')}</p>
+            </div>
+            {activity.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {activity.slice(0, 6).map((a, i) => {
+                  const course = courses.find((c) => c.id === a.course_id)
+                  return (
+                    <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: '.7rem', padding: '.7rem 1.25rem', borderBottom: i < Math.min(activity.length, 6) - 1 ? '1px solid var(--border)' : 'none' }}>
+                      <div style={{ width: 32, height: 32, borderRadius: 10, overflow: 'hidden', flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', display: 'grid', placeItems: 'center' }}>
+                        <Avatar {...seedAvatar(a.profiles?.full_name ?? 'x')} size={30} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ margin: 0, fontSize: '.8rem', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {a.profiles?.full_name ?? '—'}
+                        </p>
+                        <p style={{ margin: 0, fontSize: '.72rem', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {course?.title ?? '—'}
+                        </p>
+                      </div>
+                      <span style={{ fontSize: '.68rem', color: 'var(--text-4)', flexShrink: 0 }}>
+                        {new Date(a.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '2rem 1.25rem', textAlign: 'center' }}>
+                <p style={{ color: 'var(--text-3)', fontSize: '.82rem', lineHeight: 1.6, margin: 0 }}>
+                  {t('dashboard','noActivityYet')}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -88,7 +88,7 @@ export function StudentHome({
   const card: React.CSSProperties = {
     background: 'var(--glass-bg)', border: '2.5px solid var(--ink)',
     borderRadius: '26px 12px 26px 12px',
-    boxShadow: '5px 5px 0 0 var(--ink), 10px 10px 0 0 color-mix(in srgb, var(--tint) 40%, transparent)',
+    boxShadow: 'var(--sh-accent)',
     padding: 22,
   }
   const h2: React.CSSProperties = { fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 30, lineHeight: 1, margin: 0 }

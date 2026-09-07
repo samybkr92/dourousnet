@@ -213,7 +213,9 @@ export function AppShell({
 
           {moreOpen && (
             <div style={{ position: 'absolute', top: 'calc(100% + 10px)', insetInlineEnd: 0, width: 'min(300px, calc(100vw - 28px))', background: 'var(--raised)', border: '2.5px solid var(--ink)', borderRadius: '8px 26px 26px 26px', boxShadow: '6px 8px 0 0 var(--ink)', padding: 16, zIndex: 70, display: 'grid', gap: 16 }}>
-              <div style={{ display: 'grid', gap: 7 }}>
+              {/* Language and theme stay in the bar on desktop, so the sheet
+                  only repeats them where the bar has dropped them. */}
+              <div className="sheet-phone-only" style={{ display: 'grid', gap: 7 }}>
                 <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
                   {lang === 'fr' ? 'Langue' : 'Language'}
                 </span>
@@ -228,7 +230,7 @@ export function AppShell({
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gap: 7 }}>
+              <div className="sheet-phone-only" style={{ display: 'grid', gap: 7 }}>
                 <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
                   {lang === 'fr' ? 'Apparence' : 'Appearance'}
                 </span>
@@ -259,6 +261,7 @@ export function AppShell({
               </div>
 
               <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/') }}
+                className="sheet-phone-only"
                 style={{ padding: '11px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer',
                   color: 'var(--fg)', background: 'color-mix(in srgb, var(--coral) 22%, transparent)' }}>
                 {lang === 'fr' ? 'Déconnexion' : 'Log out'}

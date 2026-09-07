@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Star, MapPin, Clock, BookOpen, ChevronRight, Video } from 'lucide-react'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
+import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 
 const SPECS: { key: string; fr: string; en: string; ar: string }[] = [
   { key: 'ALL', fr: 'Toutes', en: 'All', ar: 'الكل' },
@@ -76,11 +77,16 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
       {teachers && teachers.length > 0 ? (
         <div className="fade-up d2" style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:'1rem' }}>
           {teachers.map((p: any) => (
-            <div key={p.id} className="teacher-card">
-              <div style={{ height:'3px',background:'var(--primary)' }}/>
-              <div style={{ padding:'1.25rem 1.35rem' }}>
+            <div key={p.id} className="teacher-card" style={{ display:'flex',flexDirection:'column' }}>
+              <div style={{ height:'3px',background:'color-mix(in srgb, var(--primary) 45%, transparent)' }}/>
+              {/* A column, so the action sits on the same line on every card
+                  however much bio or how many stats the teacher has. Ragged
+                  buttons across a grid is what made this page look unfinished. */}
+              <div style={{ padding:'1.25rem 1.35rem',display:'flex',flexDirection:'column',flex:1 }}>
                 <div style={{ display:'flex',alignItems:'flex-start',gap:'.9rem',marginBottom:'1rem' }}>
-                  <div className="av av-lg">{p.full_name.charAt(0)}</div>
+                  <div style={{ width:46,height:46,borderRadius:14,overflow:'hidden',flexShrink:0,background:'var(--raised)',border:'2px solid var(--ink)',display:'grid',placeItems:'center' }}>
+                    <Avatar {...seedAvatar(p.full_name)} size={44} />
+                  </div>
                   <div style={{ flex:1,minWidth:0 }}>
                     <div style={{ display:'flex',alignItems:'center',gap:'.5rem',marginBottom:'.3rem',flexWrap:'wrap' }}>
                       <h3 style={{ fontWeight:700,fontSize:'.95rem',color:'var(--text)',margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
@@ -89,35 +95,45 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
                     </div>
                     <span className="badge badge-accent" style={{ fontSize:'.68rem' }}>{p.specialty}</span>
                   </div>
-                  <div style={{ display:'flex',alignItems:'center',gap:'.25rem',flexShrink:0 }}>
-                    <Star size={13} fill="#f59e0b" color="#f59e0b"/>
-                    <span style={{ fontWeight:700,fontSize:'.85rem',color:'var(--text)' }}>{Number(p.rating).toFixed(1)}</span>
-                  </div>
+                  {p.rating != null && Number(p.rating) > 0 && (
+                    <div style={{ display:'flex',alignItems:'center',gap:'.25rem',flexShrink:0 }}>
+                      <Star size={13} fill="#f59e0b" color="#f59e0b"/>
+                      <span style={{ fontWeight:700,fontSize:'.85rem',color:'var(--text)' }}>{Number(p.rating).toFixed(1)}</span>
+                    </div>
+                  )}
                 </div>
 
-                {p.bio && (
-                  <p style={{ fontSize:'.82rem',lineHeight:1.65,color:'var(--text-3)',marginBottom:'.85rem',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical' as const,overflow:'hidden' }}>
-                    {p.bio}
-                  </p>
-                )}
+                {/* Always rendered, clamped to two lines. Showing it only when
+                    a bio exists made one card in a row far taller than the
+                    rest, and equal-height cards then left the others with a
+                    band of empty space above the button. */}
+                <p style={{ fontSize:'.82rem',lineHeight:1.6,color:'var(--text-3)',marginBottom:'.85rem',minHeight:'2.6em',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical' as const,overflow:'hidden' }}>
+                  {p.bio || <span style={{ opacity:.55 }}>{t('teachers','newTeacher')}</span>}
+                </p>
 
+                {/* Only the facts this teacher actually has. Printing
+                    "0 yrs exp" and "0 sessions" on every card told the reader
+                    nothing and made a new teacher look worse than unknown. */}
                 <div style={{ display:'flex',gap:'1rem',marginBottom:'1rem',flexWrap:'wrap' }}>
                   {([
-                    { I:MapPin, v:p.wilaya },
-                    { I:Clock,  v:`${p.experience_years ?? 0} ${t('teachers','exp')}` },
-                    { I:BookOpen, v:`${p.total_sessions} ${t('teachers','sessions')}` },
-                  ] as { I: any; v: string }[]).map(({ I, v }, i) => (
+                    { I:MapPin,   v: p.wilaya || '' },
+                    { I:Clock,    v: Number(p.experience_years) > 0 ? `${p.experience_years} ${t('teachers','exp')}` : '' },
+                    { I:BookOpen, v: Number(p.total_sessions) > 0 ? `${p.total_sessions} ${t('teachers','sessions')}` : '' },
+                  ] as { I: any; v: string }[]).filter(({ v }) => v).map(({ I, v }, i) => (
                     <div key={i} style={{ display:'flex',alignItems:'center',gap:'.3rem',fontSize:'.74rem',color:'var(--text-3)' }}>
                       <I size={11}/><span>{v}</span>
                     </div>
                   ))}
                 </div>
 
-                <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',paddingTop:'.85rem',borderTop:'1px solid var(--border)' }}>
-                  <div style={{ fontSize: '.8rem', color: 'var(--text-3)' }}>
-                    {t('teachers','availableCourses')}
-                  </div>
-                  <Link href={`/dashboard/teachers/${encodeURIComponent(p.id)}`} className="btn btn-primary btn-sm" style={{ gap:'.25rem' }}>
+                <div style={{ marginTop:'auto',paddingTop:'.85rem',borderTop:'1px solid var(--border)' }}>
+                  {/* Secondary, not accent. Eight filled buttons in a grid all
+                      competing to be the primary action is what made the page
+                      read as loud; the accent is reserved for Search. */}
+                  <Link href={`/dashboard/teachers/${encodeURIComponent(p.id)}`} className="btn btn-sm"
+                    style={{ gap:'.3rem',width:'100%',justifyContent:'center',
+                      background:'transparent',color:'var(--text)',
+                      border:'2px solid var(--border)' }}>
                     {t('teachers','viewProfile')} <ChevronRight size={12}/>
                   </Link>
                 </div>

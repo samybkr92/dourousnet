@@ -88,7 +88,7 @@ export default async function StudentDashboard({ user, profile, lang }: { user: 
 
       <StatCards stats={stats} lang={lang} />
 
-      <div className="fade-up d2" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem' }}>
+      <div className="fade-up d2 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem' }}>
         {/* Recent sessions */}
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '.9rem 1.25rem', borderBottom: '1px solid var(--border)' }}>

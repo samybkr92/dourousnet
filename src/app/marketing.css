@@ -31,7 +31,12 @@
   --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.2);
   --grid-line:rgba(255,255,255,.13);
   --pink:#FF2E88; --mint:#00F5A0; --sky:#00D4FF; --violet:#9B5CFF; --amber:#FFD400; --coral:#FF6B2C;
-  --accent:#00F5A0; --ink:#05060A;
+  /* Follows the colour the reader picked. It used to be hard-coded mint while
+     --tint carried their choice, so links, "Manage" and the quiz's Know button
+     stayed green whatever colour was selected while buttons and pills changed.
+     Two accents fighting on every page is what made the app look assembled
+     rather than designed. */
+  --accent: var(--tint); --ink:#05060A;
   --glass-bg:#15171B; --glass-bg-2:#101216; --glass-border:rgba(255,255,255,.12);
 }
 
@@ -42,7 +47,7 @@ html[data-theme="light"] .dn {
   --line:rgba(0,0,0,.12); --line-2:rgba(0,0,0,.22);
   --grid-line:rgba(0,0,0,.10);
   --pink:#FF1F7A; --mint:#00B871; --sky:#0093E9; --violet:#7A2BFF; --amber:#E9A400; --coral:#FF5A1F;
-  --accent:#00B871; --ink:#0A0A0A;
+  --accent: var(--tint); --ink:#0A0A0A;
   --glass-bg:#FFFFFF; --glass-bg-2:#F7F7F7; --glass-border:rgba(0,0,0,.13);
 }
 html[data-theme="grey"] .dn  { --glass-fill: 64%; --glass-edge: 24%; }
@@ -60,7 +65,7 @@ html[data-theme="grey"] .dn {
   --line:rgba(255,255,255,.22); --line-2:rgba(255,255,255,.34);
   --grid-line:rgba(255,255,255,.22);
   --pink:#FF3D93; --mint:#0BEAA4; --sky:#35D7F2; --violet:#B18AFF; --amber:#FFD05C; --coral:#FF8A5C;
-  --accent:#0BEAA4; --ink:#242424;
+  --accent: var(--tint); --ink:#242424;
   --panel:#6A6A6A; --panel-fg:#FFFFFF; --panel-fg-2:#DEDEDE; --panel-line:rgba(255,255,255,.24);
   --glass-bg:#6F6F6F; --glass-bg-2:#636363; --glass-border:rgba(255,255,255,.18);
 }
@@ -88,7 +93,10 @@ html[data-theme="grey"] .dn {
 }
 
 .dn *,.dn *::before,.dn *::after{box-sizing:border-box}
-.dn a{color:var(--accent);text-decoration:none}
+/* Not .btn: a button that happens to be an anchor keeps its own colour.
+   This rule outranks .btn-primary, so once --accent followed the tint it
+   painted the primary button's label the same pink as its background. */
+.dn a:not(.btn){color:var(--accent);text-decoration:none}
 .dn a:hover{color:var(--fg)}
 .dn button{font-family:inherit;font-size:inherit;color:inherit}
 .dn ::selection{background:var(--pink);color:#14170F}
@@ -214,6 +222,24 @@ html[data-theme="dark"] .dn h1{text-shadow:3px 3px 0 color-mix(in srgb, var(--ti
    by its longest clause to pick a type size, so the two must stay in step —
    see HERO_WIDTH_EM in page.tsx. Phones give the padding back to the type:
    at 375px, 32px a side dropped the headline to 28px. */
+/* ── Elevation ────────────────────────────────────────────────────────
+   The hard offset shadow is the house style, but it was being written inline
+   at twelve different values with no relationship between them, and the loud
+   tinted slab (10px, 40% tint) was applied to every card on every page at full
+   strength. Everything shouting at once is what made the pages look busy
+   rather than considered.
+
+   Three steps, and one accent. Depth now carries meaning: sh-1 for small
+   controls, sh-2 for ordinary cards, sh-3 for the one panel that leads a page.
+   The accent slab sits behind sh-2 and is deliberately quiet - it should be
+   noticed second, not first. */
+.dn {
+  --sh-1: 3px 3px 0 0 var(--ink);
+  --sh-2: 5px 5px 0 0 var(--ink);
+  --sh-3: 7px 8px 0 0 var(--ink);
+  --sh-accent: var(--sh-2), 9px 9px 0 0 color-mix(in srgb, var(--tint) 20%, transparent);
+}
+
 .dn { --hero-pad: 32px; }
 @media (max-width:640px){ .dn { --hero-pad: 18px; } }
 

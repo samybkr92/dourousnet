@@ -31,7 +31,12 @@
 
   --pink:#FF1F7A; --mint:#00C97F; --sky:#0093E9;
   --violet:#7A2BFF; --amber:#FFB800; --coral:#FF5A1F;
-  --accent:         #00C97F;
+  /* Follows the colour the reader picked. It used to be hard-coded mint while
+     --tint carried their choice, so links, "Manage" and the quiz's Know button
+     stayed green whatever colour was selected while buttons and pills changed.
+     Two accents fighting on every page is what made the app look assembled
+     rather than designed. */
+  --accent:         var(--tint);
 
   --primary:        var(--tint);
   --primary-shadow: transparent;
@@ -53,7 +58,10 @@
   /* Hard offset shadows replace the old soft glass stack. */
   --shadow-sm: 3px 3px 0 0 var(--ink);
   --shadow-md: 4px 4px 0 0 var(--ink);
-  --shadow-lg: 5px 5px 0 0 var(--ink), 10px 10px 0 0 color-mix(in srgb, var(--tint) 45%, transparent);
+  /* Matches --sh-accent. This token predates the elevation scale and was
+     still carrying the loud 10px/45% slab, which is why the stat strip glowed
+     even though the cards themselves had been calmed down. */
+  --shadow-lg: 5px 5px 0 0 var(--ink), 9px 9px 0 0 color-mix(in srgb, var(--tint) 20%, transparent);
   --shadow-xl: 8px 10px 0 0 var(--ink);
 
   --font:'Patrick Hand','Shantell Sans',ui-rounded,'Segoe UI',system-ui,sans-serif;
@@ -81,7 +89,7 @@ html[data-theme="dark"], html.dark {
 
   --pink:#FF2E88; --mint:#00F5A0; --sky:#00D4FF;
   --violet:#9B5CFF; --amber:#FFD400; --coral:#FF6B2C;
-  --accent:         #00F5A0;
+  --accent:         var(--tint);
 
   --sidebar-bg:     #101216;
   --sidebar-text:   #F3F1EA;
@@ -109,7 +117,7 @@ html[data-theme="grey"] {
 
   --pink:#E01E6E; --mint:#00A86B; --sky:#0080D6;
   --violet:#6B25E6; --amber:#E5A500; --coral:#E64E14;
-  --accent:         #00A86B;
+  --accent:         var(--tint);
 
   --sidebar-bg:     #54565B;
   --sidebar-text:   #F2F2F2;
@@ -334,7 +342,11 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 }
 .stat-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:var(--shadow-lg);}
 .stat-card:hover::after{opacity:1;}
-.stat-val{font-size:2.5rem;font-weight:800;letter-spacing:-.05em;line-height:1;margin:0;background:var(--primary-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+/* Solid, not a gradient. Four gradient numbers beside four coloured borders
+   and four coloured icons put five accents in one row, which is why the strip
+   read as noise rather than as data. The number is the thing to read, so it is
+   the strongest neutral on the page and the colour lives on the small icon. */
+.stat-val{font-size:2.5rem;font-weight:800;letter-spacing:-.05em;line-height:1;margin:0;color:var(--text);}
 .stat-lbl{font-size:.875rem;color:var(--text-3);margin:.4rem 0 0;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
 
 /* ── Avatar ── */
@@ -821,11 +833,19 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
   .dn > main { padding: 18px 14px calc(84px + env(safe-area-inset-bottom)) !important; }
 }
 
-/* The settings button is the phone's replacement for those controls, so it
-   only exists there. */
-.dn > header .app-more { display: none; }
+/* The settings button holds language, theme, colour and sign-out.
+   On a phone it replaces them entirely. On desktop it still takes the colour
+   picker: eight swatches sitting open in the bar were the loudest thing on
+   every page, and a control used once belongs behind a click, not permanently
+   on screen. Language and theme stay out, since those get toggled often. */
+.dn > header .app-more { display: block; }
+.dn > header .app-tint { display: none !important; }
+/* Above 760px the bar still carries language, theme and sign-out, so the
+   sheet shows only the colour picker. */
+.dn .sheet-phone-only { display: none; }
 @media (max-width: 760px) {
   .dn > header .app-more { display: block; }
+  .dn .sheet-phone-only { display: grid; }
 }
 
 /* The mockup disables backdrop blur outright (`backdrop-filter:none !important`).

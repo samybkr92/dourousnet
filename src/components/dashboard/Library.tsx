@@ -34,7 +34,7 @@ export function Library({ items }: { items: Item[] }) {
 
   const card: React.CSSProperties = {
     background: 'var(--glass-bg)', border: '2.5px solid var(--ink)', borderRadius: '26px 12px 26px 12px',
-    boxShadow: '5px 5px 0 0 var(--ink), 10px 10px 0 0 color-mix(in srgb, var(--tint) 40%, transparent)', padding: 22,
+    boxShadow: 'var(--sh-accent)', padding: 22,
   }
   const pill = (active: boolean): React.CSSProperties => ({
     padding: '7px 14px', borderRadius: 999, border: '2px solid var(--ink)', cursor: 'pointer',

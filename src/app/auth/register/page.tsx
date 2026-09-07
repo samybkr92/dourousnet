@@ -104,7 +104,7 @@ export default function RegisterPage() {
           <div className="mono" style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)', marginBottom: 7 }}>
             {T('Je suis', 'I am a', 'أنا')}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
+          <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
             {roleCard('student', T('Élève', 'Student', 'طالب'), T('Lire & télécharger', 'Read & download', 'قراءة وتحميل'),
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 8.5 12 4l9 4.5-9 4.5z" /><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11" /></svg>)}
             {roleCard('teacher', T('Enseignant', 'Teacher', 'أستاذ'), T('Publier des cours', 'Publish lessons', 'نشر الدروس'),
@@ -130,7 +130,7 @@ export default function RegisterPage() {
             onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••••" style={authField} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginBottom: 14 }}>
+        <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginBottom: 14 }}>
           <div>
             <div style={authLabel}>{T('Wilaya', 'Wilaya', 'الولاية')}</div>
             <select value={form.wilaya} onChange={(e) => setForm({ ...form, wilaya: e.target.value })} style={authField}>

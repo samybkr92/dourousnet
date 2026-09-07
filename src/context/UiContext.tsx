@@ -140,7 +140,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       search:'Rechercher un professeur…', filter:'Filtrer', all:'Toutes',
       noResults:'Aucun professeur trouvé', noResultsDesc:'Essayez d\'autres critères.',
       book:'Réserver', perHour:'/h', sessions:'séances', exp:'ans d\'exp.',
-      rating:'Note', viewProfile:'Voir le profil',
+      rating:'Note', viewProfile:'Voir le profil', notRated:'Pas encore noté',
     },
     sessions: {
       title:'Mes Séances', newSession:'Nouvelle séance',
@@ -312,7 +312,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       search:'Search a teacher…', filter:'Filter', all:'All',
       noResults:'No teachers found', noResultsDesc:'Try different criteria.',
       book:'Book', perHour:'/h', sessions:'sessions', exp:'yrs exp.',
-      rating:'Rating', viewProfile:'View profile',
+      rating:'Rating', viewProfile:'View profile', notRated:'Not rated yet',
     },
     sessions: {
       title:'My Sessions', newSession:'New session',
@@ -484,7 +484,7 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       search:'ابحث عن أستاذ…', filter:'تصفية', all:'الكل',
       noResults:'لا يوجد أساتذة', noResultsDesc:'جرّب معايير أخرى.',
       book:'احجز', perHour:'/س', sessions:'جلسات', exp:'سنوات خبرة',
-      rating:'التقييم', viewProfile:'عرض الملف',
+      rating:'التقييم', viewProfile:'عرض الملف', notRated:'لا تقييم بعد',
     },
     sessions: {
       title:'جلساتي', newSession:'جلسة جديدة',
