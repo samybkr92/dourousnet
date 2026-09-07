@@ -150,3 +150,45 @@ create policy interaction_files_own on storage.objects
 
 -- ── Done ──────────────────────────────────────────────────────────────
 select 'Dourous-Net schema ready' as status;
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  OPTIONAL · let people sign in without an emailed confirmation link
+--
+--  Supabase ships with Authentication -> Sign In / Providers -> Email ->
+--  "Confirm email" turned ON. Until the user clicks the link, GoTrue answers
+--  every password login with email_not_confirmed. On a public deployment that
+--  link mostly never arrives: the built-in SMTP is capped at a couple of
+--  messages an hour and is not meant to reach arbitrary inboxes.
+--
+--  The proper fix is to turn that toggle OFF in the dashboard — it also stops
+--  the mail being sent at all. Run this block only if you cannot, or do not
+--  want to, use the dashboard; it removes the gate at the database level.
+--
+--  Trade-off: nothing then proves a signup owns the address it typed. Fine for
+--  a demo or a closed cohort, not for anything that mails people.
+--
+--  To undo:  drop trigger on_auth_user_autoconfirm on auth.users;
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- create or replace function public.auto_confirm_email()
+-- returns trigger
+-- language plpgsql
+-- security definer
+-- set search_path = auth, public
+-- as $$
+-- begin
+--   -- confirmed_at is a generated column (LEAST of email/phone); only set this.
+--   if new.email_confirmed_at is null then
+--     new.email_confirmed_at := now();
+--   end if;
+--   return new;
+-- end;
+-- $$;
+--
+-- drop trigger if exists on_auth_user_autoconfirm on auth.users;
+-- create trigger on_auth_user_autoconfirm
+--   before insert on auth.users
+--   for each row execute function public.auto_confirm_email();
+--
+-- -- Anyone who registered before the trigger existed.
+-- update auth.users set email_confirmed_at = now() where email_confirmed_at is null;
