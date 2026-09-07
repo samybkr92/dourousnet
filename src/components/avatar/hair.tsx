@@ -95,8 +95,11 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'buzz', label: 'Buzz',
     front: (c, dark) => (
       <g>
-        <path d={`M 35.8 51 C 35.4 34.6 46 23.4 60 23.4 C 74 23.4 84.6 34.6 84.2 51 C 82 44.6 78.6 41 74 39.4 C 67.4 37.2 52.6 37.2 46 39.4 C 41.4 41 38 44.6 35.8 51 Z`} fill={c} {...edge} />
-        <Shine d="M 46 33 Q 55 28.6 64 28.6" dark={dark} w={2} />
+        <path d="M 33.6 52 C 32.6 30.6 44 19.4 60 19.4 C 76 19.4 87.4 30.6 86.4 52 C 84.4 43.6 81 39 76 37 C 69.4 34.4 50.6 34.4 44 37 C 39 39 35.6 43.6 33.6 52 Z" fill={c} {...edge} />
+        {/* Clipper texture, so it reads as hair cut short rather than as scalp. */}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M ${41 + i * 7.6} 24.6 L ${40.6 + i * 7.6} 33`} stroke={dark} strokeWidth={1.8} strokeLinecap="round" opacity={0.4} />
+        ))}
       </g>
     ),
   },
@@ -200,25 +203,29 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'taperTop', label: 'Taper',
     front: (c, dark) => (
       <g>
-        <path d="M 36.6 50 C 35.4 30.6 44.6 17.4 60 17.4 C 75.4 17.4 84.6 30.6 83.4 50 C 82.6 41.4 80 36.6 76 34.6 L 76 30 C 71 27.4 49 27.4 44 30 L 44 34.6 C 40 36.6 37.4 41.4 36.6 50 Z" fill={c} {...edge} />
-        <Shine d="M 47 23.4 Q 60 18.6 73 23.4" dark={dark} />
+        <path d="M 38.6 50 C 36.6 26.6 46 14.6 61.4 14.6 C 74 14.6 82.6 21.4 84.6 33 C 86 41 85.4 46.6 84 50 C 83 43 80.6 38.6 76.6 36.6 C 72 34.4 60 35 48 41.4 C 46.6 36 44.6 33 41.4 32.6 C 39.6 36.6 38.8 42.6 38.6 50 Z" fill={c} {...edge} />
+        {/* The taper line: short at the sides, length kept on top. */}
+        <path d="M 41.4 32.6 C 45 34.6 47 38 48 41.4" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.6} />
+        <Shine d="M 54 20.6 Q 68 18.6 78 26" dark={dark} />
       </g>
     ),
   },
   {
     // Grown past the ears and onto the neck.
     id: 'longBoy', label: 'Long',
-    back: (c) => <path d="M 30 58 C 28 32 42 17.4 60 17.4 C 78 17.4 92 32 90 58 L 90 90 L 30 90 Z" fill={c} {...edge} />,
+    // Ends at the jaw and cut square, with a side parting — the girls' long
+    // styles fall past the shoulders and taper, so the two do not collide.
+    back: (c) => <path d="M 31.4 56 C 29.4 31 43 17.4 60 17.4 C 77 17.4 90.6 31 88.6 56 L 88.6 78 L 31.4 78 Z" fill={c} {...edge} />,
     overShoulder: (c) => (
       <g>
-        <path d="M 30.6 56 C 29.4 72 31.4 86 35 96 L 47 96 C 42.6 84 41 70 42 56 Z" fill={c} {...edge} />
-        <path d="M 89.4 56 C 90.6 72 88.6 86 85 96 L 73 96 C 77.4 84 79 70 78 56 Z" fill={c} {...edge} />
+        <path d="M 31.4 54 C 30.6 66 32 76 34.6 82.6 L 46 82.6 C 43 74 41.4 64 42 54 Z" fill={c} {...edge} />
+        <path d="M 88.6 54 C 89.4 66 88 76 85.4 82.6 L 74 82.6 C 77 74 78.6 64 78 54 Z" fill={c} {...edge} />
       </g>
     ),
     front: (c, dark) => (
       <g>
-        <path d="M 31.4 55 C 30 30.6 43.4 17.4 60 17.4 C 76.6 17.4 90 30.6 88.6 55 C 86.6 45 82.6 40 77 37.6 C 69 34.6 51 34.6 43 37.6 C 37.4 40 33.4 45 31.4 55 Z" fill={c} {...edge} />
-        <Shine d="M 43 28 Q 55 22 67 23.4" dark={dark} />
+        <path d="M 32.6 55 C 31 29.4 44.6 16.6 60 16.6 C 76.6 16.6 90 30 88 55 C 86 44.6 82 39 76.6 36.6 C 68.6 33 54 35 46 42.6 C 47 35.4 45 31.4 40 29.4 C 36 35 33.6 43.4 32.6 55 Z" fill={c} {...edge} />
+        <path d="M 40 29.4 C 43.6 33.4 45.4 38 46 42.6" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.55} />
       </g>
     ),
   },
@@ -246,6 +253,73 @@ export const BOY_HAIR: HairStyle[] = [
     // as thin hair rather than a shaved head — the whole point of this option
     // is that the silhouette IS the head.
     front: () => <g />,
+  },
+  {
+    // Long on top, clipped to the skin at the sides, with a hard disconnect
+    // line between them — no blend, which is what separates it from the fade.
+    id: 'undercut', label: 'Undercut',
+    front: (c, dark) => (
+      <g>
+        <path d="M 42 50 C 40 25.4 48.6 13.4 61.4 13.4 C 74.6 13.4 82.6 25.4 80.6 50 C 79.4 40 76.6 35.4 72 33.6 C 64 30.6 52 32.6 44.6 39.4 C 43 42.6 42.2 46 42 50 Z" fill={c} {...edge} />
+        <path d="M 42 50 L 42 33 M 80.6 50 L 80.6 33" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.7} />
+      </g>
+    ),
+  },
+  {
+    // A tall roll at the front, tight everywhere else.
+    id: 'pompadour', label: 'Pompadour',
+    front: (c, dark) => (
+      <g>
+        <path d="M 35.4 51 C 34 32.6 37.4 18.6 45.4 10.6 C 53.4 2.6 68.6 3.4 75.4 12.6 C 80 18.6 80.6 25.4 77.4 31.4 C 82.6 35.4 85.4 42 84.6 51 C 82.6 43 79.4 38.6 75 36.6 C 68 33.6 52 33.6 45 36.6 C 40.6 38.6 37.4 43 35.4 51 Z" fill={c} {...edge} />
+        <path d="M 48 18.6 C 56 11.4 68 12 74 19.4" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.5} />
+      </g>
+    ),
+  },
+  {
+    // Combed flat and straight back: low, smooth, with comb lines.
+    id: 'slickBack', label: 'Slicked back',
+    front: (c, dark) => (
+      <g>
+        <path d="M 34.6 51 C 33.4 30 44.6 18.6 60 18.6 C 75.4 18.6 86.6 30 85.4 51 C 84.6 41 82 36 78 34 C 71 30.6 49 30.6 42 34 C 38 36 35.4 41 34.6 51 Z" fill={c} {...edge} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path key={i} d={`M ${44 + i * 8} 22.6 C ${43 + i * 8} 27 ${42.6 + i * 8} 30.6 ${42.6 + i * 8} 33.4`} stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.5} />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // Short at the front and sides, long down the back only.
+    id: 'mullet', label: 'Mullet',
+    back: (c) => <path d="M 36 50 C 34.6 28.6 45.4 17.4 60 17.4 C 74.6 17.4 85.4 28.6 84 50 L 84 88 L 36 88 Z" fill={c} {...edge} />,
+    overShoulder: (c) => (
+      <path d="M 40 60 C 39 74 41 86 45 94 L 75 94 C 79 86 81 74 80 60 C 76 72 68 78 60 78 C 52 78 44 72 40 60 Z" fill={c} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 35.4 50 C 34 28.6 45.4 17.4 60 17.4 C 74.6 17.4 86 28.6 84.6 50 C 83 41.4 80 37 75.4 35 C 68.6 32 51.4 32 44.6 35 C 40 37 37 41.4 35.4 50 Z" fill={c} {...edge} />
+        <Shine d="M 45 26.6 Q 56 21.4 67 23" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Cut round the head at one length: a continuous curve with no temples.
+    id: 'bowl', label: 'Bowl',
+    front: (c, dark) => (
+      <g>
+        <path d="M 31.4 44 C 30 26 43.4 14.6 60 14.6 C 76.6 14.6 90 26 88.6 44 C 86.6 46.6 82.6 48 77 48.6 C 66 49.6 54 49.6 43 48.6 C 37.4 48 33.4 46.6 31.4 44 Z" fill={c} {...edge} />
+        <Shine d="M 42 25.4 Q 55 19 68 21" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Squared off flat across the top — the only cut with no curve up there.
+    id: 'flatTop', label: 'Flat top',
+    front: (c, dark) => (
+      <g>
+        <path d="M 36.6 51 L 36.6 24.6 C 36.6 21 39.4 18.4 43 18.4 L 77 18.4 C 80.6 18.4 83.4 21 83.4 24.6 L 83.4 51 C 81.4 43 78 38.6 73.4 36.6 C 67 34 53 34 46.6 36.6 C 42 38.6 38.6 43 36.6 51 Z" fill={c} {...edge} />
+        <path d="M 43 24 L 66 24" stroke={dark} strokeWidth={2.4} strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
   },
 ]
 
@@ -506,6 +580,98 @@ export const GIRL_HAIR: HairStyle[] = [
       <g>
         <path d="M 31 57 C 29 29.4 43.4 16 60 16 C 76.6 16 91 29.4 89 57 C 87 45.4 82.6 39.4 77 36.6 C 68.6 33 51.4 33 43 36.6 C 37.4 39.4 33 45.4 31 57 Z" fill={c} {...edge} />
         <Shine d="M 43 27.4 Q 55 21 67 23" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Cropped short, ears clear, wispy points at the temples.
+    id: 'pixie', label: 'Pixie',
+    front: (c, dark) => (
+      <g>
+        <path d="M 34 51 C 32.6 30.6 44.6 18.6 60 18.6 C 75.4 18.6 87.4 30.6 86 51 C 85 43.4 82.6 39 79 36.6 L 84.6 45.4 C 80 38.6 74 34.6 67 33.4 L 70.6 39 C 63 33.6 50.6 33.4 43.4 37.4 C 38.6 40 35.6 44.6 34 51 Z" fill={c} {...edge} />
+        <Shine d="M 45 27.4 Q 56 22 67 24" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Very short bob, ending at the ear rather than the jaw.
+    id: 'shortBob', label: 'Short bob',
+    back: (c) => <path d="M 31.4 56 C 29.4 30 43.4 17.4 60 17.4 C 76.6 17.4 90.6 30 88.6 56 L 88.6 64 L 31.4 64 Z" fill={c} {...edge} />,
+    overShoulder: (c) => (
+      <path d="M 31.4 54 C 30 60 29.4 65 30 69.4 L 44 69.4 C 41.4 64 40.6 59 41 54 Z M 88.6 54 C 90 60 90.6 65 90 69.4 L 76 69.4 C 78.6 64 79.4 59 79 54 Z" fill={c} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 55 C 31 29.4 44.6 17.4 60 17.4 C 75.4 17.4 89 29.4 87.4 55 C 85.4 44.6 81.4 39 76 36.6 C 68 33.4 52 33.4 44 36.6 C 38.6 39 34.6 44.6 32.6 55 Z" fill={c} {...edge} />
+        <Shine d="M 44 28 Q 56 21.6 68 23.6" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Gathered and swept over one shoulder, bare on the other side.
+    id: 'sideSwept', label: 'Side swept',
+    back: (c) => <path d="M 30.6 57 C 28.6 30 43 16.6 60 16.6 C 77 16.6 91.4 30 89.4 57 L 89.4 70 L 30.6 70 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        <path d="M 78 56 C 92 64 96 82 91 104 C 89 112 85 116 79 116 C 86 100 87 84 82 72 C 80 66 78.6 60 78 56 Z" fill={c} {...edge} />
+        <path d="M 83 68 C 88 80 88 94 85 106" stroke={dark} strokeWidth={2} fill="none" opacity={0.45} strokeLinecap="round" />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 55 C 31 29.4 44.6 16.6 60 16.6 C 76.6 16.6 90 30 88 55 C 86 44 81.4 38 74 35.4 C 65 32 52 35 44 42.6 C 44.6 36 42.6 32 38.6 30.6 C 35 36 33.4 44 32.6 55 Z" fill={c} {...edge} />
+        <path d="M 38.6 30.6 C 41.4 34.6 43.4 38.6 44 42.6" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.5} />
+      </g>
+    ),
+  },
+  {
+    // A plait running across the crown like a band.
+    id: 'crownBraid', label: 'Crown braid',
+    back: (c) => <path d="M 31 57 C 29 30 43.4 16.6 60 16.6 C 76.6 16.6 91 30 89 57 L 89 74 L 31 74 Z" fill={c} {...edge} />,
+    overShoulder: (c) => (
+      <path d="M 31 54 C 30 64 31 74 34 82 L 46 82 C 42.6 74 41 64 41.4 54 Z M 89 54 C 90 64 89 74 86 82 L 74 82 C 77.4 74 79 64 78.6 54 Z" fill={c} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 55 C 31 29.4 44.6 16.6 60 16.6 C 75.4 16.6 89 29.4 87.4 55 C 85.4 44.6 81.4 39 76 36.6 C 68 33.4 52 33.4 44 36.6 C 38.6 39 34.6 44.6 32.6 55 Z" fill={c} {...edge} />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <ellipse key={i} cx={38 + i * 8.8} cy={30 - Math.abs(i - 2.5) * 1.6} rx={5} ry={4.4} fill={shade(c, 0.26)} {...edge} />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // Past the waist — the longest in the set by a clear margin.
+    id: 'veryLong', label: 'Very long',
+    back: (c) => <path d="M 28 58 C 26 29.4 41 14.6 60 14.6 C 79 14.6 94 29.4 92 58 L 92 104 L 28 104 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        <path d="M 28 56 C 26.6 82 28.6 108 32 120 L 47 120 C 42 100 40.6 78 41.4 56 Z" fill={c} {...edge} />
+        <path d="M 92 56 C 93.4 82 91.4 108 88 120 L 73 120 C 78 100 79.4 78 78.6 56 Z" fill={c} {...edge} />
+        <path d="M 34 68 C 33 88 33.6 106 35 118" stroke={dark} strokeWidth={2} fill="none" opacity={0.4} strokeLinecap="round" />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 30 57 C 28 28.6 42.6 14.6 60 14.6 C 77.4 14.6 92 28.6 90 57 C 88 45 83.4 39 77 36.4 C 68.6 32.6 51.4 32.6 43 36.4 C 36.6 39 32 45 30 57 Z" fill={c} {...edge} />
+        <Shine d="M 42 26.6 Q 55 19.4 68 21.6" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Jaw length with a wave through it, so it is not the blunt bob.
+    id: 'wavyBob', label: 'Wavy bob',
+    back: (c) => <path d="M 29.4 57 C 27.4 30 42.6 16.6 60 16.6 C 77.4 16.6 92.6 30 90.6 57 L 90.6 76 L 29.4 76 Z" fill={c} {...edge} />,
+    overShoulder: (c) => (
+      <g>
+        <path d="M 29.4 54 C 24.6 62 28.6 68 24 76 C 22 80 27 82 26 86 L 45 86 C 41 72 40 62 40.6 54 Z" fill={c} {...edge} />
+        <path d="M 90.6 54 C 95.4 62 91.4 68 96 76 C 98 80 93 82 94 86 L 75 86 C 79 72 80 62 79.4 54 Z" fill={c} {...edge} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 30.6 56 C 28.6 29.4 43.4 16.6 60 16.6 C 76.6 16.6 91.4 29.4 89.4 56 C 87 45 82.6 39 76.6 36.4 C 68 32.6 52 32.6 43.4 36.4 C 37.4 39 33 45 30.6 56 Z" fill={c} {...edge} />
+        <Shine d="M 42 27 Q 52 20.6 61 24 Q 70 27.4 78 24" dark={dark} />
       </g>
     ),
   },

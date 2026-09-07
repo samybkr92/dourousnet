@@ -169,8 +169,12 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         </div>
       </section>
 
-      {/* ── Two equal panels, so neither leaves a gap ───────────── */}
-      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.25rem', alignItems: 'start' }}>
+      {/* ── The builder gets the full width ──────────────────────
+          It was one of two half-width panels, so its options were squeezed
+          into a narrow column and the panel grew downwards instead of across —
+          a tall thin list beside a tall thin form. Across the whole page the
+          swatches lay out in wide rows and the panel is a third of the height. */}
+      <div className="fade-up d1" style={{ display: 'grid', gap: '1.25rem' }}>
 
         {/* Character composer */}
         <div className="card dn" style={{ padding: '1.5rem' }}>

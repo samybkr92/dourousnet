@@ -54,7 +54,7 @@ export function AvatarComposer({
   })
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,240px) minmax(0,1fr)', gap: 24 }} className="dash-split">
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,220px) minmax(0,1fr)', gap: 26 }} className="dash-split">
       {/* Live preview — the same component the rest of the app uses. */}
       <div style={{ display: 'grid', gap: 14, alignContent: 'start', justifyItems: 'center' }}>
         <div style={{ border: '2.5px solid var(--ink)', borderRadius: '26px 12px 26px 12px', background: 'var(--raised)', padding: 14, boxShadow: '4px 4px 0 0 var(--ink)' }}>
@@ -117,7 +117,7 @@ export function AvatarComposer({
                '30 patterns — it doubles as your character\u2019s background.',
                '30 نمطاً — تُستخدم أيضاً كخلفية لشخصيتك.')}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))', gap: 8 }}>
             {BANNERS.map((b) => (
               <button key={b.id} type="button" title={b.id} aria-label={b.id} aria-pressed={value.banner === b.id}
                 onClick={() => set({ banner: b.id })}
