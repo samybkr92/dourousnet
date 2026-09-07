@@ -52,12 +52,16 @@ html[data-theme="grey"] .dn {
      cards read as raised paper on the same material instead of floating on a
      much darker board. */
   --bg:#5E5E5E; --bg-2:#585858; --surface:#6C6C6C; --raised:#767676;
-  --fg:#F6F6F6; --fg-2:#D2D2D2; --fg-3:#A9A9A9;
-  --line:rgba(255,255,255,.16); --line-2:rgba(255,255,255,.26);
-  --grid-line:rgba(255,255,255,.16);
+  /* A mid-grey ground leaves little headroom, so the muted steps had drifted
+     into it: #A9A9A9 on the #6C6C6C card measured 2.2:1, well under the 4.5:1
+     needed to read comfortably. Lifted to 5.5 / 4.3 / 3.4:1, which keeps three
+     distinct steps of hierarchy instead of flattening them all to white. */
+  --fg:#FFFFFF; --fg-2:#EAEAEA; --fg-3:#CFCFCF;
+  --line:rgba(255,255,255,.22); --line-2:rgba(255,255,255,.34);
+  --grid-line:rgba(255,255,255,.22);
   --pink:#FF3D93; --mint:#0BEAA4; --sky:#35D7F2; --violet:#B18AFF; --amber:#FFD05C; --coral:#FF8A5C;
   --accent:#0BEAA4; --ink:#242424;
-  --panel:#6A6A6A; --panel-fg:#F8F8F8; --panel-fg-2:#CFCFCF; --panel-line:rgba(255,255,255,.18);
+  --panel:#6A6A6A; --panel-fg:#FFFFFF; --panel-fg-2:#DEDEDE; --panel-line:rgba(255,255,255,.24);
   --glass-bg:#6F6F6F; --glass-bg-2:#636363; --glass-border:rgba(255,255,255,.18);
 }
 
@@ -415,29 +419,10 @@ html:not([data-theme]) .dn .card h3::after {
   .dn .card, .dn .deck-card, .dn > header { background:var(--surface) !important; }
 }
 
-/* ── Backdrop per theme ───────────────────────────────────────────
-   The clip is bright ribbons on a black field. Opacity alone cannot make that
-   read on a white page — lowering it hides the ribbons, raising it greys the
-   page with the clip's own black. Blend modes solve it properly:
-     screen   on black — the black field drops out, ribbons glow.
-     multiply on white — the ribbons print onto the page, black stays light
-                         because the scrim under it lifts the floor.
-   Grey takes screen too, since its ground is lighter than the clip's field. */
-.dn {
-  --backdrop-group-blend:screen; --backdrop-tint-blend:multiply;
-  --backdrop-filter:grayscale(1) contrast(1.35) brightness(1.05);
-  --backdrop-strength:.7;
-}
-html[data-theme="light"] .dn {
-  --backdrop-group-blend:multiply; --backdrop-tint-blend:lighten;
-  --backdrop-filter:grayscale(1) invert(1) contrast(1.5);
-  --backdrop-strength:.42;
-}
-html[data-theme="grey"] .dn {
-  --backdrop-group-blend:multiply; --backdrop-tint-blend:lighten;
-  --backdrop-filter:grayscale(1) invert(1) contrast(1.4);
-  --backdrop-strength:.40;
-}
+/* The per-theme backdrop tokens lived here: a stack of blend modes and
+   filters that recoloured grey video footage. The backdrop is drawn in the
+   tint directly now (see HeroBackdrop.tsx), so there is nothing left to
+   recolour and the tokens are gone with it. */
 
 /* ── Big title: thin outline in the chosen tint ───────────────────
    paint-order keeps the stroke behind the fill, so the letterforms stay at
@@ -474,12 +459,6 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 .dn section h2 { font-size: clamp(38px, 5.6vw, 76px); line-height: 1.02; }
 .dn .card h3,
 .dn section h3 { font-size: clamp(20px, 2.1vw, 27px); line-height: 1.2; }
-
-/* ── Backdrop presence on the pale ground ─────────────────────────
-   multiply against cream washed the ribbons out to near-pastel. A heavier
-   tint plane and a thinner scrim bring them back without hurting text. */
-html[data-theme="light"] .dn { --backdrop-scrim: .16; }
-html[data-theme="grey"]  .dn { --backdrop-scrim: .18; }
 
 /* ── Header at narrow widths ──────────────────────────────────────
    Measured 828px of content in a 762px bar at tablet size, which clipped the

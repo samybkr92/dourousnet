@@ -6,7 +6,7 @@ import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { ScrollReel } from '@/components/marketing/ScrollReel'
 import { HeroTitle } from '@/components/marketing/HeroTitle'
-import { HeroVideo } from '@/components/marketing/HeroVideo'
+import { HeroBackdrop } from '@/components/marketing/HeroBackdrop'
 import { Reveal } from '@/components/marketing/Reveal'
 import './marketing.css'
 
@@ -215,7 +215,7 @@ export default function HomePage() {
 
   return (
     <div className="dn" dir={isRTL ? 'rtl' : 'ltr'}>
-      <HeroVideo />
+      <HeroBackdrop />
       {/* ── Header ─────────────────────────────────────────── */}
       <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: 18, padding: '12px 22px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Logo /></Link>

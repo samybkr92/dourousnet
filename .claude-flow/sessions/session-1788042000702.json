@@ -1,0 +1,14 @@
+{
+  "id": "session-1788042000702",
+  "startedAt": "2026-08-29T22:20:00.702Z",
+  "cwd": "/Users/macbookm3/Downloads/Dourous-Net-main",
+  "context": {},
+  "metrics": {
+    "edits": 0,
+    "commands": 0,
+    "tasks": 0,
+    "errors": 0
+  },
+  "endedAt": "2026-08-29T22:20:03.692Z",
+  "duration": 2991
+}
