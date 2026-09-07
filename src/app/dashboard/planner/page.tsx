@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUi } from '@/context/UiContext'
 
 /** Study planner, from the mockup's `isPlanner` screen. */
@@ -17,20 +17,66 @@ export default function PlannerPage() {
     : ar ? ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
     : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-  const [slots, setSlots] = useState<Slot[]>([
-    { id: '1', day: 0, title: 'Limites & Continuité', mins: 45, tone: 'violet' },
-    { id: '2', day: 1, title: 'Quiz — dérivées', mins: 15, tone: 'mint' },
-    { id: '3', day: 3, title: 'Ondes et vibrations', mins: 40, tone: 'sky' },
-    { id: '4', day: 5, title: 'Révision générale', mins: 60, tone: 'pink' },
-  ])
+  // Slots used to live in React state seeded with four example sessions, so a
+  // reload threw away everything the student had planned and put the examples
+  // back. They are the student's own rows now.
+  const [slots, setSlots] = useState<Slot[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState({ day: 0, title: '', mins: 30 })
 
-  const add = () => {
-    if (!draft.title.trim()) return
-    setSlots((s) => [...s, { id: crypto.randomUUID(), day: draft.day, title: draft.title.trim(), mins: draft.mins, tone: TONES[s.length % TONES.length] }])
-    setDraft({ day: draft.day, title: '', mins: 30 })
+  useEffect(() => {
+    let live = true
+    fetch('/api/planner')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { if (live) setSlots(Array.isArray(j?.slots) ? j.slots : []) })
+      .catch(() => { if (live) setError(T('Chargement impossible.', 'Could not load your plan.', 'تعذّر التحميل.')) })
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+    // Once on mount; the plan does not change with the language.
+  }, [])
+
+  const add = async () => {
+    const title = draft.title.trim()
+    if (!title || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/planner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ day: draft.day, title, mins: draft.mins, tone: TONES[slots.length % TONES.length] }),
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.slot) throw new Error(json?.error ?? 'failed')
+      // Take the row the server stored rather than a local guess, so the id
+      // is the real one and deleting it works.
+      setSlots((s) => [...s, json.slot as Slot])
+      setDraft({ day: draft.day, title: '', mins: 30 })
+    } catch {
+      setError(T('Impossible d’ajouter la séance.', 'Could not add the session.', 'تعذّرت الإضافة.'))
+    } finally {
+      setBusy(false)
+    }
   }
-  const remove = (id: string) => setSlots((s) => s.filter((x) => x.id !== id))
+
+  const remove = async (id: string) => {
+    const before = slots
+    setSlots((s) => s.filter((x) => x.id !== id))   // optimistic
+    try {
+      const res = await fetch('/api/planner', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      if (!res.ok) throw new Error('failed')
+    } catch {
+      setSlots(before)                              // put it back
+      setError(T('Suppression impossible.', 'Could not remove it.', 'تعذّر الحذف.'))
+    }
+  }
+
   const total = slots.reduce((n, s) => n + s.mins, 0)
 
   const card: React.CSSProperties = {
@@ -48,8 +94,13 @@ export default function PlannerPage() {
           {T('Planning de révision', 'Study planner', 'مخطط المراجعة')}
         </h1>
         <p style={{ color: 'var(--fg-2)', margin: 0 }}>
-          {Math.floor(total / 60)}h {total % 60}m {T('planifiées sur', 'planned across', 'مخططة عبر')} {slots.length} {T('séances', 'sessions', 'حصص')}.
+          {loading
+            ? T('Chargement…', 'Loading…', 'جارٍ التحميل…')
+            : `${Math.floor(total / 60)}h ${total % 60}m ${T('planifiées sur', 'planned across', 'مخططة عبر')} ${slots.length} ${T('séances', 'sessions', 'حصص')}.`}
         </p>
+        {error && (
+          <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--coral)' }}>{error}</p>
+        )}
       </section>
 
       <section style={card}>

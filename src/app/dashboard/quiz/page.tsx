@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 
@@ -10,15 +10,7 @@ import { useUi } from '@/context/UiContext'
  * indicator and a result state. Self-graded: the student flips, then marks
  * whether they knew it, which is what drives the mastery figure.
  */
-type Card = { q: string; a: string; subject: string }
-
-const DECK: Card[] = [
-  { subject: 'Mathématiques', q: 'Qu’est-ce qu’une discontinuité éliminable ?', a: 'La limite existe mais f(a) diffère (ou n’est pas définie).' },
-  { subject: 'Mathématiques', q: 'Définition de la dérivée en un point a ?', a: 'lim (h→0) [f(a+h) − f(a)] / h, si cette limite existe.' },
-  { subject: 'Mathématiques', q: 'Théorème des valeurs intermédiaires ?', a: 'Si f est continue sur [a,b], elle atteint toute valeur entre f(a) et f(b).' },
-  { subject: 'Physique-Chimie', q: 'Relation entre longueur d’onde, célérité et fréquence ?', a: 'λ = v / f' },
-  { subject: 'Physique-Chimie', q: 'Qu’est-ce qu’un nœud dans une onde stationnaire ?', a: 'Un point d’amplitude nulle, immobile.' },
-]
+type Card = { id: string; q: string; a: string; subject: string }
 
 export default function QuizPage() {
   const { lang } = useUi()
@@ -26,14 +18,31 @@ export default function QuizPage() {
   const ar = lang === 'ar'
   const T = (f: string, e: string, a: string) => (fr ? f : ar ? a : e)
 
+  // The deck used to be five cards written into this file, the same for every
+  // student forever. It is now whatever the teachers have actually authored.
+  const [deck, setDeck] = useState<Card[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let live = true
+    fetch('/api/flashcards')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { if (live) setDeck(Array.isArray(j?.cards) ? j.cards : []) })
+      .catch(() => { if (live) setLoadError(T('Chargement impossible.', 'Could not load the deck.', 'تعذّر التحميل.')) })
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+    // Deliberately once: the deck is fetched on mount, not on every language flip.
+  }, [])
+
   const [i, setI] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [known, setKnown] = useState<boolean[]>([])
-  const done = i >= DECK.length
+  const done = deck.length > 0 && i >= deck.length
 
   const score = known.filter(Boolean).length
   const pct = known.length ? Math.round((score / known.length) * 100) : 0
-  const card = DECK[i]
+  const card = deck[i]
 
   const answer = (ok: boolean) => {
     setKnown((k) => [...k, ok])
@@ -53,6 +62,39 @@ export default function QuizPage() {
     return { t: T('À retravailler.', 'Needs another pass.', 'يحتاج مراجعة.'), c: 'coral' }
   }, [pct, lang])
 
+  // Nothing to study is a normal state, not an error: a brand-new account, or
+  // a teacher who has not written any cards yet. Rendering the deck UI against
+  // an empty array would read `card.subject` off undefined.
+  if (loading || loadError || deck.length === 0) {
+    return (
+      <div style={{ display: 'grid', gap: 18, width: '100%', maxWidth: 780, margin: '0 auto' }}>
+        <section style={{ ...shell, borderRadius: '40px 18px 40px 18px', textAlign: 'center' }}>
+          <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+            {T('Cartes mémo', 'Flashcards', 'بطاقات')}
+          </div>
+          <h1 className="script" style={{ fontSize: 'clamp(34px,5vw,52px)', lineHeight: 1, margin: '6px 0 10px' }}>
+            {loading
+              ? T('Chargement…', 'Loading…', 'جارٍ التحميل…')
+              : loadError
+                ? T('Oups', 'Oops', 'عذراً')
+                : T('Rien à réviser', 'Nothing to revise', 'لا شيء للمراجعة')}
+          </h1>
+          <p style={{ color: 'var(--fg-2)', fontSize: 15, lineHeight: 1.6, maxWidth: 460, margin: '0 auto' }}>
+            {loadError
+              ? loadError
+              : loading
+                ? ''
+                : T(
+                    'Les cartes sont écrites par vos enseignants, cours par cours. Dès qu’un enseignant en ajoute, elles apparaissent ici.',
+                    'Cards are written by your teachers, lesson by lesson. As soon as one adds a card, it turns up here.',
+                    'يكتب أساتذتك البطاقات لكل درس. ستظهر هنا فور إضافتها.',
+                  )}
+          </p>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div style={{ display: 'grid', gap: 18, width: '100%', maxWidth: 780, margin: '0 auto' }}>
       <section style={{ ...shell, borderRadius: '40px 18px 40px 18px', textAlign: 'center' }}>
@@ -65,9 +107,9 @@ export default function QuizPage() {
         {!done && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center', marginTop: 12 }}>
             <div style={{ flex: 1, maxWidth: 320, height: 12, border: '2.5px solid var(--ink)', borderRadius: 999, overflow: 'hidden', background: 'var(--line)' }}>
-              <div style={{ height: '100%', width: `${(i / DECK.length) * 100}%`, background: 'var(--tint)', transition: 'width .3s' }} />
+              <div style={{ height: '100%', width: `${(i / deck.length) * 100}%`, background: 'var(--tint)', transition: 'width .3s' }} />
             </div>
-            <span className="mono" style={{ fontSize: 12, color: 'var(--fg-3)' }}>{i + 1}/{DECK.length}</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--fg-3)' }}>{i + 1}/{deck.length}</span>
           </div>
         )}
       </section>
@@ -117,7 +159,7 @@ export default function QuizPage() {
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 72, lineHeight: 1, color: `var(--${verdict.c})` }}>{pct}%</div>
           <p style={{ fontSize: 18, fontWeight: 800, margin: '4px 0 6px' }}>{verdict.t}</p>
           <p style={{ color: 'var(--fg-2)', margin: '0 0 20px' }}>
-            {score}/{DECK.length} {T('cartes sues', 'cards known', 'بطاقات معروفة')} · +{score * 10} XP
+            {score}/{deck.length} {T('cartes sues', 'cards known', 'بطاقات معروفة')} · +{score * 10} XP
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={restart} style={{ padding: '13px 26px' }}>{T('Recommencer', 'Try again', 'أعد')}</button>

@@ -1,4 +1,5 @@
 import SessionDetailClient from './SessionDetailClient'
+import { FlashcardEditor } from '@/components/dashboard/FlashcardEditor'
 import { getServerUserAndProfile } from '@/lib/auth/session'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
@@ -132,6 +133,15 @@ export default async function SessionDetailPage({ params }: { params: { id: stri
     pdfs,
   }
 
-  return <SessionDetailClient session={session} isTeacher={isTeacher} userId={user?.id ?? 'unknown'} />
+  // The card editor belongs to whoever wrote the lesson, not to teachers in
+  // general — a teacher looking at a colleague's lesson gets the reader's view.
+  const ownsCourse = Boolean(user?.id && course?.teacher_id && user.id === course.teacher_id)
+
+  return (
+    <>
+      <SessionDetailClient session={session} isTeacher={isTeacher} userId={user?.id ?? 'unknown'} />
+      {ownsCourse && <FlashcardEditor courseId={session.id} />}
+    </>
+  )
 }
 

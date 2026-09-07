@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
+import { syncCourseFileCount } from '@/lib/supabase/courseFiles'
 
 function getAuth() {
   const access = cookies().get('dn_sb_access')?.value
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: text || up.statusText }, { status: 400 })
   }
 
+  await syncCourseFileCount(access, userId, courseId)
+
   return NextResponse.json({ ok: true, filePath })
 }
 
@@ -71,6 +74,8 @@ export async function DELETE(req: Request) {
     const text = await del.text().catch(() => '')
     return NextResponse.json({ error: text || del.statusText }, { status: 400 })
   }
+
+  await syncCourseFileCount(access, userId, courseId)
 
   return NextResponse.json({ ok: true })
 }
