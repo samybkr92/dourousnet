@@ -48,6 +48,21 @@ export default function RegisterPage() {
       setLoading(false)
       return
     }
+    // The account can be created without a session: that happens when the
+    // Supabase project still demands an emailed confirmation link. There is no
+    // cookie to travel on in that case, so pushing to the dashboard just
+    // bounced straight back to the login page with nothing said. Say it.
+    if (json?.needsEmailConfirm) {
+      setError(
+        T(
+          'Compte créé. Confirmez votre adresse par e-mail, puis connectez-vous.',
+          'Account created. Confirm your address by email, then log in.',
+          'تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.',
+        ),
+      )
+      setLoading(false)
+      return
+    }
     router.push('/dashboard')
   }
 
