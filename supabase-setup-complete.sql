@@ -99,6 +99,9 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ── Row Level Security ────────────────────────────────────────────────
+-- auth.uid() is written as (select auth.uid()) throughout. Bare, it is
+-- re-evaluated for every row a query scans; as a scalar subquery it runs once
+-- per statement and the result is reused. Same decision, one call instead of N.
 alter table public.profiles     enable row level security;
 alter table public.courses      enable row level security;
 alter table public.interactions enable row level security;
@@ -111,41 +114,53 @@ create policy profiles_select on public.profiles
 
 drop policy if exists profiles_update_own on public.profiles;
 create policy profiles_update_own on public.profiles
-  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+  for update to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
 drop policy if exists profiles_insert_own on public.profiles;
 create policy profiles_insert_own on public.profiles
-  for insert to authenticated with check (auth.uid() = id);
+  for insert to authenticated with check ((select auth.uid()) = id);
 
 -- courses: readable by any signed-in user; only the author may write.
 drop policy if exists courses_select on public.courses;
 create policy courses_select on public.courses
   for select to authenticated using (true);
 
-drop policy if exists courses_write_own on public.courses;
-create policy courses_write_own on public.courses
-  for all to authenticated using (auth.uid() = teacher_id) with check (auth.uid() = teacher_id);
+-- Split by action rather than `for all`: a `for all` policy also covers
+-- SELECT, which left two permissive policies to evaluate on every read.
+drop policy if exists courses_write_own  on public.courses;
+drop policy if exists courses_insert_own on public.courses;
+drop policy if exists courses_update_own on public.courses;
+drop policy if exists courses_delete_own on public.courses;
+create policy courses_insert_own on public.courses
+  for insert to authenticated with check ((select auth.uid()) = teacher_id);
+create policy courses_update_own on public.courses
+  for update to authenticated
+  using ((select auth.uid()) = teacher_id) with check ((select auth.uid()) = teacher_id);
+create policy courses_delete_own on public.courses
+  for delete to authenticated using ((select auth.uid()) = teacher_id);
 
 -- interactions: visible to the student who made it and to the teacher of the
 -- course it points at; only the student may create their own.
 drop policy if exists interactions_select on public.interactions;
 create policy interactions_select on public.interactions
   for select to authenticated using (
-    auth.uid() = user_id
-    or auth.uid() in (select teacher_id from public.courses c where c.id = course_id)
+    (select auth.uid()) = user_id
+    or (select auth.uid()) in (select teacher_id from public.courses c where c.id = course_id)
   );
 
 drop policy if exists interactions_insert_own on public.interactions;
 create policy interactions_insert_own on public.interactions
-  for insert to authenticated with check (auth.uid() = user_id);
+  for insert to authenticated with check ((select auth.uid()) = user_id);
 
 drop policy if exists interactions_update_own on public.interactions;
 create policy interactions_update_own on public.interactions
-  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 drop policy if exists interactions_delete_own on public.interactions;
 create policy interactions_delete_own on public.interactions
-  for delete to authenticated using (auth.uid() = user_id);
+  for delete to authenticated using ((select auth.uid()) = user_id);
 
 
 -- ── Table D · teacher_ratings ─────────────────────────────────────────
@@ -158,6 +173,10 @@ create table if not exists public.teacher_ratings (
   created_at timestamptz not null default now(),
   primary key (teacher_id, student_id)
 );
+-- The primary key covers teacher_id; this covers the other direction,
+-- "every rating this student left".
+create index if not exists teacher_ratings_student_idx
+  on public.teacher_ratings(student_id);
 alter table public.teacher_ratings enable row level security;
 
 drop policy if exists teacher_ratings_select on public.teacher_ratings;
@@ -242,16 +261,29 @@ create policy flashcards_select on public.flashcards
 
 -- Only the teacher who owns the lesson may write them. Enforced here rather
 -- than by hiding the editor, so a forged request is refused too.
-drop policy if exists flashcards_write_own on public.flashcards;
-create policy flashcards_write_own on public.flashcards
-  for all to authenticated
+drop policy if exists flashcards_write_own  on public.flashcards;
+drop policy if exists flashcards_insert_own on public.flashcards;
+drop policy if exists flashcards_update_own on public.flashcards;
+drop policy if exists flashcards_delete_own on public.flashcards;
+create policy flashcards_insert_own on public.flashcards
+  for insert to authenticated with check (
+    exists (select 1 from public.courses c
+            where c.id = course_id and c.teacher_id = (select auth.uid()))
+  );
+create policy flashcards_update_own on public.flashcards
+  for update to authenticated
   using (
     exists (select 1 from public.courses c
-            where c.id = flashcards.course_id and c.teacher_id = auth.uid())
+            where c.id = flashcards.course_id and c.teacher_id = (select auth.uid()))
   )
   with check (
     exists (select 1 from public.courses c
-            where c.id = flashcards.course_id and c.teacher_id = auth.uid())
+            where c.id = course_id and c.teacher_id = (select auth.uid()))
+  );
+create policy flashcards_delete_own on public.flashcards
+  for delete to authenticated using (
+    exists (select 1 from public.courses c
+            where c.id = flashcards.course_id and c.teacher_id = (select auth.uid()))
   );
 
 
@@ -274,7 +306,7 @@ alter table public.planner_slots enable row level security;
 drop policy if exists planner_slots_own on public.planner_slots;
 create policy planner_slots_own on public.planner_slots
   for all to authenticated
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 
 -- ── Storage ───────────────────────────────────────────────────────────
@@ -298,24 +330,24 @@ create policy interaction_files_read on storage.objects
   for select to authenticated using (
     bucket_id = 'interaction-files'
     and (
-      split_part(name, '/', 1) = auth.uid()::text
+      split_part(name, '/', 1) = (select auth.uid())::text
       or split_part(name, '/', 2) = 'courses'
     )
   );
 
 create policy interaction_files_insert on storage.objects
   for insert to authenticated with check (
-    bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text
+    bucket_id = 'interaction-files' and split_part(name, '/', 1) = (select auth.uid())::text
   );
 
 create policy interaction_files_update on storage.objects
   for update to authenticated
-  using      (bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text)
-  with check (bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text);
+  using      (bucket_id = 'interaction-files' and split_part(name, '/', 1) = (select auth.uid())::text)
+  with check (bucket_id = 'interaction-files' and split_part(name, '/', 1) = (select auth.uid())::text);
 
 create policy interaction_files_delete on storage.objects
   for delete to authenticated using (
-    bucket_id = 'interaction-files' and split_part(name, '/', 1) = auth.uid()::text
+    bucket_id = 'interaction-files' and split_part(name, '/', 1) = (select auth.uid())::text
   );
 
 -- ── Done ──────────────────────────────────────────────────────────────

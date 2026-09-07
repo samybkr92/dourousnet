@@ -77,7 +77,9 @@ export default function PlannerPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       })
-      if (!res.ok) throw new Error('failed')
+      // 404 means it is not there any more, which is exactly what was asked
+      // for — a double click must not roll the row back into view.
+      if (!res.ok && res.status !== 404) throw new Error('failed')
     } catch {
       setSlots(before)                              // put it back
       setError(T('Suppression impossible.', 'Could not remove it.', 'تعذّر الحذف.'))

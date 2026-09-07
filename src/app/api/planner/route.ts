@@ -89,13 +89,19 @@ export async function DELETE(req: Request) {
   const id = String(body?.id ?? '').trim()
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
 
+  // As above: RLS hides other people's slots, and a DELETE matching no rows
+  // still answers 200, so ask for the rows back to tell the two apart.
   const res = await fetch(`${supabaseUrl()}/rest/v1/planner_slots?id=eq.${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    headers: headers(access),
+    headers: { ...headers(access), Prefer: 'return=representation' },
   })
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     return NextResponse.json({ error: text || res.statusText }, { status: 400 })
+  }
+  const deleted = await res.json().catch(() => [])
+  if (!Array.isArray(deleted) || deleted.length === 0) {
+    return NextResponse.json({ error: 'Session not found, or not yours' }, { status: 404 })
   }
   return NextResponse.json({ ok: true })
 }

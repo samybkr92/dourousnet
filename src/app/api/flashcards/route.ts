@@ -101,13 +101,20 @@ export async function DELETE(req: Request) {
   const id = String(body?.id ?? '').trim()
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
 
+  // return=representation so a delete that matched nothing can be told apart
+  // from one that worked; RLS filters other people's cards out silently, and
+  // PostgREST answers 200 either way.
   const res = await fetch(`${supabaseUrl()}/rest/v1/flashcards?id=eq.${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    headers: headers(access),
+    headers: { ...headers(access), Prefer: 'return=representation' },
   })
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     return NextResponse.json({ error: text || res.statusText }, { status: 400 })
+  }
+  const deleted = await res.json().catch(() => [])
+  if (!Array.isArray(deleted) || deleted.length === 0) {
+    return NextResponse.json({ error: 'Card not found, or not yours' }, { status: 404 })
   }
   return NextResponse.json({ ok: true })
 }

@@ -125,7 +125,11 @@ export async function DELETE(req: Request) {
       headers: {
         apikey: supabaseAnonKey(),
         Authorization: `Bearer ${access}`,
-        Prefer: 'return=minimal',
+        // Ask for the deleted rows back. A DELETE that matches nothing — a
+        // stale id, or a lesson belonging to somebody else, which RLS filters
+        // out — still answers 200, so without this the caller is told the
+        // lesson was removed when it is still there.
+        Prefer: 'return=representation',
       },
     }
   )
@@ -133,6 +137,11 @@ export async function DELETE(req: Request) {
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     return NextResponse.json({ error: text || res.statusText }, { status: 400 })
+  }
+
+  const deleted = await res.json().catch(() => [])
+  if (!Array.isArray(deleted) || deleted.length === 0) {
+    return NextResponse.json({ error: 'Lesson not found, or not yours' }, { status: 404 })
   }
 
   try {
