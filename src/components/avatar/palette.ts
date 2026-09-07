@@ -41,6 +41,29 @@ export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'smileBig', label: 'Big smile' },
 ]
 
+/**
+ * Backgrounds for the character portrait — the disc behind the head.
+ *
+ * Thirty, arranged as five hues x six steps so the picker reads as a palette
+ * rather than a jumble: warm, rose, violet, blue, green, then a neutral column
+ * for anyone who wants the character to carry the colour instead.
+ *
+ * Solid fills rather than gradients: the portrait is drawn at 40px in lists
+ * and a gradient at that size is just a muddy average of its two ends.
+ */
+export const AVATAR_BGS: string[] = [
+  // warm
+  '#FFE3C2', '#FFCB94', '#FFAE5C', '#F58A2E', '#D96A16', '#A34C08',
+  // rose
+  '#FFDCE4', '#FFB8C8', '#FF8AA6', '#F0537D', '#C93460', '#961F44',
+  // violet
+  '#E8DEFF', '#CDBAFF', '#AC91FF', '#8B63F5', '#6A41CC', '#4B2A99',
+  // blue / teal
+  '#D3F0FF', '#A6E2FF', '#6FCFF5', '#33ADDD', '#1B84AF', '#0E5C7D',
+  // green
+  '#D8F7E2', '#AEEEC6', '#79DDA1', '#41C179', '#249C58', '#12723D',
+]
+
 export const TOPS: { v: TopId; label: string }[] = [
   { v: 'tee', label: 'T-shirt' },
   { v: 'sweater', label: 'Sweater' },

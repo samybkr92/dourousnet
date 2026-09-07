@@ -40,8 +40,10 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   if (!TOPS.includes(top)) return null
 
   const colors: Record<string, string> = {}
-  for (const k of ['skinC', 'hairC', 'shirtC', 'hatC']) {
-    const v = String(a[k] ?? '')
+  // bgC joins the colour fields: same hex validation, and an avatar saved
+  // before backgrounds existed simply gets the default rather than failing.
+  for (const k of ['skinC', 'hairC', 'shirtC', 'hatC', 'bgC']) {
+    const v = String(a[k] ?? (k === 'bgC' ? '#E8DEFF' : ''))
     if (!HEX.test(v)) return null
     colors[k] = v
   }

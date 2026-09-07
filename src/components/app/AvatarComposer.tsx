@@ -4,7 +4,7 @@ import { useState } from 'react'
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
-  EXPRESSIONS, BEARDS, TOPS, type Gender,
+  EXPRESSIONS, BEARDS, TOPS, AVATAR_BGS, type Gender,
 } from '@/components/avatar/Avatar'
 import { useUi } from '@/context/UiContext'
 
@@ -105,6 +105,22 @@ export function AvatarComposer({
             {EXPRESSIONS.map((e) => (
               <button key={e.v} type="button" style={chip(value.expression === e.v)}
                 onClick={() => set({ expression: e.v })}>{e.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <span style={label}>{T('Fond', 'Background', 'الخلفية')}</span>
+          {/* Six per row, so the five hue families read as columns. */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 7, maxWidth: 280 }}>
+            {AVATAR_BGS.map((c) => (
+              <button key={c} type="button" title={c} aria-label={c} aria-pressed={value.bgC === c}
+                onClick={() => set({ bgC: c })}
+                style={{
+                  aspectRatio: '1', padding: 0, borderRadius: '50%', background: c,
+                  border: '2px solid var(--ink)', cursor: 'pointer',
+                  boxShadow: value.bgC === c ? '0 0 0 3px var(--fg)' : 'none',
+                }} />
             ))}
           </div>
         </div>

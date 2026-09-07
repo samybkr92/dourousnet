@@ -1,11 +1,30 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 
-/** Study planner, from the mockup's `isPlanner` screen. */
+/**
+ * Study planner.
+ *
+ * The first version was a seven-column calendar with a "topic / day / minutes"
+ * form above it. It worked, but it asked the wrong thing: a student opening a
+ * revision planner does not want a blank grid to fill in, they want an answer
+ * to "what should I revise now". Everything had to be typed from memory, and
+ * an empty week is a page that tells you nothing.
+ *
+ * Built round the lessons instead. Today is what matters, so it leads. Beneath
+ * it sit the lessons that have not been studied yet — pulled from the courses
+ * the reader can see, minus the ones they have already opened — each with one
+ * tap to schedule it. The week is a compact strip at the end, for glancing at
+ * rather than filling in.
+ */
+
 type Slot = { id: string; day: number; title: string; mins: number; tone: string }
+type Lesson = { id: string; title: string; subject: string }
 
 const TONES = ['violet', 'mint', 'pink', 'sky', 'amber', 'coral']
+/** Monday-first, matching how the week is stored (0 = Monday). */
+const todayIndex = () => (new Date().getDay() + 6) % 7
 
 export default function PlannerPage() {
   const { lang } = useUi()
@@ -13,228 +32,211 @@ export default function PlannerPage() {
   const ar = lang === 'ar'
   const T = (f: string, e: string, a: string) => (fr ? f : ar ? a : e)
 
-  const days = fr ? ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
-    : ar ? ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
-    : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+  const days = fr
+    ? ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+    : ar
+      ? ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
+      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-  // Slots used to live in React state seeded with four example sessions, so a
-  // reload threw away everything the student had planned and put the examples
-  // back. They are the student's own rows now.
   const [slots, setSlots] = useState<Slot[]>([])
+  const [lessons, setLessons] = useState<Lesson[]>([])
+  const [studied, setStudied] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [draft, setDraft] = useState({ day: 0, title: '', mins: 30 })
+  const [busy, setBusy] = useState('')
 
-  // The lessons the reader could plan around. The page had a column of dead
-  // screen below the week, and "what am I supposed to revise" is the question
-  // the planner cannot answer on its own.
-  const [lessons, setLessons] = useState<{ id: string; title: string; subject: string }[]>([])
-  useEffect(() => {
-    let live = true
-    fetch('/api/courses')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => { if (live) setLessons(Array.isArray(j?.courses) ? j.courses.slice(0, 6) : []) })
-      .catch(() => {})
-    return () => { live = false }
-  }, [])
+  const today = todayIndex()
 
   useEffect(() => {
     let live = true
-    fetch('/api/planner')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => { if (live) setSlots(Array.isArray(j?.slots) ? j.slots : []) })
+    Promise.all([
+      fetch('/api/planner').then((r) => (r.ok ? r.json() : { slots: [] })),
+      fetch('/api/courses').then((r) => (r.ok ? r.json() : { courses: [] })),
+      fetch('/api/interactions').then((r) => (r.ok ? r.json() : { interactions: [] })),
+    ])
+      .then(([pl, co, it]) => {
+        if (!live) return
+        setSlots(Array.isArray(pl?.slots) ? pl.slots : [])
+        setLessons(Array.isArray(co?.courses) ? co.courses : [])
+        setStudied(new Set((Array.isArray(it?.interactions) ? it.interactions : []).map((i: any) => i.course_id)))
+      })
       .catch(() => { if (live) setError(T('Chargement impossible.', 'Could not load your plan.', 'تعذّر التحميل.')) })
       .finally(() => { if (live) setLoading(false) })
     return () => { live = false }
-    // Once on mount; the plan does not change with the language.
   }, [])
 
-  const add = async () => {
-    const title = draft.title.trim()
-    if (!title || busy) return
-    setBusy(true)
+  /** Lessons the reader has never opened, newest first — the actual backlog. */
+  const suggested = useMemo(
+    () => lessons.filter((l) => !studied.has(l.id)).slice(0, 8),
+    [lessons, studied],
+  )
+
+  const todaySlots = slots.filter((s) => s.day === today)
+  const todayMins = todaySlots.reduce((n, s) => n + s.mins, 0)
+  const weekMins = slots.reduce((n, s) => n + s.mins, 0)
+
+  const schedule = async (title: string, day: number, mins = 30) => {
+    if (busy) return
+    setBusy(title)
     setError('')
     try {
       const res = await fetch('/api/planner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        // Clamped rather than sent raw: a blank or out-of-range box should
-        // still add a sensible session instead of returning an error.
-        body: JSON.stringify({
-          day: draft.day,
-          title,
-          mins: Math.min(240, Math.max(5, Math.round(draft.mins) || 30)),
-          tone: TONES[slots.length % TONES.length],
-        }),
+        body: JSON.stringify({ day, title, mins, tone: TONES[slots.length % TONES.length] }),
       })
       const json = await res.json().catch(() => null)
-      if (!res.ok || !json?.slot) throw new Error(json?.error ?? 'failed')
-      // Take the row the server stored rather than a local guess, so the id
-      // is the real one and deleting it works.
+      if (!res.ok || !json?.slot) throw new Error('failed')
       setSlots((s) => [...s, json.slot as Slot])
-      setDraft({ day: draft.day, title: '', mins: 30 })
     } catch {
       setError(T('Impossible d’ajouter la séance.', 'Could not add the session.', 'تعذّرت الإضافة.'))
     } finally {
-      setBusy(false)
+      setBusy('')
     }
   }
 
   const remove = async (id: string) => {
     const before = slots
-    setSlots((s) => s.filter((x) => x.id !== id))   // optimistic
+    setSlots((s) => s.filter((x) => x.id !== id))
     try {
       const res = await fetch('/api/planner', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       })
-      // 404 means it is not there any more, which is exactly what was asked
-      // for — a double click must not roll the row back into view.
+      // 404 means it is already gone, which is what was asked for.
       if (!res.ok && res.status !== 404) throw new Error('failed')
     } catch {
-      setSlots(before)                              // put it back
+      setSlots(before)
       setError(T('Suppression impossible.', 'Could not remove it.', 'تعذّر الحذف.'))
     }
   }
 
-  const total = slots.reduce((n, s) => n + s.mins, 0)
-
   const card: React.CSSProperties = {
-    background: 'var(--glass-bg)', border: '2.5px solid var(--ink)', borderRadius: '26px 12px 26px 12px',
-    boxShadow: 'var(--sh-accent)', padding: 22,
+    background: 'var(--glass-bg)',
+    border: '2.5px solid var(--ink)',
+    borderRadius: '26px 12px 26px 12px',
+    boxShadow: 'var(--sh-accent)',
+    padding: 22,
+  }
+  const kicker: React.CSSProperties = {
+    fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)',
   }
 
   return (
     <div style={{ display: 'grid', gap: 18, width: '100%' }}>
+      {/* ── Today ─────────────────────────────────────────────────── */}
       <section style={{ ...card, borderRadius: '40px 18px 40px 18px' }}>
-        <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
-          {T('Votre semaine', 'Your week', 'أسبوعك')}
-        </div>
-        <h1 className="script" style={{ fontSize: 'clamp(36px,5.5vw,58px)', lineHeight: 1, margin: '6px 0 8px' }}>
-          {T('Planning de révision', 'Study planner', 'مخطط المراجعة')}
-        </h1>
-        <p style={{ color: 'var(--fg-2)', margin: 0 }}>
+        <div className="mono" style={kicker}>{T('Aujourd’hui', 'Today', 'اليوم')} · {days[today]}</div>
+        <h1 className="script" style={{ fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1, margin: '6px 0 10px' }}>
           {loading
             ? T('Chargement…', 'Loading…', 'جارٍ التحميل…')
-            : `${Math.floor(total / 60)}h ${total % 60}m ${T('planifiées sur', 'planned across', 'مخططة عبر')} ${slots.length} ${T('séances', 'sessions', 'حصص')}.`}
+            : todaySlots.length === 0
+              ? T('Rien de prévu aujourd’hui.', 'Nothing planned today.', 'لا شيء اليوم.')
+              : `${Math.floor(todayMins / 60)}h ${todayMins % 60}m ${T('à réviser', 'to revise', 'للمراجعة')}`}
+        </h1>
+        <p style={{ color: 'var(--fg-2)', margin: 0, fontSize: 15 }}>
+          {todaySlots.length === 0
+            ? T('Choisissez un cours ci-dessous pour commencer.', 'Pick a lesson below to get started.', 'اختر درساً أدناه للبدء.')
+            : `${todaySlots.length} ${T('séance(s)', 'session(s)', 'حصة')} · ${Math.floor(weekMins / 60)}h ${weekMins % 60}m ${T('cette semaine', 'this week', 'هذا الأسبوع')}`}
         </p>
-        {error && (
-          <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--coral)' }}>{error}</p>
+
+        {error && <p role="alert" style={{ margin: '12px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--coral)' }}>{error}</p>}
+
+        {todaySlots.length > 0 && (
+          <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+            {todaySlots.map((s) => (
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px', background: `color-mix(in srgb, var(--${s.tone}) 20%, var(--raised))` }}>
+                <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14.5 }}>{s.title}</span>
+                <span className="mono" style={{ fontSize: 11.5, color: 'var(--fg-3)', flexShrink: 0 }}>{s.mins}m</span>
+                <button onClick={() => remove(s.id)} aria-label={T('Terminé', 'Done', 'تم')}
+                  style={{ flexShrink: 0, border: '2px solid var(--ink)', borderRadius: 9, background: 'var(--glass-bg)', color: 'var(--fg)', cursor: 'pointer', padding: '5px 11px', fontSize: 12, fontWeight: 700 }}>
+                  {T('Terminé', 'Done', 'تم')}
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 
+      {/* ── What to revise ────────────────────────────────────────── */}
       <section style={card}>
-        <h2 className="script" style={{ fontSize: 26, margin: '0 0 14px' }}>{T('Ajouter une séance', 'Add a session', 'أضف حصة')}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto', gap: 10, alignItems: 'end' }} className="dash-split">
-          <label style={{ display: 'grid', gap: 5 }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{T('Sujet', 'Topic', 'الموضوع')}</span>
-            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              onKeyDown={(e) => { if (e.key === 'Enter') add() }}
-              placeholder={T('Ex. Réviser les limites', 'e.g. Revise limits', 'مثال')} style={{ padding: '11px 13px' }} />
-          </label>
-          <label style={{ display: 'grid', gap: 5 }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{T('Jour', 'Day', 'اليوم')}</span>
-            <select className="input" value={draft.day} onChange={(e) => setDraft({ ...draft, day: Number(e.target.value) })} style={{ padding: '11px 13px' }}>
-              {days.map((d, i) => <option key={d} value={i}>{d}</option>)}
-            </select>
-          </label>
-          <label style={{ display: 'grid', gap: 5 }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{T('Minutes', 'Minutes', 'دقائق')}</span>
-            {/* Empty renders as blank rather than 0: clearing the field to retype
-                used to make Number('') === 0, which the server rejects as
-                out of range, so the add failed for no visible reason. */}
-            <input className="input" type="number" min={5} max={240} step={5} value={draft.mins || ''}
-              onChange={(e) => setDraft({ ...draft, mins: Number(e.target.value) })} style={{ padding: '11px 13px' }} />
-          </label>
-          <button className="btn btn-primary" onClick={add} style={{ padding: '12px 22px' }}>{T('Ajouter', 'Add', 'أضف')}</button>
-        </div>
-      </section>
+        <div className="mono" style={kicker}>{T('À réviser', 'To revise', 'للمراجعة')}</div>
+        <h2 className="script" style={{ fontSize: 26, margin: '6px 0 4px' }}>
+          {T('Cours que vous n’avez pas encore ouverts', 'Lessons you have not opened yet', 'دروس لم تفتحها بعد')}
+        </h2>
+        <p style={{ fontSize: 13, color: 'var(--fg-3)', margin: '0 0 16px' }}>
+          {T('Un geste pour le programmer.', 'One tap to schedule it.', 'اضغط لبرمجته.')}
+        </p>
 
-      <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,3fr) minmax(0,1fr)', gap: 18, alignItems: 'start' }}>
-      {/* Seven columns once there is room, so the week reads as a week. auto-fit
-            wrapped it to five and two, which left three empty cells sitting in
-            the middle of the page. */}
-      <div className="week-grid" style={{ display: 'grid', gap: 14, minWidth: 0 }}>
-        {days.map((d, i) => {
-          const items = slots.filter((s) => s.day === i)
-          const mins = items.reduce((n, s) => n + s.mins, 0)
-          return (
-            <section key={d} style={{ ...card, padding: 16, borderRadius: i % 2 ? '12px 26px 12px 26px' : '26px 12px 26px 12px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-                <span style={{ fontWeight: 800, fontSize: 14 }}>{d}</span>
-                <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>{mins ? `${mins}m` : '—'}</span>
-              </div>
-              <div style={{ display: 'grid', gap: 8 }}>
-                {items.length === 0 && (
-                  <div style={{ padding: 14, border: '2px dashed var(--line-2)', borderRadius: 12, textAlign: 'center', color: 'var(--fg-3)', fontSize: 12 }}>
-                    {T('Libre', 'Free', 'فارغ')}
-                  </div>
-                )}
-                {items.map((s) => (
-                  <div key={s.id} style={{ padding: '10px 12px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px', background: `color-mix(in srgb, var(--${s.tone}) 22%, var(--raised))` }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'start' }}>
-                      <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.3 }}>{s.title}</span>
-                      <button onClick={() => remove(s.id)} aria-label={T('Supprimer', 'Remove', 'حذف')}
-                        style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--fg-3)', fontSize: 15, lineHeight: 1, padding: 0 }}>×</button>
-                    </div>
-                    <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>{s.mins}m</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )
-        })}
-      </div>
-
-      <aside style={{ display: 'grid', gap: 18, minWidth: 0 }}>
-        <section style={{ ...card, padding: 18 }}>
-          <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
-            {T('Vos cours', 'Your lessons', 'دروسك')}
-          </div>
-          <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '8px 0 12px', lineHeight: 1.5 }}>
-            {T('Touchez un cours pour préparer une séance.', 'Tap a lesson to start a session from it.', 'اضغط على درس لتحضير حصة.')}
+        {loading ? null : suggested.length === 0 ? (
+          <p style={{ fontSize: 14, color: 'var(--fg-2)', margin: 0 }}>
+            {lessons.length === 0
+              ? T('Aucun cours publié pour l’instant.', 'No lessons published yet.', 'لا دروس منشورة بعد.')
+              : T('Vous les avez tous ouverts. Beau travail.', 'You have opened them all. Nice work.', 'فتحتها كلها. أحسنت.')}
           </p>
-          <div style={{ display: 'grid', gap: 8 }}>
-            {lessons.length === 0 && (
-              <span style={{ fontSize: 12.5, color: 'var(--fg-3)' }}>
-                {T('Aucun cours pour l’instant.', 'No lessons yet.', 'لا دروس بعد.')}
-              </span>
-            )}
-            {lessons.map((l) => (
-              <button key={l.id} type="button"
-                onClick={() => setDraft((d) => ({ ...d, title: l.title }))}
-                style={{ textAlign: 'start', padding: '10px 12px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px',
-                  background: 'var(--raised)', cursor: 'pointer', display: 'grid', gap: 2 }}>
-                <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.3 }}>{l.title}</span>
-                <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>{l.subject}</span>
-              </button>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+            {suggested.map((l) => (
+              <div key={l.id} style={{ padding: 14, border: '2px solid var(--ink)', borderRadius: '16px 7px 16px 7px', background: 'var(--raised)', display: 'grid', gap: 10 }}>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.3 }}>{l.title}</div>
+                  <div className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)', marginTop: 3 }}>{l.subject}</div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button onClick={() => schedule(l.title, today)} disabled={busy === l.title}
+                    className="btn btn-sm"
+                    style={{ flex: 1, justifyContent: 'center', background: 'var(--tint)', color: 'var(--tint-fg,#fff)', opacity: busy === l.title ? 0.6 : 1 }}>
+                    {T('Aujourd’hui', 'Today', 'اليوم')}
+                  </button>
+                  <button onClick={() => schedule(l.title, (today + 1) % 7)} disabled={busy === l.title}
+                    className="btn btn-sm"
+                    style={{ flex: 1, justifyContent: 'center', background: 'transparent', color: 'var(--fg)', border: '2px solid var(--line-2)', opacity: busy === l.title ? 0.6 : 1 }}>
+                    {T('Demain', 'Tomorrow', 'غداً')}
+                  </button>
+                </div>
+                <Link href={`/dashboard/sessions/${l.id}`} style={{ fontSize: 12, color: 'var(--fg-3)' }}>
+                  {T('Ouvrir le cours', 'Open the lesson', 'افتح الدرس')} →
+                </Link>
+              </div>
             ))}
           </div>
-        </section>
+        )}
+      </section>
 
-        <section style={{ ...card, padding: 18 }}>
-          <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
-            {T('Cette semaine', 'This week', 'هذا الأسبوع')}
-          </div>
-          <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Séances', 'Sessions', 'حصص')}</span>
-              <span className="mono" style={{ fontSize: 20, fontWeight: 800 }}>{slots.length}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Jours occupés', 'Days booked', 'أيام مشغولة')}</span>
-              <span className="mono" style={{ fontSize: 20, fontWeight: 800 }}>{new Set(slots.map((s) => s.day)).size}/7</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13.5, color: 'var(--fg-2)' }}>{T('Total', 'Total', 'المجموع')}</span>
-              <span className="mono" style={{ fontSize: 20, fontWeight: 800, color: 'var(--tint)' }}>{Math.floor(total / 60)}h {total % 60}m</span>
-            </div>
-          </div>
-        </section>
-      </aside>
-      </div>
+      {/* ── The week, to glance at ────────────────────────────────── */}
+      <section style={card}>
+        <div className="mono" style={kicker}>{T('Votre semaine', 'Your week', 'أسبوعك')}</div>
+        <div className="week-strip" style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+          {days.map((d, i) => {
+            const items = slots.filter((s) => s.day === i)
+            const mins = items.reduce((n, s) => n + s.mins, 0)
+            const isToday = i === today
+            return (
+              <div key={d} style={{
+                padding: '12px 12px 14px',
+                border: isToday ? '2.5px solid var(--tint)' : '2px solid var(--ink)',
+                borderRadius: '14px 6px 14px 6px',
+                background: isToday ? 'color-mix(in srgb, var(--tint) 12%, var(--raised))' : 'var(--raised)',
+                minHeight: 96,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+                  <span style={{ fontWeight: 800, fontSize: 12.5 }}>{d.slice(0, 3)}</span>
+                  <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{mins ? `${mins}m` : '—'}</span>
+                </div>
+                <div style={{ display: 'grid', gap: 5 }}>
+                  {items.map((s) => (
+                    <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: `var(--${s.tone})`, flexShrink: 0 }} />
+                      <span style={{ fontSize: 11.5, lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.title}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
     </div>
   )
 }

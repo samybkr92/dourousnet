@@ -110,7 +110,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
         {/* Avatar card */}
         <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-          <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', border: '2.5px solid var(--ink, #05060A)', background: 'var(--surface)', display: 'grid', placeItems: 'center', margin: '0 auto 1.1rem' }}>
+          <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', border: '2.5px solid var(--ink, #05060A)', background: avatar.bgC ?? 'var(--surface)', display: 'grid', placeItems: 'center', margin: '0 auto 1.1rem' }}>
             <Avatar {...avatar} size={92} title={form.fullName} />
           </div>
           <p style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text)', margin: '0 0 .25rem', wordBreak: 'break-word', fontFamily: F }}>{form.fullName}</p>

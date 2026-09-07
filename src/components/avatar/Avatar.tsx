@@ -14,6 +14,7 @@ import {
   EXPRESSIONS,
   BEARDS,
   TOPS,
+  AVATAR_BGS,
   type Gender,
   type Expression,
   type BeardId,
@@ -28,6 +29,8 @@ export type AvatarConfig = {
   beard: BeardId
   /** What they are wearing; the shoulders are no longer one fixed shape. */
   top: TopId
+  /** The disc behind the character. Chosen from AVATAR_BGS. */
+  bgC: string
   skinC: string
   hairC: string
   shirtC: string
@@ -40,6 +43,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   expression: 'calm',
   beard: '',
   top: 'tee',
+  bgC: '#E8DEFF',
   skinC: '#EFC08F',
   hairC: '#241813',
   shirtC: '#0080D6',
@@ -61,6 +65,7 @@ export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
     // Only men get facial hair, and only some of them.
     beard: g === 'boy' && h % 5 < 2 ? BEARDS[1 + (Math.floor(h / 17) % (BEARDS.length - 1))].v : '',
     top: TOPS[Math.floor(h / 19) % TOPS.length].v,
+    bgC: AVATAR_BGS[Math.floor(h / 41) % AVATAR_BGS.length],
     skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
     hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
     shirtC: SHIRT_COLORS[Math.floor(h / 31) % SHIRT_COLORS.length],
@@ -110,7 +115,9 @@ export function Avatar({
       aria-hidden={title ? undefined : true}
       shapeRendering="geometricPrecision"
     >
-      {bg && <circle cx={60} cy={60} r={60} fill={bg} />}
+      {/* The character's own background, unless the caller overrides it —
+          lists and pickers pass `bg` to sit the portrait on their own surface. */}
+      {(bg ?? cfg.bgC) && <circle cx={60} cy={60} r={60} fill={bg ?? cfg.bgC} />}
 
       {/* 1 — hair that falls behind the head and shoulders */}
       {style.back?.(hairFill, hairDark)}

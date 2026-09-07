@@ -332,6 +332,10 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 /* The study week. Seven across on a wide screen, then four, two, one — always
    a whole number of rows, so the grid never ends with a row of gaps. */
 .week-grid{grid-template-columns:repeat(7,minmax(0,1fr));}
+/* The week strip at the foot of the planner: a glance, not a workspace. */
+.week-strip{grid-template-columns:repeat(7,minmax(0,1fr));}
+@media (max-width:1100px){.week-strip{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (max-width:700px){.week-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:1300px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media (max-width:900px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:520px){.week-grid{grid-template-columns:1fr;}}
