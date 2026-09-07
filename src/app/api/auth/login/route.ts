@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { clientIp, retryAfter, recordFailure, recordSuccess } from '@/lib/auth/rateLimit'
 import { supabaseSignInWithPassword, supabaseUpdateProfile } from '@/lib/supabase/rest'
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth/session'
 
@@ -32,6 +33,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing email or password' }, { status: 400 })
   }
 
+  // Guessing was free: eight wrong passwords drew eight identical errors and
+  // no delay. Keyed on address + account so one attacker cannot lock out a
+  // victim by hammering their address from elsewhere.
+  const key = `${clientIp(req)}|${email}`
+  const wait = retryAfter(key)
+  if (wait > 0) {
+    return NextResponse.json(
+      { error: 'Trop de tentatives. Réessayez dans quelques minutes. / Too many attempts. Try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(wait) } },
+    )
+  }
+
   let session, error
   try {
     ({ session, error } = await supabaseSignInWithPassword({ email, password }))
@@ -42,19 +55,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: m ?? 'Login failed' }, { status: m ? 503 : 401 })
   }
   if (error || !session?.access_token) {
+    recordFailure(key)
     // Supabase returns its error as a JSON string. Passing it straight through
     // printed raw JSON in the form's error box, so unwrap it to the message.
     return NextResponse.json({ error: readableAuthError(error) }, { status: 401 })
   }
 
-  // Auto-sync role and full_name to public.profiles for older accounts
+  recordSuccess(key)
+
+  // Auto-sync full_name to public.profiles for older accounts. `role` is
+  // deliberately not synced here: the column is no longer writable by the
+  // account it describes, precisely so nobody can promote themselves, and
+  // handle_new_user already sets it from the signup metadata.
   if (session.user?.id) {
-    const role = session.user.user_metadata?.role
     const full_name = session.user.user_metadata?.full_name
-    if (role || full_name) {
+    if (full_name) {
       const patch: any = {}
-      if (role) patch.role = role
-      if (full_name) patch.full_name = full_name
+      patch.full_name = full_name
       supabaseUpdateProfile({
         accessToken: session.access_token,
         userId: session.user.id,
