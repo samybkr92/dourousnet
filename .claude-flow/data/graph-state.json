@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "updatedAt": 1788780896818,
+  "updatedAt": 1788816886398,
   "nodeCount": 1,
   "contentFingerprint": "a6c4e37b_6df81d2_58",
   "nodes": {
     "mem-never-build-while-dev-runs-----0": {
       "id": "mem-never-build-while-dev-runs-----0",
       "category": "never-build-while-dev-runs",
-      "confidence": 1,
-      "accessCount": 14,
+      "confidence": 0.55,
+      "accessCount": 1,
       "createdAt": 1787932259142
     }
   },
