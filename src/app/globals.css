@@ -329,6 +329,28 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .icon-btn.accent-active{background:var(--primary-gradient);border-color:transparent;color:#fff;}
 
 /* ── Stat card ── */
+/* The study week. Seven across on a wide screen, then four, two, one — always
+   a whole number of rows, so the grid never ends with a row of gaps. */
+.week-grid{grid-template-columns:repeat(7,minmax(0,1fr));}
+@media (max-width:1300px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (max-width:900px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:520px){.week-grid{grid-template-columns:1fr;}}
+
+/* Teacher cards on Explore.
+   These carried no styling at all — the class was in the markup and nowhere in
+   the CSS — so the cards were transparent and the page grid showed straight
+   through them. They match .card, minus its padding, because each one lays out
+   its own header, body and footer. */
+.teacher-card{
+  background:var(--bg-alt);
+  border:1px solid var(--border);
+  border-radius:var(--r-2xl);
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+  transition:transform .25s cubic-bezier(.175,.885,.32,1.275), box-shadow .25s;
+}
+.teacher-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+
 .stat-card{
   background:var(--bg-alt);border:1px solid var(--border);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

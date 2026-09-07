@@ -121,8 +121,11 @@ export function Top({ id, color }: { id: TopId; color: string }) {
           {body}
           <path d="M 52 88.6 C 51 96 54 103 60 106 C 66 103 69 96 68 88.6 C 65 91 55 91 52 88.6 Z" fill={shade(color, 0.1)} {...edge} />
           <path d="M 52 88.6 C 51 96 54 103 60 106 C 66 103 69 96 68 88.6" stroke={darker} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-          <path d="M 60 106 L 60 118" stroke={darker} strokeWidth={2.4} strokeLinecap="round" />
-          <path d="M 56 111 L 64 111" stroke={darker} strokeWidth={2} strokeLinecap="round" />
+          {/* Stitching along the neck opening. An earlier version ran a
+              vertical placket line crossed by a horizontal bar, which read as
+              a crucifix - not something to put on anybody's character. */}
+          <path d="M 54.5 95 L 51.5 93 M 56 100 L 53 98.4 M 65.5 95 L 68.5 93 M 64 100 L 67 98.4"
+            stroke={darker} strokeWidth={1.8} strokeLinecap="round" />
         </g>
       )
 

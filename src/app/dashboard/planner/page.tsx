@@ -153,7 +153,10 @@ export default function PlannerPage() {
       </section>
 
       <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,3fr) minmax(0,1fr)', gap: 18, alignItems: 'start' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 14, minWidth: 0 }}>
+      {/* Seven columns once there is room, so the week reads as a week. auto-fit
+            wrapped it to five and two, which left three empty cells sitting in
+            the middle of the page. */}
+      <div className="week-grid" style={{ display: 'grid', gap: 14, minWidth: 0 }}>
         {days.map((d, i) => {
           const items = slots.filter((s) => s.day === i)
           const mins = items.reduce((n, s) => n + s.mins, 0)
