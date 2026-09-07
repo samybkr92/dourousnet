@@ -6,7 +6,8 @@ import { supabaseUpdateProfile } from '@/lib/supabase/rest'
 const HEX = /^#[0-9a-fA-F]{6}$/
 const GENDERS = ['boy', 'girl']
 const EXPRESSIONS = ['calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig']
-const BEARDS = ['', 'chin', 'goatee1', 'full', 'full3', 'moustache2']
+const BEARDS = ['', 'stubble', 'chin', 'goatee1', 'full', 'full3', 'moustache2', 'long']
+const TOPS = ['tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'gandoura', 'track']
 
 /**
  * Validate the character config before it reaches the database.
@@ -33,6 +34,11 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   const beard = String(a.beard ?? '')
   if (!BEARDS.includes(beard)) return null
 
+  // Older saved avatars predate the clothing choice, so a missing top is not
+  // an invalid avatar — it falls back to the plain tee.
+  const top = String(a.top ?? 'tee')
+  if (!TOPS.includes(top)) return null
+
   const colors: Record<string, string> = {}
   for (const k of ['skinC', 'hairC', 'shirtC', 'hatC']) {
     const v = String(a[k] ?? '')
@@ -40,7 +46,7 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
     colors[k] = v
   }
 
-  return { gender, hairIdx, expression, beard, ...colors }
+  return { gender, hairIdx, expression, beard, top, ...colors }
 }
 
 export async function PATCH(req: Request) {

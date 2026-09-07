@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useUi } from '@/context/UiContext'
+import { WILAYAS } from '@/lib/wilayas'
 import { AuthShell, authField, authLabel } from '@/components/auth/AuthShell'
 
 type Role = 'student' | 'teacher'
 
-const WILAYAS = ['Alger', 'Oran', 'Constantine', 'Annaba', 'Blida', 'Sétif', 'Batna', 'Tlemcen']
+
 const LEVELS = ['Primaire', 'Moyen (CEM)', 'Lycée', '1ère AS', '2ème AS', '3ème AS (BAC)', 'Université']
 const SPECIALTIES = ['Mathématiques', 'Physique-Chimie', 'Sciences Naturelles', 'Français', 'Anglais', 'Arabe', 'Histoire-Géographie', 'Philosophie', 'Informatique']
 

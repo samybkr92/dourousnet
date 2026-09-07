@@ -46,9 +46,29 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false)
   const [tab, setTab] = useState<'all' | 'unread'>('all')
   const [mounted, setMounted] = useState(false)
+  // On a phone the language, theme, tint and sign-out controls move behind a
+  // single button; there is no room for nine of them across a 375px bar.
+  const [moreOpen, setMoreOpen] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
+  const morePanel = useRef<HTMLDivElement>(null)
 
   useEffect(() => setMounted(true), [])
+
+  // Close the settings sheet on outside click or Escape, as the notifications
+  // panel does.
+  useEffect(() => {
+    if (!moreOpen) return
+    const onDown = (e: MouseEvent) => {
+      if (morePanel.current && !morePanel.current.contains(e.target as Node)) setMoreOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMoreOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [moreOpen])
+
+  // Route changes should not leave a sheet hanging open over the new page.
+  useEffect(() => { setMoreOpen(false); setNotifOpen(false) }, [path])
 
   // Close the notification panel on outside click or Escape.
   useEffect(() => {
@@ -80,7 +100,7 @@ export function AppShell({
   return (
     <div className="dn" dir={isRTL ? 'rtl' : 'ltr'} style={{ minHeight: '100vh' }}>
       <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
+        <Link href="/" className="app-logo" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
             <span style={{ position: 'absolute', left: -5, right: -5, bottom: 1, height: 7, background: 'var(--amber)', transform: 'rotate(-1.6deg)', borderRadius: 2 }} />
             <span className="script" style={{ position: 'relative', fontSize: 27, lineHeight: 1.05, color: 'var(--fg)' }}>
@@ -89,7 +109,7 @@ export function AppShell({
           </span>
         </Link>
 
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 16, flexShrink: 0, ...glass }}>
+        <nav className="app-nav" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 16, flexShrink: 0, ...glass }}>
           {NAV.map((n) => {
             const active = n.href === '/dashboard' ? path === '/dashboard' : path.startsWith(n.href)
             const label = lang === 'fr' ? n.fr : n.en
@@ -102,7 +122,7 @@ export function AppShell({
           })}
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
+        <div className="app-lang" style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
           {(['fr', 'en'] as const).map((l) => (
             <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
               style={{ padding: '6px 9px', border: 'none', borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', color: lang === l ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: lang === l ? 'var(--tint)' : 'transparent' }}>
@@ -112,12 +132,12 @@ export function AppShell({
         </div>
 
         {/* Streak */}
-        <div title={`${streak}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px 5px 6px', borderRadius: 999, background: 'color-mix(in srgb, var(--pink) 16%, transparent)', flexShrink: 0 }}>
+        <div className="app-streak" title={`${streak}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px 5px 6px', borderRadius: 999, background: 'color-mix(in srgb, var(--pink) 16%, transparent)', flexShrink: 0 }}>
           <span style={{ width: 16, height: 16, borderRadius: '50%', background: 'var(--pink)' }} />
           <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--pink)' }}>{streak}</span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
+        <div className="app-theme" style={{ display: 'flex', alignItems: 'center', gap: 3, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
           {(['dark', 'grey', 'light'] as const).map((t) => (
             <button key={t} onClick={() => setTheme(t)} title={t} aria-label={t} aria-pressed={uiTheme === t}
               style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', border: 'none', borderRadius: 8, cursor: 'pointer', color: uiTheme === t ? 'var(--tint-fg)' : 'var(--fg-2)', background: uiTheme === t ? 'var(--tint)' : 'transparent' }}>
@@ -129,7 +149,7 @@ export function AppShell({
         </div>
 
         {/* Notifications */}
-        <div ref={panel} style={{ position: 'relative', flexShrink: 0 }}>
+        <div ref={panel} className="app-notif" style={{ position: 'relative', flexShrink: 0 }}>
           <button onClick={() => setNotifOpen((v) => !v)} aria-expanded={notifOpen} aria-label="Notifications"
             style={{ position: 'relative', width: 34, height: 34, display: 'grid', placeItems: 'center', borderRadius: 12, cursor: 'pointer', color: 'var(--fg-2)', ...glass }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><path d="M18 8a6 6 0 1 0-12 0c0 7-2.5 8-2.5 8h17S18 15 18 8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></svg>
@@ -171,19 +191,89 @@ export function AppShell({
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 7px', borderRadius: 12, flexShrink: 0, border: '1px solid var(--glass-border)' }}>
+        <div className="app-tint" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 7px', borderRadius: 12, flexShrink: 0, border: '1px solid var(--glass-border)' }}>
           {TINTS.map((t2) => (
             <button key={t2.c} onClick={() => setTint(t2.c)} title={t2.name} aria-label={t2.name} aria-pressed={uiTint === t2.c}
               style={{ width: 15, height: 15, padding: 0, borderRadius: '5px 2px 5px 2px', background: t2.c, border: '1.5px solid var(--ink)', boxShadow: uiTint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }} />
           ))}
         </div>
 
-        <Link href="/dashboard/profile" aria-label={me.name}
+        {/* Phone-only: everything that will not fit across a 375px bar lives
+            behind one button. Hidden on desktop, where the controls above are
+            shown inline instead. */}
+        <div ref={morePanel} className="app-more" style={{ position: 'relative', flexShrink: 0 }}>
+          <button onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen}
+            aria-label={lang === 'fr' ? 'Réglages' : 'Settings'}
+            style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', borderRadius: 12, cursor: 'pointer', color: 'var(--fg-2)', ...glass }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </button>
+
+          {moreOpen && (
+            <div style={{ position: 'absolute', top: 'calc(100% + 10px)', insetInlineEnd: 0, width: 'min(300px, calc(100vw - 28px))', background: 'var(--raised)', border: '2.5px solid var(--ink)', borderRadius: '8px 26px 26px 26px', boxShadow: '6px 8px 0 0 var(--ink)', padding: 16, zIndex: 70, display: 'grid', gap: 16 }}>
+              <div style={{ display: 'grid', gap: 7 }}>
+                <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+                  {lang === 'fr' ? 'Langue' : 'Language'}
+                </span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {(['fr', 'en'] as const).map((l) => (
+                    <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
+                      style={{ flex: 1, padding: '9px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 12.5, fontWeight: 800, cursor: 'pointer',
+                        color: lang === l ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: lang === l ? 'var(--tint)' : 'var(--glass-bg)' }}>
+                      {l.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 7 }}>
+                <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+                  {lang === 'fr' ? 'Apparence' : 'Appearance'}
+                </span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {(['dark', 'grey', 'light'] as const).map((t2) => (
+                    <button key={t2} onClick={() => setTheme(t2)} aria-pressed={uiTheme === t2}
+                      style={{ flex: 1, padding: '9px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                        color: uiTheme === t2 ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: uiTheme === t2 ? 'var(--tint)' : 'var(--glass-bg)' }}>
+                      {t2 === 'dark' ? (lang === 'fr' ? 'Sombre' : 'Dark')
+                        : t2 === 'grey' ? (lang === 'fr' ? 'Gris' : 'Grey')
+                        : (lang === 'fr' ? 'Clair' : 'Light')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 7 }}>
+                <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+                  {lang === 'fr' ? 'Couleur' : 'Colour'}
+                </span>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {TINTS.map((t2) => (
+                    <button key={t2.c} onClick={() => setTint(t2.c)} title={t2.name} aria-label={t2.name} aria-pressed={uiTint === t2.c}
+                      style={{ width: 26, height: 26, padding: 0, borderRadius: '8px 3px 8px 3px', background: t2.c, border: '2px solid var(--ink)',
+                        boxShadow: uiTint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }} />
+                  ))}
+                </div>
+              </div>
+
+              <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/') }}
+                style={{ padding: '11px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+                  color: 'var(--fg)', background: 'color-mix(in srgb, var(--coral) 22%, transparent)' }}>
+                {lang === 'fr' ? 'Déconnexion' : 'Log out'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <Link href="/dashboard/profile" aria-label={me.name} className="app-avatar"
           style={{ width: 34, height: 34, borderRadius: 11, background: 'var(--raised)', border: '2px solid var(--ink)', overflow: 'hidden', flexShrink: 0, display: 'grid', placeItems: 'center' }}>
           <Avatar {...av} size={32} />
         </Link>
 
         <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/') }}
+          className="app-logout"
           aria-label={lang === 'fr' ? 'Déconnexion' : 'Log out'} title={lang === 'fr' ? 'Déconnexion' : 'Log out'}
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-3)', display: 'flex', flexShrink: 0, padding: 4 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M15 17l5-5-5-5M20 12H9M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" /></svg>

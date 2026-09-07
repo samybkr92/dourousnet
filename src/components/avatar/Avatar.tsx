@@ -1,5 +1,6 @@
 import { hairSet } from './hair'
 import { Beard } from './beards'
+import { Top } from './tops'
 import { Face } from './faces'
 import {
   INK,
@@ -12,9 +13,11 @@ import {
   HAT_COLORS,
   EXPRESSIONS,
   BEARDS,
+  TOPS,
   type Gender,
   type Expression,
   type BeardId,
+  type TopId,
 } from './palette'
 
 export type AvatarConfig = {
@@ -23,6 +26,8 @@ export type AvatarConfig = {
   hairIdx: number
   expression: Expression
   beard: BeardId
+  /** What they are wearing; the shoulders are no longer one fixed shape. */
+  top: TopId
   skinC: string
   hairC: string
   shirtC: string
@@ -34,6 +39,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   hairIdx: 0,
   expression: 'calm',
   beard: '',
+  top: 'tee',
   skinC: '#EFC08F',
   hairC: '#241813',
   shirtC: '#0080D6',
@@ -54,6 +60,7 @@ export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
     expression: EXPRESSIONS[Math.floor(h / 13) % EXPRESSIONS.length].v,
     // Only men get facial hair, and only some of them.
     beard: g === 'boy' && h % 5 < 2 ? BEARDS[1 + (Math.floor(h / 17) % (BEARDS.length - 1))].v : '',
+    top: TOPS[Math.floor(h / 19) % TOPS.length].v,
     skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
     hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
     shirtC: SHIRT_COLORS[Math.floor(h / 31) % SHIRT_COLORS.length],
@@ -89,7 +96,6 @@ export function Avatar({
   const hairFill = style.usesHat ? cfg.hatC : cfg.hairC
   const hairDark = shade(hairFill, 0.32)
   const skinDark = shade(cfg.skinC, 0.16)
-  const shirtDark = shade(cfg.shirtC, 0.22)
 
   const edge = { stroke: INK, strokeWidth: STROKE, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
@@ -113,10 +119,8 @@ export function Avatar({
       <path d="M 52.6 68 H 67.4 V 88 Q 60 93 52.6 88 Z" fill={cfg.skinC} {...edge} />
       <path d="M 53.4 71 Q 60 78 66.6 71" stroke={skinDark} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.75} />
 
-      {/* 3 — shoulders */}
-      <path d="M 15.5 120 C 15.5 101.5 29.5 90.5 44 87.5 L 76 87.5 C 90.5 90.5 104.5 101.5 104.5 120 Z" fill={cfg.shirtC} {...edge} />
-      {/* Collar */}
-      <path d="M 47.5 88.4 Q 60 99.5 72.5 88.4" fill={shirtDark} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+      {/* 3 — what they are wearing */}
+      <Top id={cfg.top} color={cfg.shirtC} />
 
       {/* 4 — long hair falling in front of the shirt, so length actually reads */}
       {style.overShoulder?.(hairFill, hairDark)}

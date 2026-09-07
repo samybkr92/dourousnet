@@ -9,7 +9,7 @@ export default function DashboardLoading() {
         <div style={{ height: '16px', width: '150px', background: 'var(--surface-2)', borderRadius: 'var(--r-sm)' }} />
       </div>
 
-      <div className="fade-up d1" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
+      <div className="fade-up d1 stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="stat-card" style={{ borderLeft: '3px solid var(--surface-2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.6rem' }}>
@@ -21,7 +21,7 @@ export default function DashboardLoading() {
         ))}
       </div>
 
-      <div className="fade-up d2" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)', gap: '1.25rem' }}>
+      <div className="fade-up d2 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)', gap: '1.25rem' }}>
         <div className="card" style={{ padding: '1.5rem', minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Loader2 size={24} className="spin" style={{ color: 'var(--text-4)' }} />
         </div>

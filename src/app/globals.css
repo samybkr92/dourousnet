@@ -747,12 +747,85 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 }
 
 
-/* Dashboard two-column splits collapse on narrow screens. */
+/* ── Dashboard layout at narrow widths ────────────────────────────────
+   The dashboard grids are written as inline styles, which CSS can only reach
+   with !important. Two classes carry the responsive behaviour so the columns
+   are declared in one place rather than restated at every breakpoint.
+
+   dash-split — any two-column split. One column below 900px.
+   stat-grid  — the four-across stat row. Four, then two, then one; four
+                across a 375px screen gave 80px cards whose numbers were
+                clipped, and the row overflowed its container. */
 @media (max-width: 900px) {
   .dash-split { grid-template-columns: 1fr !important; }
 }
+@media (max-width: 1024px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .stat-grid { grid-template-columns: 1fr !important; }
+}
 @media (max-width: 620px) {
   .dn header .nav-label { display: none; }
+}
+
+/* ── The signed-in shell on a phone ───────────────────────────────────
+   The bar carries nine controls. Wrapping them cost 145px — 18% of a 812px
+   screen — across three rows, with the logo pressed against the nav pill.
+
+   Below 760px the bar keeps only what has to be reachable at a glance: the
+   logo, notifications, the avatar, and one button holding language, theme,
+   colour and sign-out. Navigation moves to a bottom bar, where a thumb
+   actually reaches it, which is also why the nav is authored as a plain list
+   of links — it works in either position without duplicating markup. */
+@media (max-width: 760px) {
+  .dn > header {
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 9px 12px !important;
+  }
+  /* These live in the settings sheet on a phone. */
+  .dn > header .app-lang,
+  .dn > header .app-theme,
+  .dn > header .app-tint,
+  .dn > header .app-streak,
+  .dn > header .app-logout { display: none !important; }
+
+  .dn > header .app-logo { margin-inline-end: auto; }
+  .dn > header .app-logo .script { font-size: 23px !important; }
+
+  /* Navigation, along the bottom edge. */
+  .dn > header .app-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 60;
+    justify-content: space-around;
+    gap: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-top: 3px solid var(--ink) !important;
+    background: var(--glass-bg-2) !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
+  }
+  .dn > header .app-nav a {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 0 !important;
+    border-radius: 12px !important;
+  }
+  .dn > header .app-nav a svg { width: 20px; height: 20px; }
+
+  /* Room for the bottom bar, so the last card is not sitting under it. */
+  .dn > main { padding: 18px 14px calc(84px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* The settings button is the phone's replacement for those controls, so it
+   only exists there. */
+.dn > header .app-more { display: none; }
+@media (max-width: 760px) {
+  .dn > header .app-more { display: block; }
 }
 
 /* The mockup disables backdrop blur outright (`backdrop-filter:none !important`).

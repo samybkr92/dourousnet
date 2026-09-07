@@ -4,7 +4,7 @@ import { useState } from 'react'
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
-  EXPRESSIONS, BEARDS, type Gender,
+  EXPRESSIONS, BEARDS, TOPS, type Gender,
 } from '@/components/avatar/Avatar'
 import { useUi } from '@/context/UiContext'
 
@@ -105,6 +105,16 @@ export function AvatarComposer({
             {EXPRESSIONS.map((e) => (
               <button key={e.v} type="button" style={chip(value.expression === e.v)}
                 onClick={() => set({ expression: e.v })}>{e.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <span style={label}>{T('Vêtement', 'Top', 'اللباس')}</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {TOPS.map((t) => (
+              <button key={t.v} type="button" style={chip(value.top === t.v)}
+                onClick={() => set({ top: t.v })}>{t.label}</button>
             ))}
           </div>
         </div>

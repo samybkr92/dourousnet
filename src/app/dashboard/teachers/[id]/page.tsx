@@ -64,7 +64,7 @@ export default async function TeacherProfilePage({ params }: { params: { id: str
         </div>
       </div>
 
-      <div className="fade-up d1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: '1.5rem', alignItems: 'start' }}>
         
         {/* Left: Bio & Courses */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

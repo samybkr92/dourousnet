@@ -157,7 +157,7 @@ export default function SessionDetailClient({ session: s, isTeacher, userId }: {
         </div>
       </div>
 
-      <div className="fade-up d1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)', gap: '1.5rem' }}>
+      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)', gap: '1.5rem' }}>
 
         {/* Left: details + pdfs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -165,7 +165,7 @@ export default function SessionDetailClient({ session: s, isTeacher, userId }: {
           {/* Course info */}
           <div className="card">
             <p style={{ margin: '0 0 1.1rem', fontWeight: 700, fontSize: '1rem', color: 'var(--text)', fontFamily: F }}>{t('sessions','courseDetails')}</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.85rem' }}>
+            <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.85rem' }}>
               <div style={{ padding: '.75rem .9rem', borderRadius: 'var(--r-lg)', background: 'var(--surface)', border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', marginBottom: '.25rem' }}>
                   <Calendar size={13} style={{ color: 'var(--primary)' }}/>

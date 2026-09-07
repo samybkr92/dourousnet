@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { WILAYA_COUNT } from '@/lib/wilayas'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useUi } from '@/context/UiContext'
 
@@ -56,7 +57,7 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
         <div className="mono" style={{ position: 'relative', display: 'flex', gap: 22, fontSize: 11, fontWeight: 600, color: 'var(--panel-fg-2)', flexWrap: 'wrap' }}>
           <span>150+ {T('enseignants', 'teachers', 'أستاذ')}</span>
           <span>2.4k {T('cours', 'lessons', 'درس')}</span>
-          <span>48 {T('wilayas', 'wilayas', 'ولاية')}</span>
+          <span>{WILAYA_COUNT} {T('wilayas', 'wilayas', 'ولاية')}</span>
         </div>
       </aside>
 

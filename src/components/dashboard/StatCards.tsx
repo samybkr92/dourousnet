@@ -11,7 +11,7 @@ export default function StatCards({
   const t = (s: string, k: string) => ts(lang as any, s, k)
   
   return (
-    <div className="fade-up d1" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.65rem' }}>
+    <div className="fade-up d1 stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.65rem' }}>
       {stats.map((s, i) => (
         <div key={i} className="stat-card" style={{ borderLeft: `3px solid ${s.clr}` }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '.6rem' }}>

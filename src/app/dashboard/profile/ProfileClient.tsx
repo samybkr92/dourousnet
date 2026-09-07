@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { WILAYAS } from '@/lib/wilayas'
 import { useRouter } from 'next/navigation'
 import { Loader2, CheckCircle, User, Mail, GraduationCap, MapPin, Calendar, BookOpen, Star, TriangleAlert } from 'lucide-react'
 import { useUi } from '@/context/UiContext'
@@ -7,7 +8,7 @@ import { AvatarComposer } from '@/components/app/AvatarComposer'
 import { Avatar, DEFAULT_AVATAR, seedAvatar, type AvatarConfig } from '@/components/avatar/Avatar'
 
 const LEVELS = ['Primaire','Moyen (CEM)','Lycée','Université'];
-const WILAYAS = ['Alger','Oran','Constantine','Annaba','Batna','Sétif','Blida','Béjaïa'];
+
 const SPECIALTIES = ['Mathématiques','Physique-Chimie','Français','Anglais','Informatique','Chimie','Sciences Naturelles','Histoire-Géographie','Sciences islamiques'];
 
 export default function ProfileClient({ profile, user, courseCount = 0 }: { profile: any | null; user: any; courseCount?: number }) {
@@ -105,7 +106,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         <h1 className="page-title" style={{ fontFamily: F }}>{t('profile', 'title')}</h1>
       </div>
 
-      <div className="fade-up d1" style={{ display: 'grid', gridTemplateColumns: '220px minmax(0,1fr)', gap: '1.5rem', alignItems: 'flex-start' }}>
+      <div className="fade-up d1 dash-split" style={{ display: 'grid', gridTemplateColumns: '220px minmax(0,1fr)', gap: '1.5rem', alignItems: 'flex-start' }}>
 
         {/* Avatar card */}
         <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
@@ -184,7 +185,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.75rem' }}>
+              <div className="dash-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.75rem' }}>
                 {isTeacher ? (
                   <>
                     <div className="field">

@@ -76,7 +76,7 @@ export default function BookSessionPage() {
         <h1 className="page-title" style={{ fontFamily:F }}>{t('booking','title')}</h1>
       </div>
 
-      <div className="fade-up d1" style={{ display:'grid',gridTemplateColumns:'minmax(0,3fr) minmax(0,2fr)',gap:'1.5rem' }}>
+      <div className="fade-up d1 dash-split" style={{ display:'grid',gridTemplateColumns:'minmax(0,3fr) minmax(0,2fr)',gap:'1.5rem' }}>
 
         {/* Form */}
         <div style={{ display:'flex',flexDirection:'column',gap:'1rem' }}>
@@ -110,7 +110,7 @@ export default function BookSessionPage() {
                     <input type="text" value={form.subject} onChange={e=>up('subject',e.target.value)} placeholder={t('booking','subjectPlaceholder')} required className="input" style={{ fontFamily:F }}/>
                   </div>
                 </div>
-                <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'.85rem' }}>
+                <div className="dash-split" style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'.85rem' }}>
                   <div className="field">
                     <label className="label" style={{ fontFamily:F }}>{t('booking','dateLabel')}</label>
                     <div className="input-wrap">

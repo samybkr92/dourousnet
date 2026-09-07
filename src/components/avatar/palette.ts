@@ -9,7 +9,9 @@ export type Gender = 'boy' | 'girl'
 
 export type Expression = 'calm' | 'smile' | 'cheeky' | 'serious' | 'driven' | 'smileBig'
 
-export type BeardId = '' | 'chin' | 'goatee1' | 'full' | 'full3' | 'moustache2'
+export type TopId = 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'gandoura' | 'track'
+
+export type BeardId = '' | 'stubble' | 'chin' | 'goatee1' | 'full' | 'full3' | 'moustache2' | 'long'
 
 /** Warm range weighted toward North African tones rather than a generic global spread. */
 export const SKIN_TONES = [
@@ -39,13 +41,26 @@ export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'smileBig', label: 'Big smile' },
 ]
 
+export const TOPS: { v: TopId; label: string }[] = [
+  { v: 'tee', label: 'T-shirt' },
+  { v: 'sweater', label: 'Sweater' },
+  { v: 'hoodie', label: 'Hoodie' },
+  { v: 'shirt', label: 'Shirt' },
+  { v: 'polo', label: 'Polo' },
+  { v: 'jacket', label: 'Jacket' },
+  { v: 'gandoura', label: 'Gandoura' },
+  { v: 'track', label: 'Tracksuit' },
+]
+
 export const BEARDS: { v: BeardId; label: string }[] = [
   { v: '', label: 'None' },
-  { v: 'chin', label: 'Chin' },
+  { v: 'stubble', label: 'Stubble' },
+  { v: 'moustache2', label: 'Moustache' },
+  { v: 'chin', label: 'Soul patch' },
   { v: 'goatee1', label: 'Goatee' },
   { v: 'full', label: 'Full' },
   { v: 'full3', label: 'Thick' },
-  { v: 'moustache2', label: 'Moustache' },
+  { v: 'long', label: 'Long' },
 ]
 
 /** Darken a hex colour by `amount` (0–1). Used for hair shadow and skin shading. */

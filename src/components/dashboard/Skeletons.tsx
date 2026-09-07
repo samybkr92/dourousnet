@@ -15,7 +15,7 @@ export function Skeleton({ className, style }: { className?: string; style?: Rea
 
 export function StatCardsSkeleton() {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.65rem' }}>
+    <div className="stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.65rem' }}>
       {[1, 2, 3, 4].map(i => (
         <div key={i} className="stat-card">
           <Skeleton style={{ width: '60%', height: '14px', marginBottom: '12px' }} />

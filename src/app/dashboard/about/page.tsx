@@ -37,7 +37,7 @@ export default function AboutPage() {
       </div>
 
       {/* Stats */}
-      <div className="fade-up d2" style={{ display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'1rem',marginBottom:'1.25rem' }}>
+      <div className="fade-up d2 stat-grid" style={{ display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'1rem',marginBottom:'1.25rem' }}>
         {[
           { v:'10', l:isRTL?'ألوان الواجهة':'Couleurs d\'accent' },
           { v:'2',  l:isRTL?'ثيمات':'Thèmes (Clair/Sombre)' },
@@ -52,7 +52,7 @@ export default function AboutPage() {
       </div>
 
       {/* Feature cards */}
-      <div className="fade-up d3" style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1rem',marginBottom:'1.25rem' }}>
+      <div className="fade-up d3 dash-split" style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1rem',marginBottom:'1.25rem' }}>
         {cards.map((c,i)=>(
           <div key={i} style={{ padding:'1.35rem',borderRadius:'var(--r-xl)',background:'var(--surface)',border:'1px solid var(--border)' }}>
             <div style={{ width:40,height:40,borderRadius:'var(--r-lg)',background:'var(--primary-soft)',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:'.85rem' }}>
