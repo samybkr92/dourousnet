@@ -28,7 +28,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
 
   let teachers: any[] = []
   if (access) {
-    let query = `${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,wilaya,bio,hourly_rate,google_meet_link,total_sessions,experience_years&role=eq.teacher&order=rating.desc.nullslast,full_name.asc`
+    let query = `${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,wilaya,bio,hourly_rate,google_meet_link,total_sessions,experience_years,avatar&role=eq.teacher&order=rating.desc.nullslast,full_name.asc`
     if (spec && spec !== 'ALL') query += `&specialty=eq.${encodeURIComponent(spec)}`
     if (q) query += `&or=(full_name.ilike.*${encodeURIComponent(q)}*,specialty.ilike.*${encodeURIComponent(q)}*)`
 
@@ -85,7 +85,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
               <div style={{ padding:'1.25rem 1.35rem',display:'flex',flexDirection:'column',flex:1 }}>
                 <div style={{ display:'flex',alignItems:'flex-start',gap:'.9rem',marginBottom:'1rem' }}>
                   <div style={{ width:46,height:46,borderRadius:14,overflow:'hidden',flexShrink:0,background:'var(--raised)',border:'2px solid var(--ink)',display:'grid',placeItems:'center' }}>
-                    <Avatar {...seedAvatar(p.full_name)} size={44} />
+                    <Avatar {...(p.avatar ?? seedAvatar(p.full_name))} size={44} />
                   </div>
                   <div style={{ flex:1,minWidth:0 }}>
                     <div style={{ display:'flex',alignItems:'center',gap:'.5rem',marginBottom:'.3rem',flexWrap:'wrap' }}>

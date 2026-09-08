@@ -97,7 +97,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <AppShell me={{ name }} streak={streak} notifs={notifs} isTeacher={profile?.role === 'teacher'}>
+    // me.avatar is the saved character. Without it AppShell falls back to
+    // seedAvatar(name), a face derived from the name — so customising your
+    // character changed nothing anywhere except the profile page preview.
+    <AppShell
+      me={{ name, avatar: profile?.avatar ?? undefined }}
+      streak={streak}
+      notifs={notifs}
+      isTeacher={profile?.role === 'teacher'}
+    >
       {children}
     </AppShell>
   )

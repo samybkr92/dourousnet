@@ -22,7 +22,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
     const [coursesRes, teachRes, interRes] = await Promise.all([
       fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at,profiles(full_name,specialty)&order=created_at.desc&limit=8`,
         { headers: h, next: { revalidate: 15 } }),
-      fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating&role=eq.teacher&order=rating.desc.nullslast&limit=5`,
+      fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,avatar&role=eq.teacher&order=rating.desc.nullslast&limit=5`,
         { headers: h, next: { revalidate: 30 } }),
       fetch(`${supabaseUrl()}/rest/v1/interactions?select=course_id,status,created_at&user_id=eq.${profile?.id ?? ''}`,
         { headers: h, cache: 'no-store' }),
@@ -60,6 +60,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
       name: t.full_name || '—',
       subject: t.specialty || '—',
       rating: t.rating != null ? Number(t.rating).toFixed(1) : '—',
+      avatar: t.avatar ?? undefined,
     }))
 
     // Reading activity per weekday, derived from interaction timestamps.

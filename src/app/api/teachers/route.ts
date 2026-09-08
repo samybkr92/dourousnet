@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const spec = (url.searchParams.get('s') ?? '').trim()
 
   // RLS policy "profiles_select_teachers" allows selecting role='teacher' for authenticated users.
-  let query = `${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,wilaya,bio,hourly_rate,google_meet_link,total_sessions,experience_years&role=eq.teacher&order=rating.desc.nullslast,full_name.asc`
+  let query = `${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,wilaya,bio,hourly_rate,google_meet_link,total_sessions,experience_years,avatar&role=eq.teacher&order=rating.desc.nullslast,full_name.asc`
 
   if (spec && spec !== 'ALL') {
     query += `&specialty=eq.${encodeURIComponent(spec)}`

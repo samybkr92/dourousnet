@@ -17,7 +17,7 @@ import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 
 export type Course = { id: string; title: string; subject: string; teacher: string; files: number; progress: number; updated: string; tone: string }
 export type Upcoming = { id: string; title: string; mins: number }
-export type Teacher = { id: string; name: string; subject: string; rating: string }
+export type Teacher = { id: string; name: string; subject: string; rating: string; avatar?: any }
 export type Friend = { name: string; xp: number; streak: number }
 export type Quest = { name: string; reward: string; done: number; total: number }
 
@@ -279,7 +279,7 @@ export function StudentHome({
               <Link key={t.id} href={`/dashboard/teachers/${t.id}`}
                 style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, border: '2px solid var(--ink)', borderRadius: '16px 7px 16px 7px', background: 'var(--raised)', color: 'inherit', boxShadow: '3px 3px 0 0 var(--ink)' }}>
                 <span style={{ width: 46, height: 46, borderRadius: '50%', border: '2px solid var(--ink)', overflow: 'hidden', display: 'grid', placeItems: 'center', background: 'var(--surface)', flexShrink: 0 }}>
-                  <Avatar {...seedAvatar(t.name)} size={44} />
+                  <Avatar {...(t.avatar ?? seedAvatar(t.name))} size={44} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontWeight: 800, fontSize: 14.5 }}>{t.name}</span>

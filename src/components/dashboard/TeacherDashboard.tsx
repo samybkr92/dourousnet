@@ -31,7 +31,7 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
       const ids = `(${courses.map((c) => `"${c.id}"`).join(',')})`
       const r = await fetch(
         `${supabaseUrl()}/rest/v1/interactions` +
-        `?select=id,course_id,user_id,status,created_at,profiles!interactions_user_id_fkey(full_name,level)` +
+        `?select=id,course_id,user_id,status,created_at,profiles!interactions_user_id_fkey(full_name,level,avatar)` +
         `&course_id=in.${encodeURIComponent(ids)}&order=created_at.desc&limit=40`,
         { headers: h2, cache: 'no-store' },
       )
@@ -133,7 +133,7 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
                   return (
                     <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: '.7rem', padding: '.7rem 1.25rem', borderBottom: i < Math.min(activity.length, 6) - 1 ? '1px solid var(--border)' : 'none' }}>
                       <div style={{ width: 32, height: 32, borderRadius: 10, overflow: 'hidden', flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', display: 'grid', placeItems: 'center' }}>
-                        <Avatar {...seedAvatar(a.profiles?.full_name ?? 'x')} size={30} />
+                        <Avatar {...(a.profiles?.avatar ?? seedAvatar(a.profiles?.full_name ?? 'x'))} size={30} />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ margin: 0, fontSize: '.8rem', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
