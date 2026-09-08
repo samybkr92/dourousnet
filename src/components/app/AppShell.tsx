@@ -98,7 +98,10 @@ export function AppShell({
   })
 
   return (
-    <div className="dn" dir={isRTL ? 'rtl' : 'ltr'} style={{ minHeight: '100vh' }}>
+    // `app` marks this as the application shell rather than the marketing
+    // page. Both are `.dn`, so the landing page's hand-drawn card tilt was
+    // being applied to every panel in the dashboard as well — see marketing.css.
+    <div className="dn app" dir={isRTL ? 'rtl' : 'ltr'} style={{ minHeight: '100vh' }}>
       <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
         <Link href="/" className="app-logo" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
@@ -251,10 +254,15 @@ export function AppShell({
                 <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
                   {lang === 'fr' ? 'Couleur' : 'Colour'}
                 </span>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {/* One row, always. As a wrapping flex line of fixed 26px
+                    swatches the eighth colour dropped onto a line of its own,
+                    and the group stopped reading as one set of choices. A grid
+                    of equal columns keeps them together and lets each swatch
+                    shrink instead. */}
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TINTS.length}, minmax(0, 1fr))`, gap: 7 }}>
                   {TINTS.map((t2) => (
                     <button key={t2.c} onClick={() => setTint(t2.c)} title={t2.name} aria-label={t2.name} aria-pressed={uiTint === t2.c}
-                      style={{ width: 26, height: 26, padding: 0, borderRadius: '8px 3px 8px 3px', background: t2.c, border: '2px solid var(--ink)',
+                      style={{ width: '100%', aspectRatio: '1', padding: 0, borderRadius: '8px 3px 8px 3px', background: t2.c, border: '2px solid var(--ink)',
                         boxShadow: uiTint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }} />
                   ))}
                 </div>

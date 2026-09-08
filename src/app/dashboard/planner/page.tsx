@@ -46,6 +46,21 @@ export default function PlannerPage() {
   const [busy, setBusy] = useState('')
 
   const today = todayIndex()
+  const locale = fr ? 'fr-DZ' : ar ? 'ar-DZ' : 'en-GB'
+
+  /**
+   * The calendar date for a slot's day index.
+   *
+   * Slots are stored as 0-6 from Monday with no date attached, so the planner
+   * only ever named the weekday: it never said which month any of this was in,
+   * and in the first or last week of a month that is exactly when you need to
+   * know. Counted from this week's Monday.
+   */
+  const dateOf = (dayIndex: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() - today + dayIndex)
+    return d
+  }
 
   useEffect(() => {
     let live = true
@@ -127,7 +142,12 @@ export default function PlannerPage() {
     <div style={{ display: 'grid', gap: 18, width: '100%' }}>
       {/* ── Today ─────────────────────────────────────────────────── */}
       <section style={{ ...card, borderRadius: '40px 18px 40px 18px' }}>
-        <div className="mono" style={kicker}>{T('Aujourd’hui', 'Today', 'اليوم')} · {days[today]}</div>
+        {/* The header named the weekday and nothing else, so the planner never
+            said what date — or even what month — any of this belonged to. */}
+        <div className="mono" style={kicker}>
+          {T('Aujourd’hui', 'Today', 'اليوم')} · {days[today]}{' '}
+          {dateOf(today).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+        </div>
         <h1 className="script" style={{ fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1, margin: '6px 0 10px' }}>
           {loading
             ? T('Chargement…', 'Loading…', 'جارٍ التحميل…')
@@ -206,7 +226,12 @@ export default function PlannerPage() {
 
       {/* ── The week, to glance at ────────────────────────────────── */}
       <section style={card}>
-        <div className="mono" style={kicker}>{T('Votre semaine', 'Your week', 'أسبوعك')}</div>
+        <div className="mono" style={kicker}>
+          {T('Votre semaine', 'Your week', 'أسبوعك')} ·{' '}
+          {dateOf(0).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+          {' – '}
+          {dateOf(6).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
+        </div>
         <div className="week-strip" style={{ display: 'grid', gap: 10, marginTop: 14 }}>
           {days.map((d, i) => {
             const items = slots.filter((s) => s.day === i)
@@ -221,7 +246,9 @@ export default function PlannerPage() {
                 minHeight: 96,
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                  <span style={{ fontWeight: 800, fontSize: 12.5 }}>{d.slice(0, 3)}</span>
+                  <span style={{ fontWeight: 800, fontSize: 12.5 }}>
+                    {d.slice(0, 3)} {dateOf(i).getDate()}
+                  </span>
                   <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{mins ? `${mins}m` : '—'}</span>
                 </div>
                 <div style={{ display: 'grid', gap: 5 }}>

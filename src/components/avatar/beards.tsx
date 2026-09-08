@@ -22,10 +22,18 @@ export function Beard({ id, color }: { id: BeardId; color: string }) {
   const edge = { stroke: INK, strokeWidth: STROKE, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
   const inner = shade(color, 0.24)
 
-  /** Shared moustache: sits above the lip, well clear of the nose. */
+  /**
+   * Shared moustache: sits above the lip, well clear of the nose.
+   *
+   * It used to run x 49.8-70.2 and stand 5.6 units tall — nearly the full
+   * width of the mouth and thicker than the lip beneath it, so on every beard
+   * that includes it the moustache was the first thing you saw. It is
+   * x 52.4-67.6 and about 3.6 tall now: still legible at 40px, no longer the
+   * subject of the face.
+   */
   const moustache = (
     <path
-      d="M 60 65.6 C 56.4 62.6 51.6 62.8 49.8 65 C 48.4 66.8 50 68.6 52.8 68.2 C 56 67.8 58.4 66.8 60 65.6 C 61.6 66.8 64 67.8 67.2 68.2 C 70 68.6 71.6 66.8 70.2 65 C 68.4 62.8 63.6 62.6 60 65.6 Z"
+      d="M 60 66.4 C 57.2 64.2 53.6 64.4 52.4 66 C 51.4 67.4 52.6 68.6 54.6 68.3 C 57 68 58.9 67.3 60 66.4 C 61.1 67.3 63 68 65.4 68.3 C 67.4 68.6 68.6 67.4 67.6 66 C 66.4 64.4 62.8 64.2 60 66.4 Z"
       fill={fill}
       {...edge}
     />
@@ -42,11 +50,13 @@ export function Beard({ id, color }: { id: BeardId; color: string }) {
         />
       )
 
-    // Moustache alone, with the ends turned up so it reads small.
+    // Moustache alone, with the ends turned up so it reads small. Narrowed to
+    // match the shared one above: at x 47.4-72.6 it spanned wider than the
+    // mouth and read as a costume piece.
     case 'moustache2':
       return (
         <path
-          d="M 60 64.8 C 55.4 61.4 49.6 61.4 47.4 64 C 45.6 66.2 46.8 69 49.8 69.2 C 47 67.4 48 65.4 50.6 65.4 C 54 65.4 57.2 66.8 60 68.6 C 62.8 66.8 66 65.4 69.4 65.4 C 72 65.4 73 67.4 70.2 69.2 C 73.2 69 74.4 66.2 72.6 64 C 70.4 61.4 64.6 61.4 60 64.8 Z"
+          d="M 60 65.6 C 56.4 63.2 52.2 63.2 50.6 65 C 49.4 66.5 50.2 68.4 52.4 68.6 C 50.4 67.4 51.2 66 53 66 C 55.6 66 58 67 60 68.3 C 62 67 64.4 66 67 66 C 68.8 66 69.6 67.4 67.6 68.6 C 69.8 68.4 70.6 66.5 69.4 65 C 67.8 63.2 63.6 63.2 60 65.6 Z"
           fill={fill}
           {...edge}
         />

@@ -142,6 +142,69 @@ export function Face({ expression }: { expression: Expression }) {
         </g>
       )
 
+    // Brows up, eyes wide, mouth a small round O. The three move together —
+    // raising only the brows reads as a question, not as surprise.
+    case 'surprised':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.4 40.6 Q 50.5 37.4 55.6 40.4" />
+          <Brow x={69.5} d="M 64.4 40.4 Q 69.5 37.4 74.6 40.6" />
+          <EyeOpen x={50.5} ry={5.6} />
+          <EyeOpen x={69.5} ry={5.6} />
+          <Nose />
+          <ellipse cx={60} cy={71.4} rx={4.2} ry={5} fill="#3A1220" stroke={INK} strokeWidth={STROKE} />
+        </g>
+      )
+
+    // Looking up and away, one brow higher than the other, mouth pushed to one
+    // side. The offset catchlights are what sell it; a centred gaze reads blank.
+    case 'thinking':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.4 44.8 Q 50.5 43 55.4 44" />
+          <Brow x={69.5} d="M 64.6 41.6 Q 69.5 38.4 74.6 41.8" />
+          <g>
+            <ellipse cx={50.5} cy={54} rx={3.5} ry={4.4} fill={INK} />
+            <circle cx={52.4} cy={51.6} r={1.15} fill="#FFFFFF" />
+          </g>
+          <g>
+            <ellipse cx={69.5} cy={54} rx={3.5} ry={4.4} fill={INK} />
+            <circle cx={71.4} cy={51.6} r={1.15} fill="#FFFFFF" />
+          </g>
+          <Nose />
+          {/* Mouth pursed off to one side. */}
+          <path d="M 55 71 Q 60.5 69.2 65.4 70.4" {...line} />
+        </g>
+      )
+
+    // Half-lidded: the lids come down over the eyes rather than the eyes
+    // shrinking, so it reads as tired instead of squinting.
+    case 'sleepy':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.6 45 Q 50.5 44 55.4 44.8" />
+          <Brow x={69.5} d="M 64.6 44.8 Q 69.5 44 74.4 45" />
+          <path d="M 46.3 53.4 Q 50.5 57.6 54.7 53.4" {...line} />
+          <path d="M 65.3 53.4 Q 69.5 57.6 73.7 53.4" {...line} />
+          <Nose />
+          <path d="M 55.4 71 Q 60 69.6 64.6 71" {...line} />
+        </g>
+      )
+
+    // Inner ends of the brows lifted, and a small wavy mouth. Both are needed:
+    // the brows alone read as sad, the mouth alone as unsure.
+    case 'worried':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.4 45.6 L 55.6 41.8" />
+          <Brow x={69.5} d="M 74.6 45.6 L 64.4 41.8" />
+          <EyeOpen x={50.5} ry={4.8} />
+          <EyeOpen x={69.5} ry={4.8} />
+          <Nose />
+          <path d="M 53.6 71.6 Q 56.4 68.8 60 71 Q 63.6 73.2 66.4 70.4" {...line} />
+        </g>
+      )
+
     case 'calm':
     default:
       return (

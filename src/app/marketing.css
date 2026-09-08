@@ -170,6 +170,18 @@ html[data-theme="grey"] .dn {
 }
 .dn .card:nth-child(even):hover{transform:rotate(.45deg) translateY(-6px)}
 
+/* Straight inside the application.
+   The tilt and the pin head are the landing page's hand-drawn treatment, and
+   they look right on marketing cards that sit alone with space around them.
+   The app shell is `.dn` too, so every dashboard panel picked them up — and on
+   a dense screen like the character builder, a card sitting half a degree off
+   square does not read as charm, it reads as a rendering fault. */
+.dn.app .card,
+.dn.app .card:nth-child(even){transform:none}
+.dn.app .card:hover,
+.dn.app .card:nth-child(even):hover{transform:translateY(-3px)}
+.dn.app .card::before{display:none}
+
 
 
 .dn h1{text-shadow:none}

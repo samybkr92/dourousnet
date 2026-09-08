@@ -141,6 +141,45 @@ export function Top({ id, color }: { id: TopId; color: string }) {
         </g>
       )
 
+    // A folded collar standing up the neck. The fold line is what separates it
+    // from a plain high neckline — without it this is just a tee drawn taller.
+    case 'turtleneck':
+      return (
+        <g>
+          {body}
+          {/* The roll sits on the neck, between the jaw at y 81 and the
+              shoulders at y 87.5. Drawn any higher it disappears behind the
+              head and the garment reads as a tee with a thick collar. */}
+          <path d="M 46.4 89 C 45.2 84 45.6 80.4 47.4 77.6 C 53 80.4 67 80.4 72.6 77.6 C 74.4 80.4 74.8 84 73.6 89 Z" fill={color} {...edge} />
+          <path d="M 47.2 83.4 C 53.4 86 66.6 86 72.8 83.4" stroke={darker} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+          {/* Ribbing, so the collar reads as knitted rather than as a band. */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M ${50.6 + i * 4.7} 80.2 L ${50.3 + i * 4.7} 84.6`} stroke={dark} strokeWidth={1.4} strokeLinecap="round" opacity={0.65} />
+          ))}
+        </g>
+      )
+
+    // The burnous: a wool cloak with a deep hood hanging at the back. The hood
+    // is the whole silhouette, so it is drawn wide and sits behind everything.
+    case 'burnous':
+      return (
+        <g>
+          <path
+            d="M 36 94 C 28 104 25.5 112 26 120 L 94 120 C 94.5 112 92 104 84 94 C 76 86 44 86 36 94 Z"
+            fill={darker}
+            {...edge}
+          />
+          {body}
+          {/* The cloak's two front edges, meeting at a clasp. */}
+          <path d="M 44 87.6 C 36 93 30 105 27.5 120 L 56 120 L 56 96 Z" fill={color} {...edge} />
+          <path d="M 76 87.6 C 84 93 90 105 92.5 120 L 64 120 L 64 96 Z" fill={color} {...edge} />
+          <path d="M 56 96 L 56 120 M 64 96 L 64 120" stroke={darker} strokeWidth={2.2} strokeLinecap="round" />
+          {/* Woven trim down each edge, the detail that makes it a burnous. */}
+          <path d="M 52 99 L 50 120 M 68 99 L 70 120" stroke={dark} strokeWidth={1.8} strokeLinecap="round" opacity={0.8} />
+          <circle cx={60} cy={97.5} r={3} fill={dark} stroke={INK} strokeWidth={2.2} />
+        </g>
+      )
+
     default:
       return (
         <g>

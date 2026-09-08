@@ -207,7 +207,8 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'Annuler',
     },
     profile: {
-      avatarTitle:'Composez votre personnage', avatarSub:'Coiffure, barbe, teint, tenue.', avatarHint:'Enregistrez pour l’appliquer partout.', coursesLabel:'cours',
+      avatarTitle:'Composez votre personnage', avatarSub:'Coiffure, barbe, teint, tenue.', avatarHint:'Enregistré. Il apparaît partout dans l’application.', coursesLabel:'cours',
+      saveCharacter:'Enregistrer le personnage', avatarUnsaved:'Modifications non enregistrées.', avatarSaveFailed:'Enregistrement impossible. Réessayez.',
       title:'Mon Profil', subtitle:'Gérez vos informations',
       personalInfo:'Informations personnelles', edit:'Modifier', save:'Enregistrer',
       saving:'Enregistrement…', saved:'Profil sauvegardé !',
@@ -383,7 +384,8 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'Cancel',
     },
     profile: {
-      avatarTitle:'Build your character', avatarSub:'Haircut, facial hair, skin tone, outfit.', avatarHint:'Save to apply it everywhere.', coursesLabel:'lessons',
+      avatarTitle:'Build your character', avatarSub:'Haircut, facial hair, skin tone, outfit.', avatarHint:'Saved. It shows everywhere in the app.', coursesLabel:'lessons',
+      saveCharacter:'Save character', avatarUnsaved:'Unsaved changes.', avatarSaveFailed:'Could not save. Try again.',
       title:'My Profile', subtitle:'Manage your information',
       personalInfo:'Personal information', edit:'Edit', save:'Save',
       saving:'Saving…', saved:'Profile saved!',
@@ -555,7 +557,8 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       cancel:'إلغاء',
     },
     profile: {
-      avatarTitle:'اصنع شخصيتك', avatarSub:'تسريحة، لحية، لون البشرة، اللباس.', avatarHint:'احفظ لتطبيقها في كل مكان.', coursesLabel:'دروس',
+      avatarTitle:'اصنع شخصيتك', avatarSub:'تسريحة، لحية، لون البشرة، اللباس.', avatarHint:'محفوظة. تظهر في كل مكان.', coursesLabel:'دروس',
+      saveCharacter:'احفظ الشخصية', avatarUnsaved:'تغييرات غير محفوظة.', avatarSaveFailed:'تعذر الحفظ. حاول مجدداً.',
       title:'ملفي الشخصي', subtitle:'إدارة معلوماتك',
       personalInfo:'المعلومات الشخصية', edit:'تعديل', save:'حفظ',
       saving:'جارٍ الحفظ…', saved:'تم حفظ الملف!',

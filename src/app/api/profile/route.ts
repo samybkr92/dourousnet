@@ -5,9 +5,19 @@ import { supabaseUpdateProfile } from '@/lib/supabase/rest'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const GENDERS = ['boy', 'girl']
-const EXPRESSIONS = ['calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig']
+// These mirror palette.ts. They are duplicated rather than imported so the
+// route does not pull a client module into the API bundle — which means adding
+// an expression or a garment there without adding it here makes the composer
+// offer a choice this endpoint then rejects as "Invalid avatar".
+const EXPRESSIONS = [
+  'calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig',
+  'surprised', 'thinking', 'sleepy', 'worried',
+]
 const BEARDS = ['', 'stubble', 'chin', 'goatee1', 'full', 'full3', 'moustache2', 'long']
-const TOPS = ['tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'gandoura', 'track']
+const TOPS = [
+  'tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'gandoura', 'track',
+  'turtleneck', 'burnous',
+]
 // Mirrors BANNERS in the palette. Listed here so the route validates without
 // pulling a client module into the API bundle.
 const BANNERS = [

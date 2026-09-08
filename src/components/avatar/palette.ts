@@ -7,15 +7,26 @@ export const STROKE = 3.1
 
 export type Gender = 'boy' | 'girl'
 
-export type Expression = 'calm' | 'smile' | 'cheeky' | 'serious' | 'driven' | 'smileBig'
+export type Expression =
+  | 'calm' | 'smile' | 'cheeky' | 'serious' | 'driven' | 'smileBig'
+  | 'surprised' | 'thinking' | 'sleepy' | 'worried'
 
-export type TopId = 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'gandoura' | 'track'
+export type TopId =
+  | 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'gandoura' | 'track'
+  | 'turtleneck' | 'burnous'
 
 export type BeardId = '' | 'stubble' | 'chin' | 'goatee1' | 'full' | 'full3' | 'moustache2' | 'long'
 
-/** Warm range weighted toward North African tones rather than a generic global spread. */
+/**
+ * Warm range weighted toward North African tones rather than a generic global
+ * spread. Fifteen steps, not seven: at seven the gaps between swatches were
+ * wide enough that most people landed on one that was visibly not their skin,
+ * which is the one part of the character where "close enough" is not.
+ */
 export const SKIN_TONES = [
-  '#F6DCC0', '#EFC08F', '#E3A970', '#CE8C58', '#B0703F', '#8D542C', '#6B3D22',
+  '#FBE7D2', '#F6DCC0', '#F0CDA8', '#EFC08F', '#E8B27C',
+  '#E3A970', '#D99B62', '#CE8C58', '#C07C4B', '#B0703F',
+  '#9E6236', '#8D542C', '#7A4826', '#6B3D22', '#55301B',
 ] as const
 
 /**
@@ -50,13 +61,22 @@ export const HAT_COLORS = [
   '#C04A5C', '#2F6D5A', '#0080D6', '#4B5BD6', '#7A5AA8',
 ] as const
 
+/**
+ * Ten moods. The first six were all pleasant or neutral, so every character
+ * built here came out agreeable; the last four give the set some range without
+ * reaching for anything a student would not want as their own face.
+ */
 export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'calm', label: 'Calm' },
   { v: 'smile', label: 'Smile' },
-  { v: 'cheeky', label: 'Cheeky' },
-  { v: 'serious', label: 'Serious' },
-  { v: 'driven', label: 'Focused' },
   { v: 'smileBig', label: 'Big smile' },
+  { v: 'cheeky', label: 'Cheeky' },
+  { v: 'driven', label: 'Focused' },
+  { v: 'serious', label: 'Serious' },
+  { v: 'thinking', label: 'Thinking' },
+  { v: 'surprised', label: 'Surprised' },
+  { v: 'sleepy', label: 'Sleepy' },
+  { v: 'worried', label: 'Worried' },
 ]
 
 /**
@@ -157,7 +177,9 @@ export const TOPS: { v: TopId; label: string }[] = [
   { v: 'polo', label: 'Polo' },
   { v: 'jacket', label: 'Jacket' },
   { v: 'gandoura', label: 'Gandoura' },
+  { v: 'burnous', label: 'Burnous' },
   { v: 'track', label: 'Tracksuit' },
+  { v: 'turtleneck', label: 'Turtleneck' },
 ]
 
 export const BEARDS: { v: BeardId; label: string }[] = [

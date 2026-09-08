@@ -31,6 +31,39 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
     () => ({ ...DEFAULT_AVATAR, ...(profile?.avatar ?? seedAvatar(fallbackName || 'dourous')) }),
   )
 
+  // What is actually in the database, so the builder can tell you whether what
+  // you are looking at has been saved. Compared as JSON: the config is a flat
+  // object of primitives, so this is exact and costs nothing at this size.
+  const [savedAvatar, setSavedAvatar] = useState(() => JSON.stringify(profile?.avatar ?? null))
+  const [avatarBusy, setAvatarBusy]   = useState(false)
+  const [avatarSaved, setAvatarSaved] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
+  const avatarDirty = JSON.stringify(avatar) !== savedAvatar
+
+  const saveAvatar = async () => {
+    setAvatarBusy(true); setAvatarError('')
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar }),
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok) {
+        setAvatarError(String(json?.error ?? t('profile', 'avatarSaveFailed')))
+        setAvatarBusy(false)
+        return
+      }
+      setSavedAvatar(JSON.stringify(avatar))
+      setAvatarSaved(true)
+      // The cover, the header face and every list elsewhere read the saved row.
+      router.refresh()
+    } catch {
+      setAvatarError(t('profile', 'avatarSaveFailed'))
+    }
+    setAvatarBusy(false)
+  }
+
   const [form, setForm] = useState({
     fullName:       fallbackName,
     bio:            profile?.bio || '',
@@ -65,6 +98,10 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         return
       }
       setSaved(true); setEditing(false)
+      // This request carries the avatar too, so the builder's "unsaved" mark
+      // has to clear with it — otherwise saving here leaves it claiming there
+      // are still changes to save.
+      setSavedAvatar(JSON.stringify(avatar))
       router.refresh()
     } catch(err) {
       setError('Network error')
@@ -185,9 +222,38 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
             {t('profile', 'avatarSub')}
           </p>
           <AvatarComposer value={avatar} onChange={setAvatar} />
-          <p style={{ fontSize: '.8rem', color: 'var(--text-3)', margin: '1rem 0 0' }}>
-            {t('profile', 'avatarHint')}
-          </p>
+
+          {/* This card had no save control of any kind. The only Save on the
+              page lives inside Personal Information, behind its Edit button,
+              so you could rebuild your character, read "save to apply it
+              everywhere", and find nothing to press — the changes were state
+              and died on the next navigation. */}
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: '1rem', flexWrap: 'wrap',
+            marginTop: '1.4rem', paddingTop: '1.2rem', borderTop: '1px solid var(--border)',
+          }}>
+            <p style={{ fontSize: '.8rem', color: 'var(--text-3)', margin: 0 }}>
+              {avatarError
+                ? avatarError
+                : avatarDirty
+                  ? t('profile', 'avatarUnsaved')
+                  : t('profile', 'avatarHint')}
+            </p>
+            <button
+              type="button"
+              onClick={saveAvatar}
+              disabled={avatarBusy || !avatarDirty}
+              className={avatarDirty ? 'btn btn-primary btn-md' : 'btn btn-outline btn-md'}
+              style={{ fontFamily: F, flexShrink: 0, opacity: avatarDirty ? 1 : .55 }}
+            >
+              {avatarBusy
+                ? <Loader2 size={16} className="spin" />
+                : !avatarDirty && avatarSaved
+                  ? <><CheckCircle size={15} /> {t('profile', 'saved')}</>
+                  : t('profile', 'saveCharacter')}
+            </button>
+          </div>
         </div>
 
         {/* Edit card */}
