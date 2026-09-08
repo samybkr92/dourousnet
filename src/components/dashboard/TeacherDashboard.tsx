@@ -1,6 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, FileText, Eye, Users, Plus, Star } from 'lucide-react'
+import { ArrowRight, BookOpen, FileText, Eye, Users, Plus } from 'lucide-react'
 import { ts } from '@/lib/i18n'
 import StatCards from './StatCards'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
@@ -73,7 +73,11 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
       <div className="fade-up d2 dash-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          {/* flex:1 so this fills its column. The grid stretches both columns
+              to the taller of the two, and the right one carries two cards
+              while this carries one — so without this the leftover showed as
+              a slab of page background under a short lesson list. */}
+          <div className="card" style={{ padding: 0, overflow: 'hidden', flex: 1, display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '.9rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               {/* No emoji in a section heading — every other heading in the
                   app is set in the display face without one, and one stray
@@ -84,7 +88,7 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
               </Link>
             </div>
             
-            {courses.length > 0 ? courses.map((c, i) => (
+            {courses.length > 0 ? <div style={{ display: 'flex', flexDirection: 'column' }}>{courses.map((c, i) => (
               <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '.85rem', padding: '.82rem 1.25rem', borderBottom: i < courses.length - 1 ? '1px solid var(--border)' : 'none' }}>
                 <div className="av av-md" style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}><BookOpen size={16}/></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -97,11 +101,22 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
                   <Link href={`/dashboard/sessions/${c.id}`} className="btn btn-outline btn-sm">{t('dashboard','manage')}</Link>
                 </div>
               </div>
-            )) : (
-              <div style={{ padding: '2rem', textAlign: 'center' }}>
-                <p style={{ color: 'var(--text-3)', fontSize: '.9rem' }}>{t('dashboard','noCoursesYet')}</p>
+            ))}</div> : (
+              <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '2rem', textAlign: 'center' }}>
+                <p style={{ color: 'var(--text-3)', fontSize: '.9rem', margin: 0 }}>{t('dashboard','noCoursesYet')}</p>
               </div>
             )}
+
+            {/* Pinned to the bottom, so whatever space is left over belongs to
+                the card and ends on something the teacher can act on. */}
+            <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.75rem', padding: '.85rem 1.25rem', borderTop: '1px solid var(--border)' }}>
+              <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--text-3)' }}>
+                {totalPdfs} {t('dashboard','sharedPdfs')} · {totalViews} {t('dashboard','totalViews')}
+              </p>
+              <Link href="/dashboard/sessions/create" className="btn btn-primary btn-sm">
+                <Plus size={14} /> {t('dashboard','createNewCourse')}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -110,18 +125,12 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
             It is a column now: the actions, then who has actually been reading
             these lessons, which is the thing a teacher opens this page for. */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div className="card">
-            <p style={{ fontWeight: 700, fontSize: '.9rem', marginBottom: '1rem', color: 'var(--text)' }}>{t('dashboard','quickActions')}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
-              <Link href="/dashboard/sessions/create" className="btn btn-primary btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
-                <Plus size={16} /> {t('dashboard','createNewCourse')}
-              </Link>
-              <Link href="/dashboard/profile" className="btn btn-outline btn-md" style={{ width: '100%', justifyContent: 'flex-start' }}>
-                <Star size={14} /> {t('dashboard','updateProfile')}
-              </Link>
-            </div>
-          </div>
-
+          {/* The Quick actions card is gone. "Create a lesson" now sits in the
+              footer of the lessons panel, which is what it acts on, and the
+              profile is one tap away in the nav and on the avatar — so this
+              card was two buttons duplicating links that already existed,
+              taking a fixed slice of the column and shortening the one panel
+              a teacher actually reads. Activity fills the column now. */}
           <div className="card" style={{ padding: 0, overflow: 'hidden', flex: 1, display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '.9rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <p className="section-title">{t('dashboard','recentActivity')}</p>

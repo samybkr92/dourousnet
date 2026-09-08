@@ -15,7 +15,10 @@ const SPECIALTIES = ['Mathématiques','Physique-Chimie','Français','Anglais','I
 export default function ProfileClient({ profile, user, courseCount = 0 }: { profile: any | null; user: any; courseCount?: number }) {
   const { t, tData, isRTL } = useUi()
   const router = useRouter()
-  const F = isRTL ? 'Cairo, var(--font)' : 'var(--font)'
+  // No local font here any more. Every element on this page set
+  // fontFamily to var(--font) — Patrick Hand — while every other screen in
+  // the shell inherits .dn's Kalam, so the profile was the one page in a
+  // different typeface. It inherits like the rest now.
   const isTeacher = profile?.role === 'teacher'
 
   const [editing, setEditing] = useState(false)
@@ -166,8 +169,8 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
             </div>
 
             <div style={{ flex: 1, minWidth: 220, paddingBottom: '.35rem' }}>
-              <p className="kicker" style={{ margin: '0 0 .2rem', fontFamily: F }}>{t('profile', 'subtitle')}</p>
-              <h1 style={{ fontSize: '1.55rem', fontWeight: 800, margin: '0 0 .45rem', wordBreak: 'break-word', fontFamily: F }}>
+              <p className="kicker" style={{ margin: '0 0 .2rem' }}>{t('profile', 'subtitle')}</p>
+              <h1 className="script" style={{ fontSize: '2.1rem', fontWeight: 400, lineHeight: 1.05, margin: '0 0 .45rem', wordBreak: 'break-word' }}>
                 {form.fullName}
               </h1>
               <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', flexWrap: 'wrap' }}>
@@ -176,15 +179,15 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                 </span>
                 {isTeacher && (
                   profile?.rating != null && Number(profile.rating) > 0 ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem', fontSize: '.8rem', fontWeight: 700, fontFamily: F }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem', fontSize: '.8rem', fontWeight: 700 }}>
                       <Star size={13} fill="#f59e0b" color="#f59e0b" />
                       {Number(profile.rating).toFixed(1)} / 5
                     </span>
                   ) : (
-                    <span style={{ fontSize: '.76rem', color: 'var(--text-3)', fontFamily: F }}>{t('teachers', 'notRated')}</span>
+                    <span style={{ fontSize: '.76rem', color: 'var(--text-3)' }}>{t('teachers', 'notRated')}</span>
                   )
                 )}
-                {isTeacher && <span style={{ fontSize: '.76rem', color: 'var(--text-3)', fontFamily: F }}>{courseCount} {t('profile', 'coursesLabel')}</span>}
+                {isTeacher && <span style={{ fontSize: '.76rem', color: 'var(--text-3)' }}>{courseCount} {t('profile', 'coursesLabel')}</span>}
               </div>
             </div>
           </div>
@@ -199,7 +202,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
             ].map(({ icon: Icon, val }, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '.45rem', minWidth: 0 }}>
                 <Icon size={13} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
-                <span style={{ fontSize: '.82rem', color: 'var(--text-2, var(--text-3))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: F }}>{val}</span>
+                <span style={{ fontSize: '.82rem', color: 'var(--text-2, var(--text-3))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{val}</span>
               </div>
             ))}
           </div>
@@ -215,7 +218,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
         {/* Character composer */}
         <div className="card dn" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: '0 0 .25rem', fontFamily: F }}>
+          <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: '0 0 .25rem' }}>
             {t('profile', 'avatarTitle')}
           </h2>
           <p style={{ fontSize: '.85rem', color: 'var(--text-3)', margin: '0 0 1.25rem' }}>
@@ -245,7 +248,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
               onClick={saveAvatar}
               disabled={avatarBusy || !avatarDirty}
               className={avatarDirty ? 'btn btn-primary btn-md' : 'btn btn-outline btn-md'}
-              style={{ fontFamily: F, flexShrink: 0, opacity: avatarDirty ? 1 : .55 }}
+              style={{ flexShrink: 0, opacity: avatarDirty ? 1 : .55 }}
             >
               {avatarBusy
                 ? <Loader2 size={16} className="spin" />
@@ -259,28 +262,28 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         {/* Edit card */}
         <div className="card fade-up d2">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: '1rem', color: 'var(--text)', fontFamily: F }}>{t('profile', 'personalInfo')}</p>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: '1rem', color: 'var(--text)' }}>{t('profile', 'personalInfo')}</p>
             {!editing && (
-              <button onClick={() => setEditing(true)} className="btn btn-surface btn-sm" style={{ fontFamily: F }}>
+              <button onClick={() => setEditing(true)} className="btn btn-surface btn-sm">
                 {t('profile', 'edit')}
               </button>
             )}
           </div>
 
           {saved && (
-            <div className="ok-box" style={{ display: 'flex', alignItems: 'center', gap: '.6rem', marginBottom: '1.25rem', fontFamily: F }}>
+            <div className="ok-box" style={{ display: 'flex', alignItems: 'center', gap: '.6rem', marginBottom: '1.25rem' }}>
               <CheckCircle size={16} /> {t('profile', 'saved')}
             </div>
           )}
-          {error && <div className="err-box" style={{ marginBottom: '1.25rem', fontFamily: F }}>{error}</div>}
+          {error && <div className="err-box" style={{ marginBottom: '1.25rem' }}>{error}</div>}
 
           {editing ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '.9rem' }}>
               <div className="field">
-                <label className="label" style={{ fontFamily: F }}>{t('profile', 'name')}</label>
+                <label className="label">{t('profile', 'name')}</label>
                 <div className="input-wrap">
                   <User size={14} style={{ color: 'var(--text-4)', flexShrink: 0 }} />
-                  <input type="text" value={form.fullName} onChange={e => up('fullName', e.target.value)} className="input" style={{ fontFamily: F }} />
+                  <input type="text" value={form.fullName} onChange={e => up('fullName', e.target.value)} className="input" />
                 </div>
               </div>
 
@@ -288,35 +291,35 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                 {isTeacher ? (
                   <>
                     <div className="field">
-                      <label className="label" style={{ fontFamily: F }}>{t('profile', 'specialty')}</label>
+                      <label className="label">{t('profile', 'specialty')}</label>
                       <div className="input-wrap">
-                        <select value={form.specialty} onChange={e => up('specialty', e.target.value)} className="input" style={{ fontFamily: F }}>
+                        <select value={form.specialty} onChange={e => up('specialty', e.target.value)} className="input">
                           {SPECIALTIES.map(s => <option key={s} value={s}>{tData(s)}</option>)}
                         </select>
                       </div>
                     </div>
                     <div className="field">
-                      <label className="label" style={{ fontFamily: F }}>{t('profile', 'experience')}</label>
+                      <label className="label">{t('profile', 'experience')}</label>
                       <div className="input-wrap">
-                        <input type="number" min="0" max="50" value={form.experience} onChange={e => up('experience', e.target.value)} className="input" style={{ fontFamily: F }} />
+                        <input type="number" min="0" max="50" value={form.experience} onChange={e => up('experience', e.target.value)} className="input" />
                       </div>
                     </div>
                   </>
                 ) : (
                   <div className="field" style={{ gridColumn: '1/-1' }}>
-                    <label className="label" style={{ fontFamily: F }}>{t('profile', 'level')}</label>
+                    <label className="label">{t('profile', 'level')}</label>
                     <div className="input-wrap">
-                      <select value={form.level} onChange={e => up('level', e.target.value)} className="input" style={{ fontFamily: F }}>
+                      <select value={form.level} onChange={e => up('level', e.target.value)} className="input">
                         {LEVELS.map(l => <option key={l} value={l}>{tData(l)}</option>)}
                       </select>
                     </div>
                   </div>
                 )}
                 <div className="field">
-                  <label className="label" style={{ fontFamily: F }}>{t('profile', 'wilaya')}</label>
+                  <label className="label">{t('profile', 'wilaya')}</label>
                   <div className="input-wrap">
                     <MapPin size={14} style={{ color: 'var(--text-4)', flexShrink: 0 }} />
-                    <select value={form.wilaya} onChange={e => up('wilaya', e.target.value)} className="input" style={{ fontFamily: F }}>
+                    <select value={form.wilaya} onChange={e => up('wilaya', e.target.value)} className="input">
                       {WILAYAS.map(w => <option key={w}>{w}</option>)}
                     </select>
                   </div>
@@ -324,17 +327,17 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
               </div>
 
               <div className="field">
-                <label className="label" style={{ fontFamily: F }}>{t('profile', 'bio')}</label>
+                <label className="label">{t('profile', 'bio')}</label>
                 <div className="input-wrap" style={{ alignItems: 'flex-start' }}>
-                  <textarea value={form.bio} onChange={e => up('bio', e.target.value)} placeholder={isTeacher ? 'Décrivez votre expérience…' : 'Décrivez votre niveau…'} className="input" style={{ fontFamily: F }} />
+                  <textarea value={form.bio} onChange={e => up('bio', e.target.value)} placeholder={isTeacher ? 'Décrivez votre expérience…' : 'Décrivez votre niveau…'} className="input" />
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '.75rem', marginTop: '.2rem' }}>
-                <button onClick={save} disabled={loading} className="btn btn-primary btn-md" style={{ fontFamily: F }}>
+                <button onClick={save} disabled={loading} className="btn btn-primary btn-md">
                   {loading ? <Loader2 size={16} className="spin" /> : t('profile', 'save')}
                 </button>
-                <button onClick={() => setEditing(false)} className="btn btn-outline btn-md" style={{ fontFamily: F }}>
+                <button onClick={() => setEditing(false)} className="btn btn-outline btn-md">
                   {t('profile', 'cancel')}
                 </button>
               </div>
@@ -366,13 +369,13 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                       <Icon size={11} style={{ flexShrink: 0 }} />
                       {label}
                     </span>
-                    <span className="record-val" style={{ fontFamily: F }} title={String(val)}>{val}</span>
+                    <span className="record-val" title={String(val)}>{val}</span>
                   </div>
                 ))}
               </div>
 
               {form.bio.trim() && (
-                <p className="record-note" style={{ fontFamily: F, margin: '1.3rem 0 0' }}>{form.bio}</p>
+                <p className="record-note" style={{ margin: '1.3rem 0 0' }}>{form.bio}</p>
               )}
             </>
           )}
@@ -392,14 +395,14 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                 padding: '.9rem 1rem',
               }}
             >
-              <p style={{ margin: '0 0 .35rem', fontWeight: 700, color: '#ef4444', fontSize: '.86rem', fontFamily: F }}>
+              <p style={{ margin: '0 0 .35rem', fontWeight: 700, color: '#ef4444', fontSize: '.86rem' }}>
                 <TriangleAlert size={14} style={{ verticalAlign: 'text-bottom', marginInlineEnd: '.3rem' }} />
                 {t('profile', 'dangerZone')}
               </p>
-              <p style={{ margin: '0 0 .75rem', fontSize: '.79rem', color: 'var(--text-2)', fontFamily: F }}>
+              <p style={{ margin: '0 0 .75rem', fontSize: '.79rem', color: 'var(--text-2)' }}>
                 {t('profile', 'deleteDesc')}
               </p>
-              <button type="button" onClick={deleteAccount} className="btn btn-danger btn-sm" style={{ fontFamily: F }}>
+              <button type="button" onClick={deleteAccount} className="btn btn-danger btn-sm">
                 {t('profile', 'deleteAccount')}
               </button>
             </div>

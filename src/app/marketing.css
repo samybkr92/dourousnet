@@ -108,6 +108,9 @@ html[data-theme="grey"] .dn {
 .dn a:not(.btn){color:var(--accent);text-decoration:none}
 .dn a:hover{color:var(--fg)}
 .dn button{font-family:inherit;font-size:inherit;color:inherit}
+/* Form controls do not inherit type by default, and .input pins itself to
+   var(--font), so a field sat in a different face from the label above it. */
+.dn input,.dn select,.dn textarea{font-family:inherit}
 .dn ::selection{background:var(--pink);color:#14170F}
 
 /* Display face, used for every oversized heading in the mockup. */
