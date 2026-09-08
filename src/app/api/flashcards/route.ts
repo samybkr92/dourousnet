@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
+import { isTeacher, teacherOnlyMessage } from '@/lib/auth/role'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
 
 /**
@@ -60,8 +61,15 @@ export async function GET(req: Request) {
 
 /** POST /api/flashcards — add a card to a lesson you own. */
 export async function POST(req: Request) {
-  const { access } = session()
+  const { access, userId } = session()
   if (!access) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+
+  // Cards belong to the lesson's author, and only a teacher can be one. The
+  // insert policy already requires ownership of the course, so this is the
+  // legible refusal rather than the gate itself.
+  if (!(await isTeacher(access, userId))) {
+    return NextResponse.json({ error: teacherOnlyMessage('fr') }, { status: 403 })
+  }
 
   const body = await req.json().catch(() => null)
   const courseId = String(body?.courseId ?? '').trim()

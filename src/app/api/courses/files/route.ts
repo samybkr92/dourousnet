@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
 import { syncCourseFileCount } from '@/lib/supabase/courseFiles'
+import { isTeacher, teacherOnlyMessage } from '@/lib/auth/role'
 
 function getAuth() {
   const access = cookies().get('dn_sb_access')?.value
@@ -22,6 +23,13 @@ export async function POST(req: Request) {
   const file = form.get('file') as File | null
   if (!courseId) return NextResponse.json({ error: 'Missing course_id' }, { status: 400 })
   if (!file) return NextResponse.json({ error: 'Missing file' }, { status: 400 })
+
+  // Course material belongs to a teacher. The storage policy already keeps a
+  // writer inside their own <userId>/ prefix, but that only asks whose folder
+  // it is, never whether they teach.
+  if (!(await isTeacher(access, userId))) {
+    return NextResponse.json({ error: teacherOnlyMessage('fr') }, { status: 403 })
+  }
 
   const safeName = String(file.name || 'document.pdf').replace(/[^\w.\-]+/g, '_')
   const filePath = `${userId}/courses/${courseId}/${safeName}`

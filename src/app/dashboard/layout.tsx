@@ -97,7 +97,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <AppShell me={{ name }} streak={streak} notifs={notifs}>
+    <AppShell me={{ name }} streak={streak} notifs={notifs} isTeacher={profile?.role === 'teacher'}>
       {children}
     </AppShell>
   )

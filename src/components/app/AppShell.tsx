@@ -18,7 +18,9 @@ const NAV = [
   { key: 'dash', href: '/dashboard', fr: 'Tableau', en: 'Dashboard', ar: 'لوحة',
     icon: <><rect x="3" y="3" width="7.5" height="7.5" rx="1.3" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.3" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.3" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.3" /></> },
   { key: 'explore', href: '/dashboard/teachers', fr: 'Explorer', en: 'Explore', ar: 'استكشاف',
-    icon: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></> },
+    icon: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></>, role: 'student' as const },
+  { key: 'mine', href: '/dashboard/sessions', fr: 'Mes cours', en: 'My lessons', ar: 'دروسي',
+    icon: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M9 8h6M9 12h4" /></>, role: 'teacher' as const },
   { key: 'planner', href: '/dashboard/planner', fr: 'Planning', en: 'Planner', ar: 'المخطط',
     icon: <><rect x="3.5" y="4.5" width="17" height="16" rx="2.2" /><path d="M3.5 9.5h17M8 3v3M16 3v3" /></> },
   { key: 'library', href: '/dashboard/library', fr: 'Bibliothèque', en: 'Library', ar: 'المكتبة',
@@ -34,11 +36,13 @@ export function AppShell({
   me,
   streak = 7,
   notifs = [],
+  isTeacher = false,
 }: {
   children: React.ReactNode
   me: { name: string; avatar?: Partial<AvatarConfig> }
   streak?: number
   notifs?: Notif[]
+  isTeacher?: boolean
 }) {
   const { lang, setLang, theme, setTheme, tint, setTint, TINTS, isRTL } = useUi()
   const path = usePathname()
@@ -113,7 +117,11 @@ export function AppShell({
         </Link>
 
         <nav className="app-nav" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 16, flexShrink: 0, ...glass }}>
-          {NAV.map((n) => {
+          {/* A teacher browsing a directory of teachers, with no way to reach
+              their own lessons, was the same five items a student gets. The
+              nav differs by role now: students explore teachers, teachers get
+              their own material. */}
+          {NAV.filter((n) => !n.role || (n.role === 'teacher') === isTeacher).map((n) => {
             const active = n.href === '/dashboard' ? path === '/dashboard' : path.startsWith(n.href)
             const label = lang === 'fr' ? n.fr : n.en
             return (

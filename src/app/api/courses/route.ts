@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
+import { isTeacher, teacherOnlyMessage } from '@/lib/auth/role'
 
 export async function GET(req: Request) {
   const access = cookies().get('dn_sb_access')?.value
@@ -53,6 +54,18 @@ export async function POST(req: Request) {
   const description = String(body?.description ?? '').trim()
 
   if (!title || !subject) return NextResponse.json({ error: 'Missing title or subject' }, { status: 400 })
+
+  // Publishing is a teacher's action. This used to check only that you were
+  // signed in and then write your own id into teacher_id, so any student could
+  // create a lesson and own it. The `courses_insert_own` policy is the real
+  // gate now; this turns its refusal into a sentence rather than a raw
+  // row-level-security error.
+  if (!(await isTeacher(access, userId))) {
+    return NextResponse.json(
+      { error: teacherOnlyMessage(String(body?.lang ?? 'fr')) },
+      { status: 403 },
+    )
+  }
 
   const res = await fetch(`${supabaseUrl()}/rest/v1/courses`, {
     method: 'POST',

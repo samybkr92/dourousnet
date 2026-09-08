@@ -569,3 +569,57 @@ $$;
 
 revoke execute on function public.delete_user() from public, anon;
 grant  execute on function public.delete_user() to authenticated;
+
+
+-- ── Teaching is a role, not a column nobody reads ─────────────────────
+-- profiles.role existed from the first migration and was protected from
+-- tampering by the column grant, but nothing ever ASKED for it when
+-- authorising an action: every policy on courses checked ownership ("is this
+-- row yours?") and never "are you a teacher?". Any signed-in student could
+-- POST /api/courses, become the teacher_id of a real lesson, upload files to
+-- it and write its flashcards. Confirmed against production before the fix: a
+-- student account published a lesson and got 200 back.
+create or replace function public.is_teacher()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+     where id = (select auth.uid()) and role = 'teacher'
+  );
+$$;
+
+revoke execute on function public.is_teacher() from public, anon;
+grant  execute on function public.is_teacher() to authenticated;
+
+drop policy if exists courses_insert_own on public.courses;
+create policy courses_insert_own on public.courses
+  for insert to authenticated
+  with check ((select auth.uid()) = teacher_id and public.is_teacher());
+
+drop policy if exists courses_update_own on public.courses;
+create policy courses_update_own on public.courses
+  for update to authenticated
+  using  ((select auth.uid()) = teacher_id and public.is_teacher())
+  with check ((select auth.uid()) = teacher_id and public.is_teacher());
+
+-- Delete stays ownership-only on purpose: a lesson created before this rule by
+-- somebody who is not a teacher must still be removable by its owner.
+
+-- A teacher opening their own lesson is not a reader of it. The teacher
+-- dashboard counts interactions on their courses as "students reached", so
+-- without this a teacher could raise their own numbers by clicking through
+-- their own material.
+drop policy if exists interactions_insert_own on public.interactions;
+create policy interactions_insert_own on public.interactions
+  for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id
+    and not exists (
+      select 1 from public.courses c
+       where c.id = course_id and c.teacher_id = (select auth.uid())
+    )
+  );
