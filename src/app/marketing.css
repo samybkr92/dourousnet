@@ -92,6 +92,15 @@ html[data-theme="grey"] .dn {
   overflow-x:clip;
 }
 
+/* `.dn` is the PAGE SHELL: it carries the grid background and a full-viewport
+   minimum height. The character builder borrows the class for the arcade
+   tokens and the display face, and so inherited that minimum too — it stood
+   100vh tall with its controls in the top third, which is the empty half of
+   the profile page that kept coming back. It also took .dn's background over
+   .card's, so the one panel on the page that was not the card colour was this
+   one. Scoped off here; the tokens and typography still apply. */
+.card.dn{min-height:0;background-color:var(--bg-alt);background-image:none}
+
 .dn *,.dn *::before,.dn *::after{box-sizing:border-box}
 /* Not .btn: a button that happens to be an anchor keeps its own colour.
    This rule outranks .btn-primary, so once --accent followed the tint it

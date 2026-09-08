@@ -329,13 +329,52 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .icon-btn.accent-active{background:var(--primary-gradient);border-color:transparent;color:#fff;}
 
 /* ── Stat card ── */
-/* The character builder's control groups.
-   They were one column beside the preview, so twenty hair swatches and thirty
-   banners ran straight down the page. Across the width they read as a panel
-   rather than a list — except the two that need the room, which span it. */
-.composer-groups{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
-.composer-groups > .span-all{grid-column:1 / -1;}
-@media (max-width:640px){.composer-groups{grid-template-columns:1fr;}}
+/* The character builder.
+   Earlier versions flowed the groups into auto-fit columns, which meant every
+   group landed wherever it fitted and nothing lined up with the preview above
+   it. Each group is its own centred band now, and the two paired ones sit side
+   by side deliberately rather than by accident of width. */
+.composer-pair{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media (max-width:720px){.composer-pair{grid-template-columns:1fr;}}
+
+/* Thirty banners, fifteen to a row, so the set reads as two even rows. */
+.banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
+@media (max-width:1180px){.banner-grid{grid-template-columns:repeat(10,minmax(0,1fr));}}
+@media (max-width:780px){.banner-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (max-width:460px){.banner-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
+/* Colour swatches, five to a row: fifteen colours become three tidy rows
+   instead of one ragged wrap that changed shape with the container. */
+.swatch-grid{grid-template-columns:repeat(5,36px);justify-content:center;}
+
+/* The profile's personal information.
+   It was six identical bordered tiles in an auto-fit grid — the shape you get
+   from any component library, which is exactly what it looked like. It is a
+   record now: the field name set small in mono on the leading edge, the value
+   carrying the weight on the trailing edge, a dashed rule between rows. Two
+   columns so it fills the panel instead of running down it. */
+.record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.6rem;}
+@media (max-width:720px){.record-grid{grid-template-columns:1fr;}}
+.record-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  padding:.78rem 0;border-bottom:1px dashed var(--border);min-width:0;
+}
+.record-key{
+  display:inline-flex;align-items:center;gap:.42rem;font-family:var(--font-mono);
+  font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--text-3);white-space:nowrap;
+}
+.record-val{
+  font-weight:700;font-size:.93rem;color:var(--text);text-align:end;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+/* The bio, which the read-only view never showed at all. */
+.record-note{
+  margin-top:1.3rem;padding:1rem 1.15rem;border-radius:var(--r-lg);
+  background:var(--surface);border:1px solid var(--border);
+  border-inline-start:3px solid color-mix(in srgb,var(--primary) 55%,transparent);
+  font-size:.88rem;line-height:1.7;color:var(--text-2);
+}
 
 /* The study week. Seven across on a wide screen, then four, two, one — always
    a whole number of rows, so the grid never ends with a row of gaps. */

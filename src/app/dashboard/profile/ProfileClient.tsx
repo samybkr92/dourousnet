@@ -255,11 +255,6 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                     </select>
                   </div>
                 </div>
-                {isTeacher && (
-                  <div className="field">
-                    {/* Placeholder for future teacher fields if needed */}
-                  </div>
-                )}
               </div>
 
               <div className="field">
@@ -279,42 +274,41 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
               </div>
             </div>
           ) : (
-            // A grid, not a stack. Six identical full-width rows with an icon
-            // tile on each read as a settings list; two columns with the value
-            // carrying the weight and the label above it reads as a profile.
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '.85rem' }}>
-              {[
-                { label: t('profile', 'name'),     val: form.fullName,          icon: User },
-                { label: t('profile', 'email'),    val: profile?.email ?? '—',  icon: Mail },
-                isTeacher
-                  ? { label: t('profile', 'specialty'), val: tData(form.specialty), icon: BookOpen }
-                  : { label: t('profile', 'level'),     val: tData(form.level),     icon: GraduationCap },
-                { label: t('profile', 'wilaya'),   val: form.wilaya,            icon: MapPin },
-                { label: t('profile', 'memberSince'), val: joined,             icon: Calendar },
-                // Only once there is some. "0 yrs exp." reads as a verdict
-                // rather than as an unanswered question, same as the rating.
-                ...(isTeacher && Number(form.experience) > 0 ? [
-                  { label: t('profile', 'experience'), val: `${form.experience} ${t('teachers','exp')}`, icon: Star },
-                ] : []),
-              ].map(({ label, val, icon: Icon }, i) => (
-                <div key={i} style={{
-                  padding: '.95rem 1.05rem',
-                  borderRadius: 'var(--r-lg)',
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  // A hairline of accent down the leading edge, so the cards
-                  // have a direction to read from without an icon tile each.
-                  borderInlineStart: '3px solid color-mix(in srgb, var(--primary) 55%, transparent)',
-                  display: 'grid', gap: '.3rem', minWidth: 0,
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
-                    <Icon size={11} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
-                    <span className="mono" style={{ fontSize: '.62rem', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.12em' }}>{label}</span>
+            // A record, not a card grid. Six identical bordered tiles are what
+            // any component library hands you, and it read as exactly that.
+            // The field name sits small in mono on the leading edge, the value
+            // carries the weight on the trailing edge, and a dashed rule
+            // separates the rows — two columns, so it fills the panel.
+            <>
+              <div className="record-grid">
+                {[
+                  { label: t('profile', 'name'),     val: form.fullName,          icon: User },
+                  { label: t('profile', 'email'),    val: profile?.email ?? '\u2014',  icon: Mail },
+                  isTeacher
+                    ? { label: t('profile', 'specialty'), val: tData(form.specialty), icon: BookOpen }
+                    : { label: t('profile', 'level'),     val: tData(form.level),     icon: GraduationCap },
+                  { label: t('profile', 'wilaya'),   val: form.wilaya,            icon: MapPin },
+                  { label: t('profile', 'memberSince'), val: joined,             icon: Calendar },
+                  // Only once there is some. "0 yrs exp." reads as a verdict
+                  // rather than as an unanswered question, same as the rating.
+                  ...(isTeacher && Number(form.experience) > 0 ? [
+                    { label: t('profile', 'experience'), val: `${form.experience} ${t('teachers','exp')}`, icon: Star },
+                  ] : []),
+                ].map(({ label, val, icon: Icon }, i) => (
+                  <div key={i} className="record-row">
+                    <span className="record-key">
+                      <Icon size={11} style={{ flexShrink: 0 }} />
+                      {label}
+                    </span>
+                    <span className="record-val" style={{ fontFamily: F }} title={String(val)}>{val}</span>
                   </div>
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: '.95rem', color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: F }} title={String(val)}>{val}</p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+
+              {form.bio.trim() && (
+                <p className="record-note" style={{ fontFamily: F, margin: '1.3rem 0 0' }}>{form.bio}</p>
+              )}
+            </>
           )}
 
           <div

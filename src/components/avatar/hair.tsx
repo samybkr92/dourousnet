@@ -120,8 +120,10 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'fade', label: 'Fade',
     front: (c, dark) => (
       <g>
-        <path d="M 37.4 50 L 37.4 27.4 C 37.4 20.6 47 15.4 60 15.4 C 73 15.4 82.6 20.6 82.6 27.4 L 82.6 50 C 82.6 42 80 37.6 76 35.6 L 76 30.6 C 71.4 28 48.6 28 44 30.6 L 44 35.6 C 40 37.6 37.4 42 37.4 50 Z" fill={c} {...edge} />
-        <path d="M 44 30.6 C 48.6 28 71.4 28 76 30.6" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+        <path d="M 38.6 50 C 38.6 44.6 39.4 40.6 41 38.6 L 41 31.4 C 39 25.4 46.6 17.4 60 17.4 C 73.4 17.4 81 25.4 79 31.4 L 79 38.6 C 80.6 40.6 81.4 44.6 81.4 50 C 80.6 44 78.6 40.6 76 39 C 70 36 50 36 44 39 C 41.4 40.6 39.4 44 38.6 50 Z" fill={c} {...edge} />
+        {/* Where the clippers step down: the skin below, the length above. */}
+        <path d="M 41 31.4 C 48.6 27.4 71.4 27.4 79 31.4" stroke={dark} strokeWidth={2.8} fill="none" strokeLinecap="round" opacity={0.75} />
+        <path d="M 41 38.6 C 48.6 35 71.4 35 79 38.6" stroke={dark} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.4} />
         <Shine d="M 47 21.4 Q 57 18 67 19" dark={dark} />
       </g>
     ),
@@ -193,7 +195,7 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'curlyThick', label: 'Thick curls',
     front: (c, dark) => (
       <g>
-        <path d="M 24.6 57 C 15.4 48 17.4 30.6 28.6 24 C 26.6 12.6 37.4 3.4 49 6.6 C 53.4 -1 66.6 -1 71.4 6 C 83 1.4 95.4 10.6 94 23.4 C 104 30.6 103 50 93.4 57 C 90.6 46 85.4 39.6 78 36.6 C 69 33 51 33 42 36.6 C 34.6 39.6 27.4 46 24.6 57 Z" fill={c} {...edge} />
+        <path d="M 28.6 56 C 21.4 47.4 23 32 32.6 26.6 C 30.6 16 39.4 7.4 49.4 10.6 C 53.4 3.4 66.6 3.4 70.6 10 C 80.6 6 90.6 14 89.4 25 C 98 31 97 48 90 56 C 87.4 45.4 82.6 39.6 76 36.8 C 68 33.6 52 33.6 44 36.8 C 37.4 39.6 31.4 45.4 28.6 56 Z" fill={c} {...edge} />
         <Shine d="M 38 24 Q 54 14.6 70 18.6" dark={dark} w={3.4} />
       </g>
     ),
@@ -258,20 +260,18 @@ export const BOY_HAIR: HairStyle[] = [
     // Curls grown long: a wide lumpy mass on top that carries on past the ears
     // and onto the neck. The short curls stop at the hairline; this does not.
     id: 'curlyLongBoy', label: 'Long curly',
-    back: (c) => <path d="M 26 58 C 20.6 28 38.6 10.6 60 10.6 C 81.4 10.6 99.4 28 94 58 L 94 84 L 26 84 Z" fill={c} {...edge} />,
+    back: (c) => <path d="M 29.4 58 C 25 30 41 14.6 60 14.6 C 79 14.6 95 30 90.6 58 L 90.6 82 L 29.4 82 Z" fill={c} {...edge} />,
+    // Six stroked circles down each side read as loose beads rather than hair.
+    // One scalloped lock per side keeps the curl without the string of balls.
     overShoulder: (c) => (
       <g>
-        {[0, 1, 2].map((i) => (
-          <circle key={`l${i}`} cx={30 + (i % 2) * 6} cy={60 + i * 12} r={9} fill={c} {...edge} />
-        ))}
-        {[0, 1, 2].map((i) => (
-          <circle key={`r${i}`} cx={90 - (i % 2) * 6} cy={60 + i * 12} r={9} fill={c} {...edge} />
-        ))}
+        <path d="M 32.6 54 C 24.6 60 26.4 66.4 30.4 70 C 24.4 74.4 26.6 82 33.4 87 C 38.6 90 44.4 86.6 44.4 80.6 C 44.4 71.6 45.4 62 43.4 54 Z" fill={c} {...edge} />
+        <path d="M 87.4 54 C 95.4 60 93.6 66.4 89.6 70 C 95.6 74.4 93.4 82 86.6 87 C 81.4 90 75.6 86.6 75.6 80.6 C 75.6 71.6 74.6 62 76.6 54 Z" fill={c} {...edge} />
       </g>
     ),
     front: (c, dark) => (
       <g>
-        <path d="M 26.6 56 C 18.6 47.4 20.6 31.4 31 25.4 C 29 14.6 40 5.4 50.6 9 C 55 1.4 68 1.4 72.6 8.6 C 84 4 95.4 13.4 93 25.4 C 102 31.4 100.6 48.6 93.4 56 C 90.6 45.4 85.4 39.4 78 36.6 C 68.6 33 51.4 33 42 36.6 C 34.6 39.4 29.4 45.4 26.6 56 Z" fill={c} {...edge} />
+        <path d="M 30 55 C 23.4 47 25.4 33 34 27.6 C 32.4 17.6 40.6 9.6 49.6 12.6 C 53.6 6 65.4 6 69.4 12 C 78.6 8.4 87.6 16 86.6 26.4 C 94.4 32 93.4 47.6 87.4 55 C 85 45.4 80.6 39.6 74.6 36.8 C 67.4 33.6 52.6 33.6 45.4 36.8 C 39.4 39.6 32.6 45.4 30 55 Z" fill={c} {...edge} />
         <Shine d="M 38 25 Q 54 15.4 70 19" dark={dark} w={3.4} />
       </g>
     ),
@@ -604,8 +604,12 @@ export const GIRL_HAIR: HairStyle[] = [
     id: 'pixie', label: 'Pixie',
     front: (c, dark) => (
       <g>
-        <path d="M 34 51 C 32.6 30.6 44.6 18.6 60 18.6 C 75.4 18.6 87.4 30.6 86 51 C 85 43.4 82.6 39 79 36.6 L 84.6 45.4 C 80 38.6 74 34.6 67 33.4 L 70.6 39 C 63 33.6 50.6 33.4 43.4 37.4 C 38.6 40 35.6 44.6 34 51 Z" fill={c} {...edge} />
-        <Shine d="M 45 27.4 Q 56 22 67 24" dark={dark} />
+        {/* The old pixie was a plain cap with wisps, which read as a boy's
+            crop. A pixie's signature is the side sweep: the hairline sits
+            high on the left and the fringe crosses the brow to a point
+            beside the right eye. */}
+        <path d="M 33.6 54 C 31 29 44 16 60 16 C 76.4 16 89 29 86.6 54 L 83.6 40.6 C 82.2 47 79.4 50.8 76.4 52.4 C 76 44.6 72 39.4 66 37 C 57 33.6 46 34.6 40 38.6 C 37.4 40.6 36 44 35.4 48 Z" fill={c} {...edge} />
+        <Shine d="M 44 28 Q 56 21.4 68 24.6" dark={dark} />
       </g>
     ),
   },
