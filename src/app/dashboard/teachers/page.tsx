@@ -4,6 +4,7 @@ import { Star, MapPin, Clock, BookOpen, ChevronRight, Video } from 'lucide-react
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
+import { JoinTeacher } from '@/components/dashboard/JoinTeacher'
 
 const SPECS: { key: string; fr: string; en: string; ar: string }[] = [
   { key: 'ALL', fr: 'Toutes', en: 'All', ar: 'الكل' },
@@ -37,6 +38,22 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
       cache: 'no-store',
     })
     teachers = res.ok ? ((await res.json().catch(() => [])) as any[]) : []
+  }
+
+  // Which of these already teach the reader, and which have been asked. The
+  // card's action depends on it, and so does whether their lessons are
+  // visible at all — see the courses_select policy.
+  const linkByTeacher: Record<string, 'pending' | 'active' | 'declined'> = {}
+  if (access) {
+    const res = await fetch(
+      `${supabaseUrl()}/rest/v1/enrollments?select=teacher_id,status`,
+      { headers: { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }, cache: 'no-store' },
+    )
+    if (res.ok) {
+      for (const e of (await res.json().catch(() => [])) as any[]) {
+        linkByTeacher[e.teacher_id] = e.status
+      }
+    }
   }
 
   const active = searchParams.s ?? 'ALL'
@@ -136,6 +153,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: { s
                       border:'2px solid var(--border)' }}>
                     {t('teachers','viewProfile')} <ChevronRight size={12}/>
                   </Link>
+                  <JoinTeacher teacherId={p.id} status={linkByTeacher[p.id] ?? null} />
                 </div>
               </div>
             </div>

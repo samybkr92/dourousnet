@@ -623,3 +623,71 @@ create policy interactions_insert_own on public.interactions
        where c.id = course_id and c.teacher_id = (select auth.uid())
     )
   );
+
+
+-- ── Table G · enrollments — who teaches whom ──────────────────────────
+-- This relation did not exist. courses.teacher_id said who WROTE a lesson and
+-- interactions said who OPENED one, but nothing said who TEACHES whom - so
+-- courses_select was `using (true)` and every student was shown every lesson
+-- on the platform by every teacher, whether or not they had anything to do
+-- with them. A teacher's "students reached" was whoever happened to click.
+-- There was no roster, no joining and no leaving: the two roles never met.
+create table if not exists public.enrollments (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references public.profiles(id) on delete cascade,
+  teacher_id  uuid not null references public.profiles(id) on delete cascade,
+  -- A student asks; the teacher admits. A school is not a follow button.
+  status      text not null default 'pending' check (status in ('pending','active','declined')),
+  created_at  timestamptz not null default now(),
+  constraint enrollments_pair_key unique (student_id, teacher_id),
+  constraint enrollments_distinct check (student_id <> teacher_id)
+);
+
+create index if not exists enrollments_student_idx on public.enrollments(student_id);
+create index if not exists enrollments_teacher_idx on public.enrollments(teacher_id, status);
+
+alter table public.enrollments enable row level security;
+
+drop policy if exists enrollments_select on public.enrollments;
+create policy enrollments_select on public.enrollments
+  for select to authenticated using (
+    (select auth.uid()) = student_id or (select auth.uid()) = teacher_id
+  );
+
+-- Only a student asks, only for themselves, and only of an actual teacher.
+drop policy if exists enrollments_insert_own on public.enrollments;
+create policy enrollments_insert_own on public.enrollments
+  for insert to authenticated with check (
+    (select auth.uid()) = student_id
+    and not public.is_teacher()
+    and exists (select 1 from public.profiles p
+                 where p.id = teacher_id and p.role = 'teacher')
+  );
+
+-- The teacher admits or declines. Without this the student could promote their
+-- own request, and asking would be the same act as being accepted.
+drop policy if exists enrollments_update_teacher on public.enrollments;
+create policy enrollments_update_teacher on public.enrollments
+  for update to authenticated
+  using ((select auth.uid()) = teacher_id)
+  with check ((select auth.uid()) = teacher_id);
+
+drop policy if exists enrollments_delete_either on public.enrollments;
+create policy enrollments_delete_either on public.enrollments
+  for delete to authenticated using (
+    (select auth.uid()) = student_id or (select auth.uid()) = teacher_id
+  );
+
+-- The consequence, and the point of the table: a lesson is visible to its
+-- author and to that teacher's own students, and to nobody else.
+drop policy if exists courses_select on public.courses;
+create policy courses_select on public.courses
+  for select to authenticated using (
+    (select auth.uid()) = teacher_id
+    or exists (
+      select 1 from public.enrollments e
+       where e.teacher_id = courses.teacher_id
+         and e.student_id = (select auth.uid())
+         and e.status = 'active'
+    )
+  );
