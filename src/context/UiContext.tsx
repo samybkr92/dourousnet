@@ -222,13 +222,17 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
       deleteAccount:'Supprimer mon compte',
       deleteConfirm:'Êtes-vous sûr de vouloir supprimer ce compte',
     },
+    // This page used to promise online booking, Dahabia payment and live
+    // lessons. None of the three exist: the booking page was removed, there is
+    // no payment flow, and a lesson is files and flashcards, not a call. It
+    // describes what the product actually does now.
     about: {
       title:'À propos de Dourous-Net', sub:'Plateforme éducative algérienne',
-      desc:'Dourous-Net connecte élèves et professeurs en Algérie. Réservation en ligne, paiement Dahabia, cours en direct via Apprentissage flexible.',
+      desc:'Dourous-Net réunit les cours d\'un enseignant et le travail d\'un élève au même endroit. L\'enseignant publie ses leçons et ses fichiers, l\'élève les ouvre, révise avec des fiches et suit ce qu\'il a couvert. Rien à installer : tout fonctionne dans le navigateur.',
       mission:'Mission', missionDesc:'Rendre l\'éducation accessible à tous les étudiants algériens.',
       security:'Sécurité RLS', securityDesc:'Chaque utilisateur ne voit que ses propres données.',
-      payment:'Accès rapide', paymentDesc:'Accédez aux meilleurs supports pédagogiques.',
-      meet:'Apprentissage flexible', meetDesc:'Les cours se déroulent en direct via Apprentissage flexible.',
+      payment:'Bibliothèque', paymentDesc:'Chaque leçon publiée reste disponible, avec ses fichiers.',
+      meet:'Révision', meetDesc:'Des fiches par leçon, et un planning de la semaine.',
     },
     sessionDetail: {
       title:'Détail de la séance', meetBtn:'Rejoindre le cours',
@@ -396,11 +400,11 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
     },
     about: {
       title:'About Dourous-Net', sub:'Algerian education platform',
-      desc:'Dourous-Net connects students and teachers in Algeria. Online booking, Fast access, live lessons via Apprentissage flexible.',
+      desc:'Dourous-Net keeps a teacher\u2019s lessons and a student\u2019s work in one place. Teachers publish lessons and files, students open them, revise with flashcards and track what they have covered. Nothing to install \u2014 it all runs in the browser.',
       mission:'Mission', missionDesc:'Make education accessible to all Algerian students.',
       security:'RLS Security', securityDesc:'Each user only sees their own data.',
-      payment:'Dahabia Payment', paymentDesc:'Access the best educational materials.',
-      meet:'Apprentissage flexible', meetDesc:'Lessons take place live via Apprentissage flexible.',
+      payment:'Library', paymentDesc:'Every published lesson stays available, with its files.',
+      meet:'Revision', meetDesc:'Flashcards per lesson, and a plan for the week.',
     },
     sessionDetail: {
       title:'Session detail', meetBtn:'Join the lesson',
@@ -568,11 +572,11 @@ const T: Record<Lang, Record<string, Record<string, string>>> = {
     },
     about: {
       title:'حول دروس نت', sub:'منصة تعليمية جزائرية',
-      desc:'دروس نت يربط الطلاب بالأساتذة في الجزائر. حجز إلكتروني، وصول سريع، دروس مباشرة عبر Apprentissage flexible.',
+      desc:'دروس نت يجمع دروس الأستاذ وعمل الطالب في مكان واحد. ينشر الأستاذ دروسه وملفاته، ويفتحها الطالب، ويراجع ببطاقات، ويتابع ما أنجزه. لا شيء لتثبيته: كل شيء يعمل داخل المتصفح.',
       mission:'المهمة', missionDesc:'جعل التعليم في متناول جميع الطلاب الجزائريين.',
       security:'أمان RLS', securityDesc:'كل مستخدم يرى بياناته فقط.',
-      payment:'الوصول سريع', paymentDesc:'وصول لأفضل المواد التعليمية.',
-      meet:'Apprentissage flexible', meetDesc:'تُعقد الدروس مباشرة عبر Apprentissage flexible.',
+      payment:'المكتبة', paymentDesc:'كل درس منشور يبقى متاحاً مع ملفاته.',
+      meet:'المراجعة', meetDesc:'بطاقات لكل درس، وبرنامج للأسبوع.',
     },
     sessionDetail: {
       title:'تفاصيل الجلسة', meetBtn:'الانضمام للدرس',

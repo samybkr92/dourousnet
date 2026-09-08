@@ -1,10 +1,14 @@
 'use client'
-import { GraduationCap, Shield, CreditCard, Video, Users, BookOpen } from 'lucide-react'
+import { GraduationCap, Shield, Users } from 'lucide-react'
 import { useUi } from '@/context/UiContext'
+import { WILAYA_COUNT } from '@/lib/wilayas'
 
 export default function AboutPage() {
-  const { t, isRTL } = useUi()
+  const { t, lang, isRTL } = useUi()
   const F = isRTL ? 'Cairo, var(--font)' : 'var(--font)'
+
+  /** Short three-way label, for the strings this page holds inline. */
+  const L = (f:string,e:string,a:string) => (lang==='fr'?f:lang==='ar'?a:e)
 
   const cards = [
     { icon: Users,      title: t('about','mission'),  desc: t('about','missionDesc') },
@@ -38,11 +42,16 @@ export default function AboutPage() {
 
       {/* Stats */}
       <div className="fade-up d2 stat-grid" style={{ display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'1rem',marginBottom:'1.25rem' }}>
+        {/* These read "10 accent colours / 2 themes" — a developer's changelog,
+            and the theme count was wrong besides (there are three). They are
+            facts about the platform now, and the label follows the reader's
+            language rather than only switching on RTL, which showed French to
+            everyone reading in English. */}
         {[
-          { v:'10', l:isRTL?'ألوان الواجهة':'Couleurs d\'accent' },
-          { v:'2',  l:isRTL?'ثيمات':'Thèmes (Clair/Sombre)' },
-          { v:'3',  l:isRTL?'لغات':'Langues (FR/EN/AR)' },
-          { v:'RLS',l:isRTL?'حماية البيانات':'Sécurité des données' },
+          { v:String(WILAYA_COUNT), l:L('Wilayas couvertes','Wilayas covered','ولاية مغطاة') },
+          { v:'3',   l:L('Langues (FR/EN/AR)','Languages (FR/EN/AR)','لغات (FR/EN/AR)') },
+          { v:'3',   l:L('Thèmes (Clair/Sombre/Gris)','Themes (Light/Dark/Grey)','ثيمات (فاتح/داكن/رمادي)') },
+          { v:'RLS', l:L('Sécurité des données','Data security','حماية البيانات') },
         ].map((s,i)=>(
           <div key={i} className="stat-card" style={{ textAlign:'center',padding:'1.5rem 1rem' }}>
             <p style={{ fontWeight:800,fontSize:'2rem',color:'var(--primary)',letterSpacing:'-.04em',lineHeight:1,margin:'0 0 .35rem',fontFamily:F }}>{s.v}</p>
