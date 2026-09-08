@@ -44,6 +44,7 @@ export default function PlannerPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  const [isTeacher, setIsTeacher] = useState(false)
 
   const today = todayIndex()
   const locale = fr ? 'fr-DZ' : ar ? 'ar-DZ' : 'en-GB'
@@ -68,11 +69,18 @@ export default function PlannerPage() {
       fetch('/api/planner').then((r) => (r.ok ? r.json() : { slots: [] })),
       fetch('/api/courses').then((r) => (r.ok ? r.json() : { courses: [] })),
       fetch('/api/interactions').then((r) => (r.ok ? r.json() : { interactions: [] })),
+      fetch('/api/profile').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/courses?mine=1').then((r) => (r.ok ? r.json() : { courses: [] })),
     ])
-      .then(([pl, co, it]) => {
+      .then(([pl, co, it, me, mine]) => {
         if (!live) return
+        const teacher = String(me?.profile?.role ?? '') === 'teacher'
+        setIsTeacher(teacher)
         setSlots(Array.isArray(pl?.slots) ? pl.slots : [])
-        setLessons(Array.isArray(co?.courses) ? co.courses : [])
+        // A teacher's backlog is their own lessons, not everyone else's.
+        setLessons(teacher
+          ? (Array.isArray(mine?.courses) ? mine.courses : [])
+          : (Array.isArray(co?.courses) ? co.courses : []))
         setStudied(new Set((Array.isArray(it?.interactions) ? it.interactions : []).map((i: any) => i.course_id)))
       })
       .catch(() => { if (live) setError(T('Chargement impossible.', 'Could not load your plan.', 'تعذّر التحميل.')) })
@@ -82,8 +90,8 @@ export default function PlannerPage() {
 
   /** Lessons the reader has never opened, newest first — the actual backlog. */
   const suggested = useMemo(
-    () => lessons.filter((l) => !studied.has(l.id)).slice(0, 8),
-    [lessons, studied],
+    () => (isTeacher ? lessons : lessons.filter((l) => !studied.has(l.id))).slice(0, 8),
+    [lessons, studied, isTeacher],
   )
 
   const todaySlots = slots.filter((s) => s.day === today)
@@ -183,7 +191,11 @@ export default function PlannerPage() {
       <section style={card}>
         <div className="mono" style={kicker}>{T('À réviser', 'To revise', 'للمراجعة')}</div>
         <h2 className="script" style={{ fontSize: 26, margin: '6px 0 4px' }}>
-          {T('Cours que vous n’avez pas encore ouverts', 'Lessons you have not opened yet', 'دروس لم تفتحها بعد')}
+          {isTeacher
+            ? T('Vos cours — planifiez une révision ou une correction',
+                'Your lessons — plan time to revise or mark them',
+                'دروسك — خطّط وقتاً للمراجعة أو التصحيح')
+            : T('Cours que vous n’avez pas encore ouverts', 'Lessons you have not opened yet', 'دروس لم تفتحها بعد')}
         </h2>
         <p style={{ fontSize: 13, color: 'var(--fg-3)', margin: '0 0 16px' }}>
           {T('Un geste pour le programmer.', 'One tap to schedule it.', 'اضغط لبرمجته.')}

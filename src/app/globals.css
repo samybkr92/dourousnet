@@ -129,7 +129,10 @@ html[data-theme="grey"] {
 
 /* ── Base reset ── */
 *,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0;padding:0;min-height:100vh;}
+/* The paper grid is painted on a scrolling background, so an elastic
+   overscroll at the top or bottom dragged it away from the content under
+   the finger. Nothing below the page is worth revealing. */
+html,body{margin:0;padding:0;min-height:100vh;overscroll-behavior-y:none;}
 html[dir="rtl"] body{font-family:'Cairo',var(--font);}
 html, body {
   width: 100%;

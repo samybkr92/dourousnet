@@ -76,6 +76,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
   return (
     <StudentHome
       name={name}
+      meAvatar={profile?.avatar ?? undefined}
       courses={courses}
       teachers={teachers}
       weekMinutes={weekMinutes}

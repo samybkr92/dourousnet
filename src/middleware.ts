@@ -136,13 +136,23 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Everything below reads the role claim in the token, which an account can
+  // rewrite through the auth API — so it is routing, not a security boundary.
+  // The boundary is the `courses_insert_own` policy, which calls
+  // public.is_teacher() and reads profiles.role, a column no account can write.
+
+  // Explore is a student's screen: a directory of teachers to pick from. A
+  // teacher landing there was searching for themselves.
+  if (pathname === '/dashboard/teachers' && hasValidAccess) {
+    if (String(payloadOf(access)?.user_metadata?.role ?? '') === 'teacher') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/dashboard/library'
+      return withSession(NextResponse.redirect(url))
+    }
+  }
+
   // Publishing a lesson is a teacher's screen. A student could reach it by
   // typing the path and fill in the whole form before the API refused them.
-  //
-  // This reads the role claim in the token, which an account can rewrite
-  // through the auth API — so it is routing, not a security boundary. The
-  // boundary is the `courses_insert_own` policy, which calls
-  // public.is_teacher() and reads profiles.role, a column no account can write.
   if (pathname.startsWith('/dashboard/sessions/create') && hasValidAccess) {
     const role = String(payloadOf(access)?.user_metadata?.role ?? '')
     if (role && role !== 'teacher') {

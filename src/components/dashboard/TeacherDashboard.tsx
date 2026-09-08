@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, BookOpen, FileText, Eye, Users, Plus } from 'lucide-react'
 import { ts } from '@/lib/i18n'
 import StatCards from './StatCards'
+import { Achievements, type Badge } from './Achievements'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
@@ -49,6 +50,41 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
   const totalViews = activity.length
   const totalStudents = new Set(activity.map((a) => a.user_id)).size
   const totalPdfs = courses.reduce((n, c) => n + Number(c.file_count ?? 0), 0)
+
+  // ── What a teacher's week actually looked like ──────────────────────
+  // Reads of this teacher's lessons per weekday, Monday first. The student
+  // dashboard has had a chart like this from the start; the teacher side had
+  // no picture of anything, only four totals.
+  const weekReads = [0, 0, 0, 0, 0, 0, 0]
+  for (const a of activity) {
+    const d = new Date(a.created_at)
+    if (Date.now() - d.getTime() < 7 * 86400000) weekReads[(d.getDay() + 6) % 7] += 1
+  }
+  const peakReads = Math.max(1, ...weekReads)
+
+  // Distinct days, of the last seven, on which somebody read this teacher's
+  // material. A teacher's streak is not their own clicking — it is reach.
+  const readDays = new Set(
+    activity
+      .filter((a) => Date.now() - new Date(a.created_at).getTime() < 7 * 86400000)
+      .map((a) => new Date(a.created_at).toDateString()),
+  ).size
+
+  const rating = Number(profile?.rating ?? 0)
+  const badges: Badge[] = [
+    { id: 'first',   icon: '📘', tone: 'violet', label: t('badges','firstLesson'),  hint: t('badges','firstLessonHint'),  have: totalCourses,  need: 1 },
+    { id: 'ten',     icon: '📚', tone: 'sky',    label: t('badges','tenLessons'),   hint: t('badges','tenLessonsHint'),   have: totalCourses,  need: 10 },
+    { id: 'files',   icon: '📎', tone: 'amber',  label: t('badges','filesShared'),  hint: t('badges','filesSharedHint'),  have: totalPdfs,     need: 5 },
+    { id: 'reader',  icon: '👀', tone: 'mint',   label: t('badges','firstReader'),  hint: t('badges','firstReaderHint'),  have: totalStudents, need: 1 },
+    { id: 'reach',   icon: '🎯', tone: 'coral',  label: t('badges','reach25'),      hint: t('badges','reach25Hint'),      have: totalStudents, need: 25 },
+    { id: 'rated',   icon: '⭐', tone: 'pink',   label: t('badges','wellRated'),    hint: t('badges','wellRatedHint'),    have: Math.round(rating * 10), need: 45 },
+  ]
+
+  const dayLetters = lang === 'ar'
+    ? ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']
+    : lang === 'fr'
+      ? ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+      : ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
   const h = new Date().getHours()
   const greet = h < 12 ? t('dashboard','greetMorning') : h < 18 ? t('dashboard','greetAfternoon') : t('dashboard','greetEvening')
@@ -168,6 +204,46 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
             )}
           </div>
         </div>
+      </div>
+
+      {/* ── The week, and what it added up to ─────────────────────────── */}
+      <div className="fade-up d3" style={{ display: 'grid', gap: '1.25rem', marginTop: '1.25rem' }}>
+        <section style={{ background: 'var(--glass-bg)', border: '2.5px solid var(--ink)', borderRadius: '26px 12px 26px 12px', boxShadow: 'var(--sh-accent)', padding: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
+                {t('dashboard','thisWeek')}
+              </div>
+              <h2 className="script" style={{ fontSize: 26, margin: '4px 0 0', lineHeight: 1.1 }}>
+                {totalViews} {t('dashboard','readsThisWeek')}
+              </h2>
+            </div>
+            <span className="mono" style={{ fontSize: 11.5, color: 'var(--fg-3)' }}>
+              🔥 {readDays} / 7 {t('dashboard','activeDays')}
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 8, alignItems: 'end', marginTop: 18, height: 120 }}>
+            {weekReads.map((n, i) => (
+              <div key={i} style={{ display: 'grid', justifyItems: 'center', gap: 6, height: '100%', alignContent: 'end' }}>
+                <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{n || ''}</span>
+                <div
+                  title={`${n}`}
+                  style={{
+                    width: '100%',
+                    height: `${Math.max(6, (n / peakReads) * 78)}%`,
+                    border: '2px solid var(--ink)',
+                    borderRadius: '8px 3px 8px 3px',
+                    background: n ? 'var(--tint)' : 'var(--raised)',
+                  }}
+                />
+                <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>{dayLetters[i]}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <Achievements badges={badges} title={t('badges','title')} sub={t('badges','sub')} />
       </div>
     </div>
   )

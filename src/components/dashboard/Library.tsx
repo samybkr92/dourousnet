@@ -10,9 +10,20 @@ import { useUi } from '@/context/UiContext'
  * who do not exist. It is fed real rows now — see LibraryServer, which fetches
  * the lessons, their teachers and the reader's own progress.
  */
-export type Item = { id: string; title: string; subject: string; teacher: string; files: number; progress: number; tone: string }
+export type Item = {
+  id: string; title: string; subject: string; teacher: string
+  files: number; progress: number; tone: string
+  /** Teachers only: how many students have opened this lesson. */
+  views?: number
+}
 
-export function Library({ items }: { items: Item[] }) {
+/**
+ * A teacher does not have a library of other people's lessons to work
+ * through — they have their own material, and what they need to know about
+ * it is who is reading it. Same screen, two readings: progress for a
+ * student, reach for a teacher.
+ */
+export function Library({ items, isTeacher = false }: { items: Item[]; isTeacher?: boolean }) {
   const { lang } = useUi()
   const fr = lang === 'fr'
   const ar = lang === 'ar'
@@ -49,10 +60,14 @@ export function Library({ items }: { items: Item[] }) {
           {shown.length} {T('ressources', 'resources', 'موارد')}
         </div>
         <h1 className="script" style={{ fontSize: 'clamp(36px,5.5vw,58px)', lineHeight: 1, margin: '6px 0 14px' }}>
-          {T('Votre bibliothèque', 'Your library', 'مكتبتك')}
+          {isTeacher
+            ? T('Vos cours', 'Your lessons', 'دروسك')
+            : T('Votre bibliothèque', 'Your library', 'مكتبتك')}
         </h1>
         <input className="input" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder={T('Rechercher un cours ou un prof…', 'Search a lesson or teacher…', 'ابحث…')}
+          placeholder={isTeacher
+            ? T('Rechercher dans vos cours…', 'Search your lessons…', 'ابحث في دروسك…')
+            : T('Rechercher un cours ou un prof…', 'Search a lesson or teacher…', 'ابحث…')}
           style={{ padding: '13px 16px', width: '100%', maxWidth: 460 }} />
       </section>
 
@@ -62,11 +77,14 @@ export function Library({ items }: { items: Item[] }) {
             {s === 'all' ? T('Toutes matières', 'All subjects', 'كل المواد') : s}
           </button>
         ))}
-        <span style={{ width: 1, background: 'var(--line-2)', margin: '0 4px' }} />
-        {([['all', T('Tous', 'All', 'الكل')], ['new', T('Non commencés', 'Not started', 'لم تبدأ')],
-           ['reading', T('En cours', 'In progress', 'جارية')], ['done', T('Terminés', 'Finished', 'منتهية')]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setState(k as typeof state)} style={pill(state === k)}>{l}</button>
-        ))}
+        {/* Progress is the reader's own; a teacher has none to filter by. */}
+        {!isTeacher && <>
+          <span style={{ width: 1, background: 'var(--line-2)', margin: '0 4px' }} />
+          {([['all', T('Tous', 'All', 'الكل')], ['new', T('Non commencés', 'Not started', 'لم تبدأ')],
+             ['reading', T('En cours', 'In progress', 'جارية')], ['done', T('Terminés', 'Finished', 'منتهية')]] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setState(k as typeof state)} style={pill(state === k)}>{l}</button>
+          ))}
+        </>}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 14 }}>
@@ -79,12 +97,20 @@ export function Library({ items }: { items: Item[] }) {
             </div>
             <div style={{ fontWeight: 800, fontSize: 17, lineHeight: 1.25 }}>{i.title}</div>
             <div style={{ fontSize: 12.5, color: 'var(--fg-3)' }}>{i.teacher}</div>
-            <div style={{ height: 10, border: '2px solid var(--ink)', borderRadius: 999, overflow: 'hidden', background: 'var(--line)' }}>
-              <div style={{ height: '100%', width: `${i.progress}%`, background: i.progress === 100 ? 'var(--mint)' : `var(--${i.tone})` }} />
-            </div>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>
-              {i.progress === 100 ? T('Terminé ✓', 'Finished ✓', 'منتهٍ ✓') : i.progress === 0 ? T('Non commencé', 'Not started', 'لم يبدأ') : `${i.progress}%`}
-            </span>
+            {isTeacher ? (
+              <span className="mono" style={{ fontSize: 11, color: 'var(--fg-3)' }}>
+                {(i.views ?? 0) === 0
+                  ? T('Personne ne l’a encore ouvert', 'Nobody has opened it yet', 'لم يفتحه أحد بعد')
+                  : `${i.views} ${T('élève(s) l’ont ouvert', 'student(s) opened it', 'طالب فتحه')}`}
+              </span>
+            ) : (<>
+              <div style={{ height: 10, border: '2px solid var(--ink)', borderRadius: 999, overflow: 'hidden', background: 'var(--line)' }}>
+                <div style={{ height: '100%', width: `${i.progress}%`, background: i.progress === 100 ? 'var(--mint)' : `var(--${i.tone})` }} />
+              </div>
+              <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>
+                {i.progress === 100 ? T('Terminé ✓', 'Finished ✓', 'منتهٍ ✓') : i.progress === 0 ? T('Non commencé', 'Not started', 'لم يبدأ') : `${i.progress}%`}
+              </span>
+            </>)}
           </Link>
         ))}
       </div>
@@ -92,11 +118,17 @@ export function Library({ items }: { items: Item[] }) {
       {shown.length === 0 && (
         <div style={{ padding: 40, border: '2.5px dashed var(--line-2)', borderRadius: 24, textAlign: 'center', color: 'var(--fg-3)' }}>
           {items.length === 0
-            ? T(
-                'Aucun cours publié pour l’instant. Dès qu’un enseignant en publie un, il apparaîtra ici.',
-                'No lessons published yet. As soon as a teacher posts one, it shows up here.',
-                'لا دروس منشورة بعد. سيظهر الدرس هنا فور نشره.',
-              )
+            ? isTeacher
+              ? T(
+                  'Vous n’avez encore rien publié. Votre premier cours apparaîtra ici.',
+                  'You have not published anything yet. Your first lesson will appear here.',
+                  'لم تنشر شيئاً بعد. سيظهر أول درس لك هنا.',
+                )
+              : T(
+                  'Aucun cours publié pour l’instant. Dès qu’un enseignant en publie un, il apparaîtra ici.',
+                  'No lessons published yet. As soon as a teacher posts one, it shows up here.',
+                  'لا دروس منشورة بعد. سيظهر الدرس هنا فور نشره.',
+                )
             : T('Aucun résultat.', 'Nothing matches.', 'لا نتائج.')}
         </div>
       )}

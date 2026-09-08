@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
-import { supabaseUpdateProfile } from '@/lib/supabase/rest'
+import { supabaseAnonKey, supabaseUpdateProfile, supabaseUrl } from '@/lib/supabase/rest'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const GENDERS = ['boy', 'girl']
@@ -72,6 +72,29 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   }
 
   return { gender, hairIdx, expression, beard, top, banner, ...colors }
+}
+
+/**
+ * GET /api/profile — the caller's own row.
+ *
+ * This route only accepted PATCH, so a client screen that needed to know
+ * whether the reader teaches had nothing to ask and had to guess. RLS scopes
+ * the select to rows the caller may read, and the id filter to their own.
+ */
+export async function GET() {
+  const access = cookies().get('dn_sb_access')?.value
+  if (!access) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+
+  const userId = String(decodeJwtPayload(access)?.sub ?? '')
+  if (!userId) return NextResponse.json({ error: 'Invalid session' }, { status: 401 })
+
+  const res = await fetch(
+    `${supabaseUrl()}/rest/v1/profiles?select=*&id=eq.${encodeURIComponent(userId)}&limit=1`,
+    { headers: { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }, cache: 'no-store' },
+  )
+  if (!res.ok) return NextResponse.json({ error: 'Could not load profile' }, { status: 400 })
+  const rows = await res.json().catch(() => [])
+  return NextResponse.json({ profile: rows?.[0] ?? null })
 }
 
 export async function PATCH(req: Request) {

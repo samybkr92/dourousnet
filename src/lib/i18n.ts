@@ -17,8 +17,19 @@ const T = {
       mySessions: 'Mes séances', myStudents: 'Mes élèves', myProfile: 'Mon profil',
       myCourses: 'Mes cours',
     },
+   
+    badges: {
+      title: 'Vos distinctions', sub: 'Gagnées, pas offertes',
+      firstLesson: 'Premier cours', firstLessonHint: 'Un cours publié',
+      tenLessons: 'Dix cours', tenLessonsHint: 'Dix cours publiés',
+      filesShared: 'Cinq fichiers', filesSharedHint: 'Cinq fichiers partagés',
+      firstReader: 'Premier lecteur', firstReaderHint: 'Un élève vous a lu',
+      reach25: 'Vingt-cinq élèves', reach25Hint: 'Vingt-cinq élèves atteints',
+      wellRated: 'Bien noté', wellRatedHint: 'Note de 4,5 ou plus',
+    },
     dashboard: {
       titleStudent: 'Tableau de bord — Élève', titleTeacher: 'Tableau de bord — Professeur',
+      thisWeek: 'Cette semaine', readsThisWeek: 'lectures de vos cours', activeDays: 'jours actifs',
       greetMorning: 'Bonjour', greetAfternoon: 'Bon après-midi', greetEvening: 'Bonsoir',
       totalSessions: 'Total séances', pending: 'En attente',
       confirmed: 'Confirmées', completed: 'Terminées',
@@ -123,8 +134,19 @@ const T = {
       mySessions: 'My sessions', myStudents: 'My students', myProfile: 'My profile',
       myCourses: 'My courses',
     },
+   
+    badges: {
+      title: 'Your badges', sub: 'Earned, not given',
+      firstLesson: 'First lesson', firstLessonHint: 'One lesson published',
+      tenLessons: 'Ten lessons', tenLessonsHint: 'Ten lessons published',
+      filesShared: 'Five files', filesSharedHint: 'Five files shared',
+      firstReader: 'First reader', firstReaderHint: 'One student read you',
+      reach25: 'Twenty-five students', reach25Hint: 'Twenty-five students reached',
+      wellRated: 'Well rated', wellRatedHint: 'Rated 4.5 or better',
+    },
     dashboard: {
       titleStudent: 'Dashboard — Student', titleTeacher: 'Dashboard — Teacher',
+      thisWeek: 'This week', readsThisWeek: 'reads of your lessons', activeDays: 'active days',
       greetMorning: 'Good morning', greetAfternoon: 'Good afternoon', greetEvening: 'Good evening',
       totalSessions: 'Total sessions', pending: 'Pending',
       confirmed: 'Confirmed', completed: 'Completed',
@@ -228,8 +250,19 @@ const T = {
       mySessions: 'جلساتي', myStudents: 'طلابي', myProfile: 'ملفي الشخصي',
       myCourses: 'دروسي',
     },
+   
+    badges: {
+      title: 'أوسمتك', sub: 'مكتسبة لا موهوبة',
+      firstLesson: 'أول درس', firstLessonHint: 'درس واحد منشور',
+      tenLessons: 'عشرة دروس', tenLessonsHint: 'عشرة دروس منشورة',
+      filesShared: 'خمسة ملفات', filesSharedHint: 'خمسة ملفات مشتركة',
+      firstReader: 'أول قارئ', firstReaderHint: 'طالب واحد قرأ لك',
+      reach25: 'خمسة وعشرون طالباً', reach25Hint: 'وصلت إلى ٢٥ طالباً',
+      wellRated: 'تقييم عالٍ', wellRatedHint: 'تقييم ٤٫٥ فأكثر',
+    },
     dashboard: {
       titleStudent: 'لوحة التحكم — طالب', titleTeacher: 'لوحة التحكم — أستاذ',
+      thisWeek: 'هذا الأسبوع', readsThisWeek: 'قراءة لدروسك', activeDays: 'أيام نشطة',
       greetMorning: 'صباح الخير', greetAfternoon: 'مساء الخير', greetEvening: 'مساء النور',
       totalSessions: 'إجمالي الجلسات', pending: 'في الانتظار',
       confirmed: 'مؤكدة', completed: 'مكتملة',

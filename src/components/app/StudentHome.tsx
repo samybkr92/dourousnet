@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
+import { Achievements, type Badge } from '@/components/dashboard/Achievements'
 
 /**
  * Student dashboard, rebuilt from the mockup's `showStudentDash` block.
@@ -18,7 +19,7 @@ import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 export type Course = { id: string; title: string; subject: string; teacher: string; files: number; progress: number; updated: string; tone: string }
 export type Upcoming = { id: string; title: string; mins: number }
 export type Teacher = { id: string; name: string; subject: string; rating: string; avatar?: any }
-export type Friend = { name: string; xp: number; streak: number }
+export type Friend = { name: string; xp: number; streak: number; avatar?: any }
 export type Quest = { name: string; reward: string; done: number; total: number }
 
 const TONES = ['violet', 'mint', 'pink', 'sky', 'amber', 'coral']
@@ -36,6 +37,7 @@ export function StudentHome({
   streak = 7,
   friends = [],
   quests = [],
+  meAvatar,
 }: {
   name: string
   courses?: Course[]
@@ -49,6 +51,8 @@ export function StudentHome({
   streak?: number
   friends?: Friend[]
   quests?: Quest[]
+  /** The signed-in reader's saved character, for their own row. */
+  meAvatar?: any
 }) {
   const { lang } = useUi()
   const fr = lang === 'fr'
@@ -82,7 +86,23 @@ export function StudentHome({
     .sort((a, b) => b.pct - a.pct)
     .slice(0, 5)
 
-  const board = [...friends, { name, xp, streak }].sort((a, b) => b.xp - a.xp).slice(0, 6)
+  // Counted from the same rows the rest of this screen reads, so a badge
+  // cannot be earned by anything other than doing the thing.
+  const opened = courses.filter((c) => c.progress > 0).length
+  const finished = courses.filter((c) => c.progress === 100).length
+  const subjectsSeen = new Set(courses.filter((c) => c.progress > 0).map((c) => c.subject)).size
+  const badges: Badge[] = [
+    { id: 'firstOpen', icon: '📖', tone: 'violet', label: T('Premier cours ouvert', 'First lesson opened', 'أول درس مفتوح'), hint: T('Un cours ouvert', 'One lesson opened', 'درس واحد مفتوح'), have: opened, need: 1 },
+    { id: 'fiveOpen',  icon: '📚', tone: 'sky',    label: T('Cinq cours', 'Five lessons', 'خمسة دروس'), hint: T('Cinq cours ouverts', 'Five lessons opened', 'خمسة دروس مفتوحة'), have: opened, need: 5 },
+    { id: 'finisher',  icon: '🏁', tone: 'mint',   label: T('Finisseur', 'Finisher', 'مُنجِز'), hint: T('Trois cours terminés', 'Three lessons finished', 'ثلاثة دروس منتهية'), have: finished, need: 3 },
+    { id: 'streak5',   icon: '🔥', tone: 'coral',  label: T('Cinq jours', 'Five days', 'خمسة أيام'), hint: T('Cinq jours d’affilée', 'Five days in a row', 'خمسة أيام متتالية'), have: streak, need: 5 },
+    { id: 'subjects3', icon: '🧭', tone: 'amber',  label: T('Trois matières', 'Three subjects', 'ثلاث مواد'), hint: T('Trois matières explorées', 'Three subjects explored', 'ثلاث مواد مستكشفة'), have: subjectsSeen, need: 3 },
+    { id: 'goal',      icon: '🎯', tone: 'pink',   label: T('Objectif atteint', 'Goal reached', 'تحقق الهدف'), hint: T('Objectif de la semaine', 'This week\u2019s goal', 'هدف الأسبوع'), have: goalDone, need: goalTotal },
+  ]
+
+  const board = [...friends, { name, xp, streak, avatar: meAvatar }]
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, 6)
   const medals = ['🥇', '🥈', '🥉']
 
   const card: React.CSSProperties = {
@@ -303,7 +323,7 @@ export function StudentHome({
                 <div key={f.name + i} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 12px', border: '2px solid var(--ink)', borderRadius: 999, background: isMe ? 'color-mix(in srgb, var(--tint) 20%, var(--raised))' : 'var(--raised)' }}>
                   <span style={{ width: 22, textAlign: 'center', fontSize: 14 }}>{medals[i] ?? <span className="mono" style={{ fontSize: 11, color: 'var(--fg-3)' }}>{i + 1}</span>}</span>
                   <span style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', border: '2px solid var(--ink)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                    <Avatar {...seedAvatar(f.name)} size={28} />
+                    <Avatar {...(f.avatar ?? seedAvatar(f.name))} size={28} />
                   </span>
                   <span style={{ flex: 1, fontWeight: isMe ? 800 : 600, fontSize: 13.5, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
                   <span className="mono" style={{ fontSize: 11, color: 'var(--pink)' }}>🔥{f.streak}</span>
@@ -353,6 +373,12 @@ export function StudentHome({
           </p>
         </section>
       </div>
+
+      <Achievements
+        badges={badges}
+        title={T('Vos distinctions', 'Your badges', 'أوسمتك')}
+        sub={T('Gagnées, pas offertes', 'Earned, not given', 'مكتسبة لا موهوبة')}
+      />
     </div>
   )
 }
