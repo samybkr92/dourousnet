@@ -526,3 +526,46 @@ end; $$;
 grant execute on function public.auth_throttle_check(text) to anon, authenticated;
 grant execute on function public.auth_throttle_fail(text)  to anon, authenticated;
 grant execute on function public.auth_throttle_ok(text)    to anon, authenticated;
+
+
+-- ── Account deletion ──────────────────────────────────────────────────
+-- The profile page's Danger Zone calls /rest/v1/rpc/delete_user. It lived only
+-- in supabase-delete-user.sql, which was never applied to this project and was
+-- not part of this file, so the button answered PGRST202 on every press:
+-- nobody could delete their own account.
+--
+-- search_path is pinned. A security-definer function without one resolves
+-- unqualified names against the caller's path, which is the caller's to set.
+--
+-- Storage is deliberately NOT touched here. Postgres refuses a direct
+-- `delete from storage.objects` on Supabase (42501, "This prevents accidental
+-- data loss from orphaned objects"), because the object rows and the files
+-- behind them are only kept in step by the storage API. /api/auth/delete
+-- clears the user's files through that API first, then calls this.
+create or replace function public.delete_user()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  -- profiles cascades to courses, planner_slots and interactions, and courses
+  -- cascades to flashcards. Interactions this user made on somebody else's
+  -- course are keyed on user_id, so they go explicitly.
+  delete from public.interactions where user_id = uid;
+  delete from public.interactions
+   where course_id in (select id from public.courses where teacher_id = uid);
+  delete from public.courses  where teacher_id = uid;
+  delete from public.profiles where id = uid;
+  delete from auth.users      where id = uid;
+end;
+$$;
+
+revoke execute on function public.delete_user() from public, anon;
+grant  execute on function public.delete_user() to authenticated;

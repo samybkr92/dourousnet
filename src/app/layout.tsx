@@ -5,9 +5,37 @@ import './marketing.css'
 import { UiProvider } from '@/context/UiContext'
 import { getServerLang } from '@/lib/i18n'
 
+/**
+ * Two lines of title and description were the whole of it, so a link pasted
+ * into LinkedIn, WhatsApp or Slack rendered as a bare box with the domain in
+ * it - no image, no title, no summary. metadataBase is what lets Next resolve
+ * opengraph-image.tsx to an absolute URL, which every one of those crawlers
+ * requires.
+ */
+const SITE = 'https://dourousnet.vercel.app'
+const DESCRIPTION =
+  'Lessons, files and revision in one place: a teacher publishes, a student opens it, revises with flashcards and plans the week. Built for Algerian students, in French, English and Arabic.'
+
 export const metadata: Metadata = {
-  title: 'Dourous-Net',
-  description: 'Plateforme de cours particuliers en Algérie | Private tutoring platform in Algeria',
+  metadataBase: new URL(SITE),
+  title: { default: 'Dourous-Net', template: '%s · Dourous-Net' },
+  description: DESCRIPTION,
+  applicationName: 'Dourous-Net',
+  keywords: ['Algérie', 'cours', 'lycée', 'BAC', 'révision', 'dourous', 'دروس'],
+  openGraph: {
+    type: 'website',
+    siteName: 'Dourous-Net',
+    title: 'Dourous-Net — lessons, files and revision in one place',
+    description: DESCRIPTION,
+    url: SITE,
+    locale: 'fr_DZ',
+    alternateLocale: ['en_US', 'ar_DZ'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Dourous-Net — lessons, files and revision in one place',
+    description: DESCRIPTION,
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
