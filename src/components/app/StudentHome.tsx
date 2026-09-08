@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useUi } from '@/context/UiContext'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
-import { Achievements, type Badge } from '@/components/dashboard/Achievements'
 
 /**
  * Student dashboard, rebuilt from the mockup's `showStudentDash` block.
@@ -91,14 +90,6 @@ export function StudentHome({
   const opened = courses.filter((c) => c.progress > 0).length
   const finished = courses.filter((c) => c.progress === 100).length
   const subjectsSeen = new Set(courses.filter((c) => c.progress > 0).map((c) => c.subject)).size
-  const badges: Badge[] = [
-    { id: 'firstOpen', icon: '📖', tone: 'violet', label: T('Premier cours ouvert', 'First lesson opened', 'أول درس مفتوح'), hint: T('Un cours ouvert', 'One lesson opened', 'درس واحد مفتوح'), have: opened, need: 1 },
-    { id: 'fiveOpen',  icon: '📚', tone: 'sky',    label: T('Cinq cours', 'Five lessons', 'خمسة دروس'), hint: T('Cinq cours ouverts', 'Five lessons opened', 'خمسة دروس مفتوحة'), have: opened, need: 5 },
-    { id: 'finisher',  icon: '🏁', tone: 'mint',   label: T('Finisseur', 'Finisher', 'مُنجِز'), hint: T('Trois cours terminés', 'Three lessons finished', 'ثلاثة دروس منتهية'), have: finished, need: 3 },
-    { id: 'streak5',   icon: '🔥', tone: 'coral',  label: T('Cinq jours', 'Five days', 'خمسة أيام'), hint: T('Cinq jours d’affilée', 'Five days in a row', 'خمسة أيام متتالية'), have: streak, need: 5 },
-    { id: 'subjects3', icon: '🧭', tone: 'amber',  label: T('Trois matières', 'Three subjects', 'ثلاث مواد'), hint: T('Trois matières explorées', 'Three subjects explored', 'ثلاث مواد مستكشفة'), have: subjectsSeen, need: 3 },
-    { id: 'goal',      icon: '🎯', tone: 'pink',   label: T('Objectif atteint', 'Goal reached', 'تحقق الهدف'), hint: T('Objectif de la semaine', 'This week\u2019s goal', 'هدف الأسبوع'), have: goalDone, need: goalTotal },
-  ]
 
   const board = [...friends, { name, xp, streak, avatar: meAvatar }]
     .sort((a, b) => b.xp - a.xp)
@@ -373,12 +364,6 @@ export function StudentHome({
           </p>
         </section>
       </div>
-
-      <Achievements
-        badges={badges}
-        title={T('Vos distinctions', 'Your badges', 'أوسمتك')}
-        sub={T('Gagnées, pas offertes', 'Earned, not given', 'مكتسبة لا موهوبة')}
-      />
     </div>
   )
 }

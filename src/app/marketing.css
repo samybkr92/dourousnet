@@ -79,9 +79,7 @@ html[data-theme="grey"] .dn {
 
   position:relative;
   min-height:100vh;
-  background-color:var(--bg);
-  background-image:var(--grid);
-  background-attachment:scroll; /* `fixed` repaints the full grid every scroll frame */
+  color-scheme:inherit;
   color:var(--fg);
   font-family:'Kalam','Patrick Hand','Cairo',ui-rounded,system-ui,sans-serif;
   line-height:1.6;
@@ -100,6 +98,25 @@ html[data-theme="grey"] .dn {
    .card's, so the one panel on the page that was not the card colour was this
    one. Scoped off here; the tokens and typography still apply. */
 .card.dn{min-height:0;background-color:var(--bg-alt);background-image:none}
+
+/* The paper ground, pinned.
+   It was painted as this element's own background, which scrolls with the
+   element — so the grid slid under the content and drifted further on an
+   elastic overscroll. `background-attachment:fixed` would hold it still but
+   repaints the whole gradient every scroll frame, which is why it was not used.
+   A position:fixed layer holds still for free: the compositor keeps it, and
+   nothing repaints while you scroll. :not(.card) because the character builder
+   borrows `.dn` for its tokens and must not get a full-screen backdrop. */
+.dn:not(.card){background-color:transparent}
+.dn:not(.card)::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-color:var(--bg);
+  background-image:var(--grid);
+}
 
 .dn *,.dn *::before,.dn *::after{box-sizing:border-box}
 /* Not .btn: a button that happens to be an anchor keeps its own colour.

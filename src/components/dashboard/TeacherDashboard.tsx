@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { ArrowRight, BookOpen, FileText, Eye, Users, Plus } from 'lucide-react'
 import { ts } from '@/lib/i18n'
 import StatCards from './StatCards'
-import { Achievements, type Badge } from './Achievements'
 import { Avatar, seedAvatar } from '@/components/avatar/Avatar'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
@@ -70,15 +69,6 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
       .map((a) => new Date(a.created_at).toDateString()),
   ).size
 
-  const rating = Number(profile?.rating ?? 0)
-  const badges: Badge[] = [
-    { id: 'first',   icon: '📘', tone: 'violet', label: t('badges','firstLesson'),  hint: t('badges','firstLessonHint'),  have: totalCourses,  need: 1 },
-    { id: 'ten',     icon: '📚', tone: 'sky',    label: t('badges','tenLessons'),   hint: t('badges','tenLessonsHint'),   have: totalCourses,  need: 10 },
-    { id: 'files',   icon: '📎', tone: 'amber',  label: t('badges','filesShared'),  hint: t('badges','filesSharedHint'),  have: totalPdfs,     need: 5 },
-    { id: 'reader',  icon: '👀', tone: 'mint',   label: t('badges','firstReader'),  hint: t('badges','firstReaderHint'),  have: totalStudents, need: 1 },
-    { id: 'reach',   icon: '🎯', tone: 'coral',  label: t('badges','reach25'),      hint: t('badges','reach25Hint'),      have: totalStudents, need: 25 },
-    { id: 'rated',   icon: '⭐', tone: 'pink',   label: t('badges','wellRated'),    hint: t('badges','wellRatedHint'),    have: Math.round(rating * 10), need: 45 },
-  ]
 
   const dayLetters = lang === 'ar'
     ? ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']
@@ -243,7 +233,6 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
           </div>
         </section>
 
-        <Achievements badges={badges} title={t('badges','title')} sub={t('badges','sub')} />
       </div>
     </div>
   )
