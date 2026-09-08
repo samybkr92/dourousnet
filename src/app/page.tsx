@@ -199,6 +199,24 @@ export default function HomePage() {
    * values until hydration finishes, or React reports a prop mismatch. */
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+
+  // A recovery link that lands here instead of on /auth/reset.
+  //
+  // Supabase honours the redirect we ask for only when the URL is in the
+  // project's redirect allow-list; otherwise it falls back to the project's
+  // Site URL, which is this page. The tokens still arrive, in the fragment —
+  // they would simply sit here unread while the student stares at the
+  // marketing page wondering what happened. Hand them on instead, so the flow
+  // survives one line of dashboard configuration being wrong.
+  useEffect(() => {
+    const raw = window.location.hash.replace(/^#/, '')
+    if (!raw) return
+    const h = new URLSearchParams(raw)
+    const recovery = h.get('type') === 'recovery' && h.get('access_token')
+    const failed = h.get('error_description')
+    if (!recovery && !failed) return
+    window.location.replace(`/auth/reset#${raw}`)
+  }, [])
   const uiTheme = mounted ? theme : 'dark'
   const uiTint = mounted ? tint : '#9B5CFF'
 

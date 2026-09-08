@@ -75,7 +75,13 @@ export default function LoginPage() {
         <div style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--fg-2)' }}>{T('Mot de passe', 'Password', 'كلمة السر')}</span>
-            <span style={{ fontSize: 12, color: 'var(--accent)' }}>{T('Oublié ?', 'Forgot?', 'نسيت؟')}</span>
+            {/* This was a bare <span> painted in the accent colour: it looked
+                like a link, and a student who had forgotten their password
+                clicked it and nothing happened, with no other way back into
+                their account. */}
+            <Link href="/auth/forgot" style={{ fontSize: 12, color: 'var(--accent)' }}>
+              {T('Oublié ?', 'Forgot?', 'نسيت؟')}
+            </Link>
           </div>
           <input type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)}
             placeholder="••••••••••" style={authField} />
