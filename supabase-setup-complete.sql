@@ -691,3 +691,55 @@ create policy courses_select on public.courses
          and e.status = 'active'
     )
   );
+
+
+-- ── Reading the class, without exposing the roster ────────────────────
+-- The dashboard's board was handed a hard-coded empty array, so it showed the
+-- reader alone under a "Gold league" label with nothing behind it. Real
+-- classmates are derivable now that enrolments exist - the people sharing a
+-- teacher with you - but a student cannot read another student's enrolment
+-- rows (enrollments_select scopes them to the two parties), and widening that
+-- policy would hand the entire roster to everyone in it.
+--
+-- These return exactly what each screen needs and nothing else: no emails, no
+-- rows, no way to enumerate anybody you do not already share a teacher with.
+create or replace function public.classmates()
+returns table (id uuid, full_name text, avatar jsonb, finished bigint, days bigint)
+language sql stable security definer set search_path = public
+as $$
+  with mine as (
+    select e.teacher_id from public.enrollments e
+     where e.student_id = (select auth.uid()) and e.status = 'active'
+  ),
+  peers as (
+    select distinct e.student_id from public.enrollments e
+      join mine m on m.teacher_id = e.teacher_id
+     where e.status = 'active'
+  )
+  select p.id, p.full_name, p.avatar,
+         (select count(*) from public.interactions i
+           where i.user_id = p.id and i.status = 'completed'),
+         (select count(distinct date_trunc('day', i.created_at)) from public.interactions i
+           where i.user_id = p.id)
+    from peers pe join public.profiles p on p.id = pe.student_id
+   order by 4 desc, p.full_name limit 12;
+$$;
+
+revoke execute on function public.classmates() from public, anon;
+grant  execute on function public.classmates() to authenticated;
+
+-- The student dashboard listed the five highest-rated teachers on the platform
+-- under the heading "your teachers" - strangers, none of whom taught them.
+create or replace function public.my_teachers()
+returns table (id uuid, full_name text, specialty text, rating numeric, avatar jsonb)
+language sql stable security definer set search_path = public
+as $$
+  select p.id, p.full_name, p.specialty, p.rating, p.avatar
+    from public.enrollments e
+    join public.profiles p on p.id = e.teacher_id
+   where e.student_id = (select auth.uid()) and e.status = 'active'
+   order by p.full_name;
+$$;
+
+revoke execute on function public.my_teachers() from public, anon;
+grant  execute on function public.my_teachers() to authenticated;

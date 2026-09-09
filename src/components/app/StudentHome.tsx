@@ -304,9 +304,23 @@ export function StudentHome({
 
         <section style={{ ...card, borderRadius: '12px 26px 12px 26px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
-            <h2 style={h2}>{T('Classement', 'Friends board', 'الترتيب')}</h2>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>{T('Ligue Or', 'Gold league', 'الدوري الذهبي')}</span>
+            <h2 style={h2}>{T('Votre classe', 'Your class', 'قسمك')}</h2>
+            {/* "Gold league" was a label with nothing behind it, over a board
+                whose only row was the reader — friends was hard-coded empty.
+                These are the students who share a teacher with you. */}
+            <span className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)' }}>
+              {friends.length > 0
+                ? `${friends.length + 1} ${T('élèves', 'students', 'طالب')}`
+                : T('vous seul pour l’instant', 'just you so far', 'أنت وحدك الآن')}
+            </span>
           </div>
+          {friends.length === 0 && (
+            <p style={{ fontSize: 13, color: 'var(--fg-3)', margin: '0 0 12px', lineHeight: 1.6 }}>
+              {T('Personne d’autre chez vos professeurs pour l’instant. Le classement se remplit quand d’autres élèves les rejoignent.',
+                 'Nobody else with your teachers yet. This fills up as other students join them.',
+                 'لا أحد آخر مع أساتذتك بعد. تمتلئ القائمة عندما ينضم طلاب آخرون.')}
+            </p>
+          )}
           <div style={{ display: 'grid', gap: 8 }}>
             {board.map((f, i) => {
               const isMe = f.name === name

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
-import { StudentHome, type Course, type Teacher } from './StudentHome'
+import { StudentHome, type Course, type Teacher, type Friend } from './StudentHome'
 
 const TONES = ['violet', 'mint', 'pink', 'sky', 'amber', 'coral']
 
@@ -15,17 +15,25 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
 
   let courses: Course[] = []
   let teachers: Teacher[] = []
+  let classmates: Friend[] = []
   let weekMinutes = [0, 0, 0, 0, 0, 0, 0]
 
   if (access) {
     const h = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
-    const [coursesRes, teachRes, interRes] = await Promise.all([
+    const [coursesRes, teachRes, interRes, matesRes] = await Promise.all([
       fetch(`${supabaseUrl()}/rest/v1/courses?select=id,title,subject,teacher_id,file_count,created_at,profiles(full_name,specialty)&order=created_at.desc&limit=8`,
         { headers: h, next: { revalidate: 15 } }),
-      fetch(`${supabaseUrl()}/rest/v1/profiles?select=id,full_name,specialty,rating,avatar&role=eq.teacher&order=rating.desc.nullslast&limit=5`,
-        { headers: h, next: { revalidate: 30 } }),
+      // The teachers who actually teach this reader. This listed the five
+      // highest-rated teachers on the platform — strangers, none of whom had
+      // anything to do with them — under the heading "your teachers".
+      fetch(`${supabaseUrl()}/rest/v1/rpc/my_teachers`,
+        { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' }),
       fetch(`${supabaseUrl()}/rest/v1/interactions?select=course_id,status,created_at&user_id=eq.${profile?.id ?? ''}`,
         { headers: h, cache: 'no-store' }),
+      // The people sharing a teacher with them. The board used to be handed an
+      // empty array, so it showed the reader alone and called it a league.
+      fetch(`${supabaseUrl()}/rest/v1/rpc/classmates`,
+        { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' }),
     ])
 
     const raw: any[] = coursesRes.ok ? await coursesRes.json().catch(() => []) : []
@@ -63,6 +71,16 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
       avatar: t.avatar ?? undefined,
     }))
 
+    const mateRaw: any[] = matesRes.ok ? await matesRes.json().catch(() => []) : []
+    classmates = mateRaw
+      .filter((m) => m.id !== profile?.id)
+      .map((m) => ({
+        name: m.full_name || '—',
+        xp: Number(m.finished ?? 0) * 120,
+        streak: Number(m.days ?? 0),
+        avatar: m.avatar ?? undefined,
+      }))
+
     // Reading activity per weekday, derived from interaction timestamps.
     for (const it of inter) {
       const d = new Date(it.created_at)
@@ -87,7 +105,7 @@ export default async function StudentHomeServer({ profile, lang }: { profile: an
       xp={courses.filter((c) => c.progress > 0).length * 120}
       level={Math.max(1, Math.floor(courses.filter((c) => c.progress > 0).length / 2) + 1)}
       streak={weekMinutes.filter(Boolean).length}
-      friends={[]}
+      friends={classmates}
       quests={[
         { name: fr ? 'Ouvrir 2 cours' : 'Open 2 lessons', reward: '+50 XP', done: Math.min(2, courses.filter((c) => c.progress > 0).length), total: 2 },
         { name: fr ? 'Terminer un quiz' : 'Finish a quiz', reward: '+30 XP', done: 0, total: 1 },
