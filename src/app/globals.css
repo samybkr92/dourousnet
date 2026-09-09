@@ -340,11 +340,74 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .composer-pair{grid-template-columns:repeat(2,minmax(0,1fr));}
 @media (max-width:720px){.composer-pair{grid-template-columns:1fr;}}
 
-/* Thirty banners, fifteen to a row, so the set reads as two even rows. */
-.banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
+/* ── The composer, tabbed ────────────────────────────────────────────
+   Stacked, the seven groups came to a little over 5000px on a 390px phone:
+   thirteen screens to reach the colours, with the character you are building
+   long gone off the top. The stage is pinned and one panel is mounted at a
+   time, so the tallest thing left is the haircuts. */
+.composer{display:grid;gap:18px;justify-items:center;width:100%;}
+
+.composer-stage{
+  position:sticky;top:0;z-index:3;
+  display:grid;justify-items:center;gap:12px;
+  width:100%;padding:4px 0 10px;
+  background:var(--surface);
+}
+/* The pinned stage would otherwise cut off flush against the panel. */
+.composer-stage::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--border);
+}
+.composer-portrait{
+  position:relative;display:grid;place-items:center;
+  width:204px;height:204px;border-radius:50%;
+  border:3px solid var(--ink);box-shadow:var(--sh-2);
+}
+.composer-portrait svg{width:188px;height:188px;}
+
+/* One row, scrolled sideways rather than wrapped into three that push the
+   panel down the screen. The scrollbar is hidden because the strip is short
+   enough to read as swipeable without one. */
+.composer-tabs{
+  display:flex;gap:7px;justify-content:center;
+  width:100%;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;
+  padding:2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.composer-tabs::-webkit-scrollbar{display:none;}
+/* Centred while it fits, flush-start once it overflows — a centred strip that
+   overflows hides its first tab behind the left edge with no way back. */
+@media (max-width:640px){.composer-tabs{justify-content:flex-start;}}
+
+.composer-panel{
+  display:grid;justify-items:center;width:100%;
+  min-height:230px;
+}
+
+.hair-grid{
+  display:grid;gap:8px;width:100%;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+}
+@media (max-width:1180px){.hair-grid{grid-template-columns:repeat(8,minmax(0,1fr));}}
+@media (max-width:900px){.hair-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (max-width:520px){.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.hair-grid svg{width:100%;height:100%;}
+
+/* Shorter stage on a phone: the portrait is pinned, so every pixel it takes
+   is a pixel the panel under it never gets. */
+@media (max-width:560px){
+  .composer-portrait{width:150px;height:150px;}
+  .composer-portrait svg{width:138px;height:138px;}
+  .composer-stage{gap:9px;padding:2px 0 8px;}
+}
+
+/* Forty-five banners. width:100% because the panel that holds it centres its
+   children, and a grid with justify-items:center shrink-wraps to its content —
+   which turned fifty-pixel tiles into a field of dots. */
+.banner-grid{width:100%;grid-template-columns:repeat(15,minmax(0,1fr));}
 @media (max-width:1180px){.banner-grid{grid-template-columns:repeat(10,minmax(0,1fr));}}
-@media (max-width:780px){.banner-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
-@media (max-width:460px){.banner-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media (max-width:780px){.banner-grid{grid-template-columns:repeat(8,minmax(0,1fr));}}
+@media (max-width:460px){.banner-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
 
 /* Colour swatches, five to a row: fifteen colours become three tidy rows
    instead of one ragged wrap that changed shape with the container. */
@@ -972,4 +1035,53 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 .dn-splash-mark{animation:dnSplashIn .5s cubic-bezier(.2,1.1,.35,1) both}
 @media (prefers-reduced-motion: reduce){
   .dn-splash-mark{animation:none}
+}
+
+
+/* ── The profile on a phone ──────────────────────────────────────────
+   The cover is a desktop shape: a 132px banner, then the portrait and the
+   name side by side, then four facts on one line. Narrowed rather than
+   redesigned, it put the name hard against the left edge under an off-centre
+   portrait, and the four facts became four left-aligned lines.
+
+   Under 560px the whole identity block becomes one centred column and the
+   facts a two-up grid, which also saves two lines of height. */
+@media (max-width: 560px) {
+  .profile-banner { height: 96px !important; }
+  .profile-cover { padding: 0 1rem 1.1rem !important; margin-top: -38px !important; }
+
+  .profile-id {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center;
+    gap: .6rem !important;
+  }
+  .profile-id > div { min-width: 0 !important; padding-bottom: 0 !important; }
+  .profile-id h1 { font-size: 1.6rem !important; }
+  .profile-id > div > div { justify-content: center; }
+
+  .profile-facts {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem .8rem !important;
+    justify-items: center;
+  }
+  .profile-facts > div { justify-content: center; max-width: 100%; }
+
+  /* The composer already carries its own padding, and 1.5rem a side on a
+     375px screen is 8% of the width spent on nothing. */
+  .composer-card { padding: 1rem .7rem !important; }
+  .composer-card > h2,
+  .composer-card > p { text-align: center; }
+
+  .profile-save-row { justify-content: center !important; text-align: center; }
+  .profile-save-row p { width: 100%; }
+  .profile-card-head { justify-content: center !important; gap: .8rem; flex-wrap: wrap; }
+
+  /* Key on one line, value under it and centred — the two-column row worked
+     down to about 340px and then started hyphenating the wilaya. */
+  .record-row { flex-direction: column; align-items: center; gap: .15rem; padding: .6rem 0; }
+  .record-key { justify-content: center; }
+  .record-val { text-align: center; }
+  .record-note { text-align: center; }
 }

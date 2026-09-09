@@ -156,10 +156,10 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
         background: 'var(--bg-alt)', boxShadow: 'var(--shadow-md)',
       }}>
         {/* The chosen banner, full width. */}
-        <div style={{ ...bannerStyle(avatar.banner), height: 132, borderBottom: '1px solid var(--border)' }} />
+        <div className="profile-banner" style={{ ...bannerStyle(avatar.banner), height: 132, borderBottom: '1px solid var(--border)' }} />
 
-        <div style={{ padding: '0 1.8rem 1.5rem', marginTop: -46 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.1rem', flexWrap: 'wrap' }}>
+        <div className="profile-cover" style={{ padding: '0 1.8rem 1.5rem', marginTop: -46 }}>
+          <div className="profile-id" style={{ display: 'flex', alignItems: 'flex-end', gap: '1.1rem', flexWrap: 'wrap' }}>
             <div style={{
               width: 104, height: 104, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
               border: '4px solid var(--bg-alt)', background: 'var(--surface)',
@@ -193,7 +193,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
           </div>
 
           {/* The facts, on one line instead of stacked down a narrow column. */}
-          <div style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginTop: '1.1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+          <div className="profile-facts" style={{ display: 'flex', gap: '1.4rem', flexWrap: 'wrap', marginTop: '1.1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
             {[
               { icon: Mail,     val: profile?.email },
               { icon: MapPin,   val: form.wilaya },
@@ -217,7 +217,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
       <div className="fade-up d1" style={{ display: 'grid', gap: '1.25rem' }}>
 
         {/* Character composer */}
-        <div className="card dn" style={{ padding: '1.5rem' }}>
+        <div className="card dn composer-card" style={{ padding: '1.5rem' }}>
           <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: '0 0 .25rem' }}>
             {t('profile', 'avatarTitle')}
           </h2>
@@ -231,7 +231,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
               so you could rebuild your character, read "save to apply it
               everywhere", and find nothing to press — the changes were state
               and died on the next navigation. */}
-          <div style={{
+          <div className="profile-save-row" style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             gap: '1rem', flexWrap: 'wrap',
             marginTop: '1.4rem', paddingTop: '1.2rem', borderTop: '1px solid var(--border)',
@@ -261,7 +261,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
         {/* Edit card */}
         <div className="card fade-up d2">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+          <div className="profile-card-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
             <p style={{ margin: 0, fontWeight: 700, fontSize: '1rem', color: 'var(--text)' }}>{t('profile', 'personalInfo')}</p>
             {!editing && (
               <button onClick={() => setEditing(true)} className="btn btn-surface btn-sm">

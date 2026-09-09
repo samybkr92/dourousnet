@@ -56,7 +56,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   top: 'tee',
   accessory: '',
   jewel: '',
-  banner: 'violetDots',
+  banner: 'lilac',
   skinC: '#EFC08F',
   hairC: '#241813',
   shirtC: '#0080D6',

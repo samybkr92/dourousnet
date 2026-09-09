@@ -180,68 +180,114 @@ const columns = (id: string, bg: string, ink: string, w = 15): Banner => ({
   size: 'auto',
 })
 
-/** Forty-five. Ordered so the picker reads dark → warm → bright → cool. */
+/**
+ * Forty-five colours, no two of which read as the same colour.
+ *
+ * The first set was built by family — six greys, four creams, four roses,
+ * three violets — so it was technically forty-five hexes and visibly about
+ * nine swatches shown five times each, which is what it looked like in the
+ * picker. These are spread across the wheel instead and checked by distance:
+ * the closest pair is 28 units apart in RGB, where the old set had pairs
+ * five apart.
+ *
+ * Each is named for its colour rather than for its family and pattern, and
+ * the pattern cycles through all nine so no two neighbours share one.
+ *
+ * The old ids are gone; BANNER_ALIASES below maps every one of them to its
+ * nearest replacement so a saved profile keeps a background it recognises.
+ */
 export const BANNERS: Banner[] = [
-  stripe('slateStripe', '#3A4150', 'rgba(255,255,255,.14)'),
-  grid('slateGrid', '#2E3440', 'rgba(255,255,255,.13)'),
-  dots('inkDots', '#22262F', 'rgba(255,255,255,.16)'),
-  check('inkCheck', '#2B3240', 'rgba(255,255,255,.08)'),
-  plain('inkPlain', '#2A2F3A'),
-  rays('inkRays', '#242A36', 'rgba(255,255,255,.07)'),
+  // Darks and neutrals.
+  stripe('onyx', '#12141A', 'rgba(255,255,255,.16)'),
+  grid('slate', '#3E4A63', 'rgba(255,255,255,.16)'),
+  dots('pine', '#1E3A34', 'rgba(255,255,255,.16)'),
+  check('plum', '#3A2A46', 'rgba(255,255,255,.16)'),
+  plain('umber', '#56422A'),
+  rays('steel', '#5A6470', 'rgba(255,255,255,.16)'),
 
-  stripe('sandStripe', '#E8D5B7', 'rgba(120,80,30,.20)'),
-  grid('creamGrid', '#F5EBDC', 'rgba(150,110,60,.20)'),
-  dots('sandDots', '#EBD9BE', 'rgba(140,95,40,.24)'),
-  plain('creamPlain', '#F3E9D8'),
-  stripe('clayStripe', '#D99B6C', 'rgba(90,45,15,.22)'),
-  waves('sandWaves', '#EFDCC0', 'rgba(140,95,40,.30)'),
+  // Warm neutrals, light to dark.
+  zigzag('ivory', '#FBF3E4', 'rgba(0,0,0,.22)'),
+  columns('sand', '#E8D5B7', 'rgba(0,0,0,.22)'),
+  waves('wheat', '#D9B98C', 'rgba(0,0,0,.22)'),
+  stripe('camel', '#B98A5E', 'rgba(0,0,0,.22)'),
+  grid('cocoa', '#7A5236', 'rgba(255,255,255,.16)'),
 
-  stripe('orangeStripe', '#F58A2E', 'rgba(120,50,0,.20)'),
-  dots('amberDots', '#FFC94A', 'rgba(140,85,0,.26)'),
-  rays('amberRays', '#FFD45E', 'rgba(150,90,0,.16)'),
-  plain('amberPlain', '#FFC94A'),
-  stripe('coralStripe', '#F07566', 'rgba(110,25,15,.20)'),
-  dots('roseDots', '#FFB3C4', 'rgba(150,30,70,.24)'),
+  // Reds through gold.
+  dots('crimson', '#D91E36', 'rgba(255,255,255,.16)'),
+  check('vermilion', '#F0533A', 'rgba(255,255,255,.16)'),
+  plain('tangerine', '#F58A2E'),
+  rays('apricot', '#FFAE6B', 'rgba(0,0,0,.22)'),
+  zigzag('amber', '#FFC02E', 'rgba(0,0,0,.22)'),
+  columns('gold', '#E0A81A', 'rgba(0,0,0,.22)'),
+  waves('rust', '#A8532A', 'rgba(255,255,255,.16)'),
 
-  plain('rosePlain', '#FF9BB4'),
-  check('roseCheck', '#F58AA6', 'rgba(140,20,60,.14)'),
-  stripe('magentaStripe', '#E0489A', 'rgba(90,0,45,.22)'),
-  rays('magentaRays', '#EC5BA6', 'rgba(90,0,45,.16)'),
-  dots('violetDots', '#AC91FF', 'rgba(50,10,120,.26)'),
-  grid('violetGrid', '#9B7BF5', 'rgba(40,5,110,.24)'),
+  // Yellows into the greens.
+  stripe('butter', '#FFE066', 'rgba(0,0,0,.22)'),
+  grid('chartreuse', '#B6D63A', 'rgba(0,0,0,.22)'),
+  dots('lime', '#7FBF3F', 'rgba(0,0,0,.22)'),
+  check('fern', '#4E9E4A', 'rgba(255,255,255,.16)'),
+  plain('emerald', '#1F7A46'),
+  rays('jade', '#16A57A', 'rgba(255,255,255,.16)'),
+  zigzag('teal', '#0E6E78', 'rgba(255,255,255,.16)'),
 
-  plain('violetPlain', '#8B63F5'),
-  stripe('indigoStripe', '#6A6BE0', 'rgba(20,15,90,.22)'),
-  rays('skyRays', '#4FB8E8', 'rgba(0,50,90,.16)'),
-  dots('skyDots', '#6FCFF5', 'rgba(0,60,100,.24)'),
-  grid('tealGrid', '#3FC4B0', 'rgba(0,60,55,.22)'),
-  stripe('mintStripe', '#5BD99A', 'rgba(0,70,40,.20)'),
+  // Cyans and blues.
+  columns('turquoise', '#1FBFC4', 'rgba(0,0,0,.22)'),
+  waves('aqua', '#7FD6F5', 'rgba(0,0,0,.22)'),
+  stripe('sky', '#3E9AD8', 'rgba(255,255,255,.16)'),
+  grid('azure', '#1F6FC4', 'rgba(255,255,255,.16)'),
+  dots('cobalt', '#2A4BB8', 'rgba(255,255,255,.16)'),
+  check('navy', '#22306E', 'rgba(255,255,255,.16)'),
+  plain('denim', '#5A7FB8'),
 
-  // Fifteen more, same order — dark, warm, bright, cool — with the chevron
-  // and column patterns that the first thirty had no version of.
-  zigzag('inkZigzag', '#262B36', 'rgba(255,255,255,.09)'),
-  columns('slateColumns', '#343B48', 'rgba(255,255,255,.10)'),
-  waves('inkWaves', '#2C323F', 'rgba(255,255,255,.12)'),
-  plain('charcoalPlain', '#1E222B'),
+  // Purples and pinks.
+  rays('indigo', '#5560D8', 'rgba(255,255,255,.16)'),
+  zigzag('violet', '#8B5CF0', 'rgba(255,255,255,.16)'),
+  columns('lilac', '#C9A0FF', 'rgba(0,0,0,.22)'),
+  waves('orchid', '#A8459E', 'rgba(255,255,255,.16)'),
+  stripe('magenta', '#E0489A', 'rgba(255,255,255,.16)'),
+  grid('hotpink', '#FF77C4', 'rgba(0,0,0,.22)'),
+  dots('blush', '#F58AA6', 'rgba(0,0,0,.22)'),
+  check('wine', '#8C2F4A', 'rgba(255,255,255,.16)'),
 
-  zigzag('sandZigzag', '#EAD7B8', 'rgba(130,88,34,.18)'),
-  columns('creamColumns', '#F2E6D2', 'rgba(150,110,60,.16)'),
-  check('clayCheck', '#D98F5E', 'rgba(80,38,12,.14)'),
-  grid('mochaGrid', '#B8825C', 'rgba(60,30,10,.22)'),
-
-  zigzag('amberZigzag', '#FFB833', 'rgba(140,80,0,.20)'),
-  columns('coralColumns', '#F58A7A', 'rgba(110,25,15,.16)'),
-  waves('roseWaves', '#FFA8BE', 'rgba(150,30,70,.26)'),
-
-  zigzag('violetZigzag', '#9B7BF5', 'rgba(40,5,110,.20)'),
-  columns('indigoColumns', '#5F63D6', 'rgba(15,10,80,.18)'),
-  check('skyCheck', '#63C6EF', 'rgba(0,55,95,.12)'),
-  grid('emeraldGrid', '#34B37A', 'rgba(0,55,35,.22)'),
+  // The last five, filling the gaps left between the families above.
+  plain('coral', '#FF7A5C'),
+  rays('salmon', '#E8836A', 'rgba(0,0,0,.22)'),
+  zigzag('olive', '#8A8F4A', 'rgba(255,255,255,.16)'),
+  columns('moss', '#5E7346', 'rgba(255,255,255,.16)'),
+  waves('mauve', '#9E7B8C', 'rgba(255,255,255,.16)'),
 ]
 
-/** Falls back to the first banner for anything unrecognised. */
+
+
+/**
+ * The ids the first two sets used, each pointing at its nearest replacement.
+ * Without this every profile saved before the recolour would fall back to the
+ * first banner — silently swapping a background the wearer chose for a dark
+ * blue-grey they did not.
+ */
+const BANNER_ALIASES: Record<string, string> = {
+  slateStripe: 'slate', slateGrid: 'steel', inkDots: 'onyx', inkCheck: 'plum',
+  inkPlain: 'umber', inkRays: 'pine', sandStripe: 'sand', creamGrid: 'ivory',
+  sandDots: 'wheat', creamPlain: 'ivory', clayStripe: 'camel', sandWaves: 'cocoa',
+  orangeStripe: 'tangerine', amberDots: 'amber', amberRays: 'gold',
+  amberPlain: 'butter', coralStripe: 'coral', roseDots: 'salmon',
+  rosePlain: 'blush', roseCheck: 'blush', magentaStripe: 'magenta',
+  magentaRays: 'orchid', violetDots: 'lilac', violetGrid: 'violet',
+  violetPlain: 'violet', indigoStripe: 'indigo', skyRays: 'sky',
+  skyDots: 'aqua', tealGrid: 'teal', mintStripe: 'jade',
+  inkZigzag: 'plum', slateColumns: 'steel', inkWaves: 'pine',
+  charcoalPlain: 'onyx', sandZigzag: 'wheat', creamColumns: 'ivory',
+  clayCheck: 'cocoa', mochaGrid: 'rust', amberZigzag: 'gold',
+  coralColumns: 'coral', roseWaves: 'hotpink', violetZigzag: 'violet',
+  indigoColumns: 'cobalt', skyCheck: 'turquoise', emeraldGrid: 'emerald',
+}
+
+/** Falls back through the alias table, then to the first banner. */
 export function bannerById(id: string | undefined): Banner {
-  return BANNERS.find((b) => b.id === id) ?? BANNERS[0]
+  const direct = BANNERS.find((b) => b.id === id)
+  if (direct) return direct
+  const alias = id ? BANNER_ALIASES[id] : undefined
+  return BANNERS.find((b) => b.id === alias) ?? BANNERS[0]
 }
 
 export const TOPS: { v: TopId; label: string }[] = [

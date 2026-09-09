@@ -394,13 +394,20 @@ export const BOY_HAIR: HairStyle[] = [
     // scalloped cloud rather than an oval, or it reads as a swim cap.
     id: 'afroBoy', label: 'Afro',
     back: (c) => (
-      <Puff c={c} r={13} pts={[[33, 30], [46, 19], [60, 15.4], [74, 19], [87, 30], [26.6, 44], [93.4, 44], [30, 58], [90, 58], [60, 30]]} />
+      <Puff c={c} r={12.4} pts={[[36, 27.4], [47.4, 17.4], [60, 14], [72.6, 17.4], [84, 27.4], [30.6, 38.6], [89.4, 38.6]]} />
     ),
     front: (c, dark) => (
       <g>
-        <Puff c={c} r={12.4} pts={[[34, 31], [46.6, 21], [60, 17.4], [73.4, 21], [86, 31], [28, 43], [92, 43]]} />
-        <path d="M 34 44 C 38.6 36 47.4 32.6 60 32.6 C 72.6 32.6 81.4 36 86 44 C 84 50 82.6 52 82 53.4 C 78 42 70 38.6 60 38.6 C 50 38.6 42 42 38 53.4 C 37.4 52 36 50 34 44 Z" fill={c} />
-        <Shine d="M 40 26.6 Q 54 19.4 68 22.6" dark={dark} w={3} />
+        <Puff c={c} r={11.6} pts={[[36.6, 28.6], [47.4, 19.4], [60, 16], [72.6, 19.4], [83.4, 28.6], [32, 38]]} />
+        <Puff c={c} r={11.6} pts={[[88, 38]]} />
+        <path d="M 34.6 40.6 C 39.4 33.4 48.6 30 60 30 C 71.4 30 80.6 33.4 85.4 40.6 C 84.6 44.6 84 47.4 83.6 49.4 C 79.4 39.4 71 36 60 36 C 49 36 40.6 39.4 36.4 49.4 C 36 47.4 35.4 44.6 34.6 40.6 Z" fill={c} />
+        {/* The taper: straight sides down past the ear, which is what makes it
+            the boys' shape rather than the round one. */}
+        <path d="M 37 44 C 36.4 48.6 36.4 52 37 55.4 M 83 44 C 83.6 48.6 83.6 52 83 55.4"
+          stroke={c} strokeWidth={4.6} fill="none" strokeLinecap="round" />
+        <path d="M 37 45 C 36.6 49 36.6 52 37 54.6 M 83 45 C 83.4 49 83.4 52 83 54.6"
+          stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
+        <Shine d="M 42 25.4 Q 54 18.6 66 21.4" dark={dark} w={2.8} />
       </g>
     ),
   },
@@ -421,8 +428,8 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'crew', label: 'Crew cut',
     front: (c, dark) => (
       <g>
-        <path d="M 34.4 50 C 33.4 28.6 44.6 20 60 20 C 75.4 20 86.6 28.6 85.6 50 C 84 42.6 81.4 38.4 77.4 36.6 C 70.6 34.6 49.4 34.6 42.6 36.6 C 38.6 38.4 36 42.6 34.4 50 Z" fill={c} {...edge} />
-        <path d="M 42.6 24.6 L 77.4 24.6" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.4} />
+        <path d="M 35.4 50 L 35.4 26.6 C 35.4 23 38.6 21 43.4 21 L 76.6 21 C 81.4 21 84.6 23 84.6 26.6 L 84.6 50 C 83.4 42.6 81 38.4 77.4 36.6 C 70.6 34.6 49.4 34.6 42.6 36.6 C 39 38.4 36.6 42.6 35.4 50 Z" fill={c} {...edge} />
+        <path d="M 43.4 25.4 L 76.6 25.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.38} />
       </g>
     ),
   },
@@ -455,8 +462,8 @@ export const BOY_HAIR: HairStyle[] = [
     id: 'caesar', label: 'Caesar',
     front: (c, dark) => (
       <g>
-        <path d="M 34 50 C 33 28.6 44.6 19.4 60 19.4 C 75.4 19.4 87 28.6 86 50 C 84.6 42 82 38 78.6 36.4 C 70 34 50 34 41.4 36.4 C 38 38 35.4 42 34 50 Z" fill={c} {...edge} />
-        <path d="M 44 33.4 C 52 31 68 31 76 33.4" stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
+        <path d="M 34 50 C 33 28.6 44.6 19.4 60 19.4 C 75.4 19.4 87 28.6 86 50 C 84.6 44.6 83 42.6 81 41.4 C 74 43.4 46 43.4 39 41.4 C 37 42.6 35.4 44.6 34 50 Z" fill={c} {...edge} />
+        <path d="M 40.6 40 C 48.6 42 71.4 42 79.4 40" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
       </g>
     ),
   },
@@ -474,35 +481,19 @@ export const BOY_HAIR: HairStyle[] = [
     ),
     front: (c, dark) => (
       <g>
-        <path d="M 32.6 39.4 C 32.6 21.4 44 13.4 60 13.4 C 76 13.4 87.4 21.4 87.4 39.4 Z" fill={c} {...edge} />
-        {/* The visor. Its lowest point is at the centre, where there is no
-            brow to hide; the brows themselves sit at x 44-56 and 64-76, where
-            this edge is still above y 42. */}
-        <path d="M 30 35.4 C 21.4 36.4 16.4 39 17.4 41.6 C 30 45.4 90 45.4 102.6 41.6 C 103.6 39 98.6 36.4 90 35.4 Z" fill={shade(c, 0.24)} {...edge} />
-        <path d="M 60 14 L 60 37.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.45} />
-        <path d="M 41 36 C 47.4 30 72.6 30 79 36" stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.4} />
-        <circle cx={60} cy={15} r={2.8} fill={shade(c, 0.36)} stroke={INK} strokeWidth={2.2} />
-      </g>
-    ),
-  },
-  {
-    // The same cap turned round. The brim goes behind the head, so what
-    // reads at the front is the adjuster gap at the nape of the crown.
-    id: 'capBack', label: 'Cap backwards', usesHat: true,
-    back: (c, dark, hairC) => (
-      <g>
-        <path d="M 33 40 C 29.4 50 29.6 59 33 66 C 32 57 32.4 47.4 34.6 40 Z M 87 40 C 90.6 50 90.4 59 87 66 C 88 57 87.6 47.4 85.4 40 Z" fill={hairC} {...edge} />
-        {/* The visor, pointing away from the viewer: all that is left of it
-            from the front is a tab either side of the crown. */}
-        <path d="M 33.4 26.6 C 25.4 27.4 21.4 30.6 22.6 33.4 C 27.4 34.6 33.4 33.4 37.4 30.6 Z M 86.6 26.6 C 94.6 27.4 98.6 30.6 97.4 33.4 C 92.6 34.6 86.6 33.4 82.6 30.6 Z" fill={shade(c, 0.24)} {...edge} />
-      </g>
-    ),
-    front: (c, dark) => (
-      <g>
-        <path d="M 32.6 41.4 C 32.6 22 44 13.4 60 13.4 C 76 13.4 87.4 22 87.4 41.4 Z" fill={c} {...edge} />
-        {/* The adjuster strap, which is the whole tell that it is backwards. */}
-        <rect x={51.4} y={33.4} width={17.2} height={7} rx={2.4} fill={shade(c, 0.4)} stroke={INK} strokeWidth={2.2} />
-        <path d="M 44 23.4 C 50.6 19 69.4 19 76 23.4" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
+        {/* Six panels, low and wide. The old crown was a tall smooth dome,
+            which is a bowler; a cap is flatter and sits further back. */}
+        <path d="M 31.4 38.6 C 30.6 20 43.4 11.4 60 11.4 C 76.6 11.4 89.4 20 88.6 38.6 Z" fill={c} {...edge} />
+        <path d="M 60 12 V 38" stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.4} />
+        <path d="M 45 14.6 C 40.6 22 38.6 30 38.6 38.2 M 75 14.6 C 79.4 22 81.4 30 81.4 38.2"
+          stroke={dark} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.32} />
+        {/* The bill. Thick at the centre and thinning to the ends, which is
+            what a curved bill looks like head-on — the flat sliver it
+            replaced read as a hat brim. It stays above y 42.6: the brows are
+            at y 43, and they carry all ten expressions. */}
+        <path d="M 30 36.6 C 42 31.6 78 31.6 90 36.6 C 98 37.4 103.4 39 102.6 41 C 90 42.6 30 42.6 17.4 41 C 16.6 39 22 37.4 30 36.6 Z"
+          fill={shade(c, 0.26)} {...edge} />
+        <circle cx={60} cy={12.6} r={2.8} fill={shade(c, 0.4)} stroke={INK} strokeWidth={2.2} />
       </g>
     ),
   },
@@ -516,11 +507,33 @@ export const BOY_HAIR: HairStyle[] = [
     ),
     front: (c, dark) => (
       <g>
-        <ellipse cx={60} cy={36.4} rx={37} ry={5.8} fill={shade(c, 0.18)} {...edge} />
-        <path d="M 41 37 C 40 19.4 45 12 60 12 C 75 12 80 19.4 79 37 Z" fill={c} {...edge} />
-        {/* The pinch along the top, then the band. */}
-        <path d="M 48 15.4 C 53.4 13 66.6 13 72 15.4" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
-        <path d="M 40.6 29.4 C 47 32 73 32 79.4 29.4 L 79.4 35 C 73 37.6 47 37.6 40.6 35 Z" fill={shade(c, 0.36)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+        {/* Brim first, with the underside showing as a darker lower edge. */}
+        <path d="M 60 28.6 C 83.4 28.6 99.4 31 99.4 34.6 C 99.4 38.2 83.4 40.6 60 40.6 C 36.6 40.6 20.6 38.2 20.6 34.6 C 20.6 31 36.6 28.6 60 28.6 Z"
+          fill={shade(c, 0.22)} {...edge} />
+        <path d="M 22.6 36.6 C 30 39.4 44 41 60 41 C 76 41 90 39.4 97.4 36.6"
+          stroke={shade(c, 0.44)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.8} />
+        {/* Crown, with the teardrop pinch that separates a hat from a pot. */}
+        <path d="M 41.4 33.4 C 40 17.4 46.6 10 60 10 C 73.4 10 80 17.4 78.6 33.4 Z" fill={c} {...edge} />
+        <path d="M 60 10.6 V 17.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.55} />
+        <path d="M 49.4 12.6 C 52.6 16.6 56.6 18.6 60 18.6 C 63.4 18.6 67.4 16.6 70.6 12.6"
+          stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
+        {/* The band. */}
+        <path d="M 41.8 26 C 48.6 28.6 71.4 28.6 78.2 26 L 78.4 31.4 C 71.4 34 48.6 34 41.6 31.4 Z"
+          fill={shade(c, 0.42)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+      </g>
+    ),
+  },
+
+  {
+    // Curls on top with the sides cut to the skin. In the set it is the one
+    // silhouette that is wide above and narrow at the ears — every other
+    // curly cut here is the same width all the way down.
+    id: 'curlFade', label: 'Curl fade',
+    front: (c, dark) => (
+      <g>
+        <Puff c={c} r={9.6} pts={[[41.4, 27.4], [51.4, 20.6], [62.6, 19], [73.4, 23.4], [80.6, 31.4]]} />
+        <path d="M 37.4 40 C 39.4 31.4 45.4 27.4 54 26.6 C 64.6 25.4 75.4 28.6 82.6 34.6 C 83.4 38.6 83.6 43 83.4 48 C 79.4 38.6 71.4 34.6 60 34.6 C 49.4 34.6 42 38.6 38.6 48 C 37.6 44.6 37.2 42 37.4 40 Z" fill={c} {...edge} />
+        <path d="M 37.4 44 L 37.4 52 M 83.4 44 L 83.4 52" stroke={dark} strokeWidth={2.4} strokeLinecap="round" opacity={0.5} />
       </g>
     ),
   },
@@ -888,20 +901,25 @@ export const GIRL_HAIR: HairStyle[] = [
     // Hijab with the tail draped forward over one shoulder — the everyday
     // way it is worn, and the reason one wrap was never enough.
     id: 'hijabDrape', label: 'Hijab drape', usesHat: true,
-    back: (c) => <path d="M 28.6 57 C 26.6 28 42 12.6 60 12.6 C 78 12.6 93.4 28 91.4 57 L 91.4 78 L 28.6 78 Z" fill={c} {...edge} />,
+    back: (c) => <path d="M 26 58 C 23.4 26 40 10.6 60 10.6 C 80 10.6 96.6 26 94 58 L 94 80 L 26 80 Z" fill={c} {...edge} />,
     overShoulder: (c, dark) => (
       <g>
-        <path d="M 28.6 55 C 27.4 66 29.4 74.6 33.4 81.4 C 39.4 86 52 87.4 60 86 C 56 96 52.6 106 51.4 120 L 30.6 120 C 27.4 100 26.6 76 28.6 55 Z" fill={c} {...edge} />
-        <path d="M 91.4 55 C 92.6 66 90.6 74.6 86.6 81.4 C 82 84.6 76 86 70.6 86 C 74.6 94 77.4 104 78.6 116 L 90.6 116 C 93.4 96 93.4 76 91.4 55 Z" fill={c} {...edge} />
-        <path d="M 36 92 C 38.6 102 40 111 40.6 120" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.45} />
+        {/* Straight to the hem on both sides, where the wrap stops at the
+            collarbone and curves back in. */}
+        <path d="M 26 56 C 25.4 74 26 96 25.4 120 L 49.4 120 C 46.6 96 45.4 74 46.6 56 Z" fill={c} {...edge} />
+        <path d="M 94 56 C 94.6 74 94 96 94.6 120 L 70.6 120 C 73.4 96 74.6 74 73.4 56 Z" fill={c} {...edge} />
+        <path d="M 33.4 74 C 32.6 92 33 106 34 120 M 86.6 74 C 87.4 92 87 106 86 120"
+          stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.4} />
       </g>
     ),
     front: (c, dark) => (
       <g>
-        <path d={band(28.6, 14.6, 70)} fill={c} {...edge} />
-        <path d="M 32.6 40 C 44.6 30.6 75.4 30.6 87.4 40" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.5} />
-        {/* The pin that holds the drape, under the chin on the left. */}
-        <circle cx={38.6} cy={69.4} r={2.8} fill={shade(c, 0.34)} stroke={INK} strokeWidth={2} />
+        <path d={band(26, 11.4, 72)} fill={c} {...edge} />
+        {/* The under-cap showing at the hairline, in a darker tone. Nothing
+            like it on the wrap or the turban. */}
+        <path d="M 41.4 44 C 41 30.6 48.6 23.4 60 23.4 C 71.4 23.4 79 30.6 78.6 44 C 76 34.6 69.4 30 60 30 C 50.6 30 44 34.6 41.4 44 Z"
+          fill={shade(c, 0.34)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+        <path d="M 30.6 42 C 43.4 31.4 76.6 31.4 89.4 42" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.4} />
       </g>
     ),
   },
@@ -932,9 +950,13 @@ export const GIRL_HAIR: HairStyle[] = [
     ),
     front: (c, dark) => (
       <g>
-        <path d="M 32.6 39.4 C 32.6 21.4 44 13.4 60 13.4 C 76 13.4 87.4 21.4 87.4 39.4 Z" fill={c} {...edge} />
-        <path d="M 30 35.4 C 21.4 36.4 16.4 39 17.4 41.6 C 30 45.4 90 45.4 102.6 41.6 C 103.6 39 98.6 36.4 90 35.4 Z" fill={shade(c, 0.24)} {...edge} />
-        <path d="M 60 14 L 60 37.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.45} />
+        <path d="M 31.4 38.6 C 30.6 20 43.4 11.4 60 11.4 C 76.6 11.4 89.4 20 88.6 38.6 Z" fill={c} {...edge} />
+        <path d="M 60 12 V 38" stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.4} />
+        <path d="M 45 14.6 C 40.6 22 38.6 30 38.6 38.2 M 75 14.6 C 79.4 22 81.4 30 81.4 38.2"
+          stroke={dark} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.32} />
+        <path d="M 30 36.6 C 42 31.6 78 31.6 90 36.6 C 98 37.4 103.4 39 102.6 41 C 90 42.6 30 42.6 17.4 41 C 16.6 39 22 37.4 30 36.6 Z"
+          fill={shade(c, 0.26)} {...edge} />
+        <circle cx={60} cy={12.6} r={2.8} fill={shade(c, 0.4)} stroke={INK} strokeWidth={2.2} />
       </g>
     ),
   },
@@ -947,11 +969,15 @@ export const GIRL_HAIR: HairStyle[] = [
     ),
     front: (c, dark) => (
       <g>
-        <ellipse cx={60} cy={36.4} rx={44} ry={7} fill={c} {...edge} />
-        <ellipse cx={60} cy={36.4} rx={30.6} ry={4.4} fill="none" stroke={dark} strokeWidth={2} opacity={0.4} />
-        <path d="M 42.6 37 C 41.4 20.6 47.4 13.4 60 13.4 C 72.6 13.4 78.6 20.6 77.4 37 Z" fill={c} {...edge} />
+        {/* The brim droops at the ends rather than sitting flat, which is the
+            whole difference between a sun hat and a lampshade. */}
+        <path d="M 60 25.4 C 78 25.4 90 27.4 98.6 30.6 C 105.4 33 107.4 37.4 103.4 40 C 96.6 43.4 80 45.4 60 45.4 C 40 45.4 23.4 43.4 16.6 40 C 12.6 37.4 14.6 33 21.4 30.6 C 30 27.4 42 25.4 60 25.4 Z"
+          fill={c} {...edge} />
+        <path d="M 20.6 38 C 30.6 41.4 44 43 60 43 C 76 43 89.4 41.4 99.4 38"
+          stroke={shade(c, 0.34)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.75} />
+        <path d="M 44.6 31.4 C 43.4 18.6 49.4 12.6 60 12.6 C 70.6 12.6 76.6 18.6 75.4 31.4 Z" fill={c} {...edge} />
         {/* A ribbon round the crown, so the hat has a front. */}
-        <path d="M 42.2 30 C 48.6 32.6 71.4 32.6 77.8 30 L 77.6 35.4 C 71.4 38 48.6 38 42.4 35.4 Z" fill={shade(c, 0.34)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+        <path d="M 44.8 25.4 C 50.6 27.4 69.4 27.4 75.2 25.4 L 75.4 30.6 C 69.4 32.6 50.6 32.6 44.6 30.6 Z" fill={shade(c, 0.4)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
       </g>
     ),
   },
@@ -1023,13 +1049,16 @@ export const GIRL_HAIR: HairStyle[] = [
     // Round and full.
     id: 'afroGirl', label: 'Afro',
     back: (c) => (
-      <Puff c={c} r={14.4} pts={[[31.4, 28], [45.4, 16], [60, 11.4], [74.6, 16], [88.6, 28], [23.4, 43], [96.6, 43], [27.4, 58], [92.6, 58], [60, 28]]} />
+      <Puff c={c} r={14.6} pts={[[30.6, 27.4], [45.4, 15.4], [60, 10.6], [74.6, 15.4], [89.4, 27.4], [22.6, 42.6], [97.4, 42.6], [26.6, 57.4], [93.4, 57.4], [60, 28]]} />
     ),
     front: (c, dark) => (
       <g>
-        <Puff c={c} r={13.6} pts={[[32.6, 29.4], [46, 18.6], [60, 14.6], [74, 18.6], [87.4, 29.4], [25.4, 42], [94.6, 42]]} />
-        <path d="M 32 43.4 C 37 34.6 46.6 30.6 60 30.6 C 73.4 30.6 83 34.6 88 43.4 C 86 50 84.6 52.6 84 54 C 79.4 41.4 71 37.4 60 37.4 C 49 37.4 40.6 41.4 36 54 C 35.4 52.6 34 50 32 43.4 Z" fill={c} />
-        <Shine d="M 38.6 24.6 Q 54 16.6 69.4 20" dark={dark} w={3} />
+        <Puff c={c} r={13.6} pts={[[32, 28.6], [46, 17.4], [60, 13.4], [74, 17.4], [88, 28.6], [24.6, 42], [95.4, 42]]} />
+        <path d="M 31.4 43.4 C 36.6 34 46.6 30 60 30 C 73.4 30 83.4 34 88.6 43.4 C 86.6 50 85.4 52.6 84.6 54 C 80 41 71 37 60 37 C 49 37 40 41 35.4 54 C 34.6 52.6 33.4 50 31.4 43.4 Z" fill={c} />
+        {/* Parted at the centre — the boys' afro has no part, which is the
+            second thing that separates them at a glance. */}
+        <path d="M 60 14.6 C 58.6 22 58.6 28 60 33.4" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.5} />
+        <Shine d="M 38.6 24 Q 48.6 16.6 57.4 19.4" dark={dark} w={2.8} />
       </g>
     ),
   },

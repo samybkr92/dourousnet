@@ -43,16 +43,27 @@ const ACCESSORIES = [
 // Mirrors BANNERS in the palette. Listed here so the route validates without
 // pulling a client module into the API bundle.
 const BANNERS = [
+  'onyx','slate','pine','plum','umber','steel',
+  'ivory','sand','wheat','camel','cocoa','crimson',
+  'vermilion','tangerine','apricot','amber','gold','rust',
+  'butter','chartreuse','lime','fern','emerald','jade',
+  'teal','turquoise','aqua','sky','azure','cobalt',
+  'navy','denim','indigo','violet','lilac','orchid',
+  'magenta','hotpink','blush','wine','coral','salmon',
+  'olive','moss','mauve',
+  // Retired when the banners were recoloured for uniqueness. Still accepted
+  // so a client holding an old id saves instead of failing validation;
+  // bannerById maps each one to its nearest replacement.
   'slateStripe','slateGrid','inkDots','inkCheck','inkPlain','inkRays',
   'sandStripe','creamGrid','sandDots','creamPlain','clayStripe','sandWaves',
   'orangeStripe','amberDots','amberRays','amberPlain','coralStripe','roseDots',
   'rosePlain','roseCheck','magentaStripe','magentaRays','violetDots','violetGrid',
   'violetPlain','indigoStripe','skyRays','skyDots','tealGrid','mintStripe',
-  'inkZigzag','slateColumns','inkWaves','charcoalPlain',
-  'sandZigzag','creamColumns','clayCheck','mochaGrid',
-  'amberZigzag','coralColumns','roseWaves',
-  'violetZigzag','indigoColumns','skyCheck','emeraldGrid',
+  'inkZigzag','slateColumns','inkWaves','charcoalPlain','sandZigzag','creamColumns',
+  'clayCheck','mochaGrid','amberZigzag','coralColumns','roseWaves','violetZigzag',
+  'indigoColumns','skyCheck','emeraldGrid',
 ]
+
 
 /**
  * Validate the character config before it reaches the database.
