@@ -33,7 +33,14 @@ import type { Gender } from './palette'
  * the hair colour.
  */
 
-export type HairPart = (c: string, dark: string) => JSX.Element
+/**
+ * `c` is the style's own colour — hair, or the hat colour on a covered style —
+ * and `dark` its shadow. `hairC` is always the wearer's real hair colour, which
+ * only the headwear uses: a cap that left the head bald underneath, or drew the
+ * ponytail coming out of the back in the cap's colour, would be the one thing
+ * in the set that throws away a choice the wearer already made.
+ */
+export type HairPart = (c: string, dark: string, hairC: string) => JSX.Element
 
 export type HairStyle = {
   id: string
@@ -54,6 +61,28 @@ const edge = {
 /** Highlight sweep; decorative only, never load-bearing for recognition. */
 function Shine({ d, dark, w = 2.6 }: { d: string; dark: string; w?: number }) {
   return <path d={d} stroke={dark} strokeWidth={w} fill="none" strokeLinecap="round" opacity={0.45} />
+}
+
+/**
+ * A cloud of overlapping circles with ONE outline.
+ *
+ * Drawn once, the circles cross each other and every internal edge is stroked,
+ * so the mass reads as a bunch of balls rather than as hair. Stroking them all
+ * and then filling them all again on top erases those internal lines and
+ * leaves the outer silhouette scalloped, which is the whole difference between
+ * an afro and an oval.
+ */
+function Puff({ c, pts, r }: { c: string; pts: number[][]; r: number }) {
+  return (
+    <g>
+      {pts.map(([x, y], i) => (
+        <circle key={`s${i}`} cx={x} cy={y} r={r} fill={c} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+      ))}
+      {pts.map(([x, y], i) => (
+        <circle key={`f${i}`} cx={x} cy={y} r={r} fill={c} />
+      ))}
+    </g>
+  )
 }
 
 /**
@@ -334,6 +363,164 @@ export const BOY_HAIR: HairStyle[] = [
       <g>
         <path d="M 36.6 51 L 36.6 24.6 C 36.6 21 39.4 18.4 43 18.4 L 77 18.4 C 80.6 18.4 83.4 21 83.4 24.6 L 83.4 51 C 81.4 43 78 38.6 73.4 36.6 C 67 34 53 34 46.6 36.6 C 42 38.6 38.6 43 36.6 51 Z" fill={c} {...edge} />
         <path d="M 43 24 L 66 24" stroke={dark} strokeWidth={2.4} strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
+  },
+
+  // ── Second pass ──────────────────────────────────────────────────────
+  {
+    // 360 waves. The arcs are concentric rather than parallel — that is the
+    // whole difference between waves and a crop with lines drawn on it.
+    id: 'waves360', label: 'Waves',
+    front: (c, dark) => (
+      <g>
+        <path d="M 33.8 52 C 32.8 30.4 44.2 19 60 19 C 75.8 19 87.2 30.4 86.2 52 C 84.2 43.4 80.8 38.8 75.8 36.8 C 69.2 34.2 50.8 34.2 44.2 36.8 C 39.2 38.8 35.8 43.4 33.8 52 Z" fill={c} {...edge} />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            d={`M ${38.6 + i * 1.4} ${44 - i * 4} C ${46 + i} ${33 - i * 3} ${74 - i} ${33 - i * 3} ${81.4 - i * 1.4} ${44 - i * 4}`}
+            stroke={dark}
+            strokeWidth={2.6}
+            fill="none"
+            strokeLinecap="round"
+            opacity={0.85}
+          />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // Round and full, picked out well clear of the skull. Built from the
+    // scalloped cloud rather than an oval, or it reads as a swim cap.
+    id: 'afroBoy', label: 'Afro',
+    back: (c) => (
+      <Puff c={c} r={13} pts={[[33, 30], [46, 19], [60, 15.4], [74, 19], [87, 30], [26.6, 44], [93.4, 44], [30, 58], [90, 58], [60, 30]]} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <Puff c={c} r={12.4} pts={[[34, 31], [46.6, 21], [60, 17.4], [73.4, 21], [86, 31], [28, 43], [92, 43]]} />
+        <path d="M 34 44 C 38.6 36 47.4 32.6 60 32.6 C 72.6 32.6 81.4 36 86 44 C 84 50 82.6 52 82 53.4 C 78 42 70 38.6 60 38.6 C 50 38.6 42 42 38 53.4 C 37.4 52 36 50 34 44 Z" fill={c} />
+        <Shine d="M 40 26.6 Q 54 19.4 68 22.6" dark={dark} w={3} />
+      </g>
+    ),
+  },
+  {
+    // Parted down the middle, falling either side of the brow. The notch at
+    // the centre of the hairline is the style; without it this is a bowl.
+    id: 'curtains', label: 'Curtains',
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 54 C 31 30 44 18.6 60 18.6 C 76 18.6 89 30 87.4 54 C 85 44 82 39.4 78.6 37 C 74 40.6 66 43.4 60 30.6 C 54 43.4 46 40.6 41.4 37 C 38 39.4 35 44 32.6 54 Z" fill={c} {...edge} />
+        <path d="M 60 31.4 C 56.6 38 51.4 41.4 45 42" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
+        <path d="M 60 31.4 C 63.4 38 68.6 41.4 75 42" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
+      </g>
+    ),
+  },
+  {
+    // Squared at the corners, short at the sides.
+    id: 'crew', label: 'Crew cut',
+    front: (c, dark) => (
+      <g>
+        <path d="M 34.4 50 C 33.4 28.6 44.6 20 60 20 C 75.4 20 86.6 28.6 85.6 50 C 84 42.6 81.4 38.4 77.4 36.6 C 70.6 34.6 49.4 34.6 42.6 36.6 C 38.6 38.4 36 42.6 34.4 50 Z" fill={c} {...edge} />
+        <path d="M 42.6 24.6 L 77.4 24.6" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.4} />
+      </g>
+    ),
+  },
+  {
+    // Short twists, drawn as a field of separate coils. At this size the
+    // individual pieces are the style; texture over a mass would not read.
+    id: 'twists', label: 'Twists',
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 52 C 31.4 29.4 44 18.6 60 18.6 C 76 18.6 88.6 29.4 87.4 52 C 85.4 43.4 82 38.6 77 36.6 C 70 34 50 34 43 36.6 C 38 38.6 34.6 43.4 32.6 52 Z" fill={c} {...edge} />
+        {[[38.6, 41.4], [45, 33.4], [52.6, 27.4], [60, 24.6], [67.4, 27.4], [75, 33.4], [81.4, 41.4], [42.6, 32], [50, 23.4], [60, 33], [70, 23.4], [77.4, 32]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={3.4} fill={c} stroke={dark} strokeWidth={1.6} opacity={0.9} />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // Long on top and swept across, cut back to the skin at the sides. The
+    // disconnect is the point, so the lower edge runs on a diagonal.
+    id: 'undercut', label: 'Undercut',
+    front: (c, dark) => (
+      <g>
+        <path d="M 34.6 52 C 33.4 27.4 45.4 17.4 60.6 17.4 C 76 17.4 87 27 86 51 C 84 41.4 80.6 35.4 75.4 32.6 C 66 27.6 48.6 31.4 41.4 37 C 37.6 40 35.6 45.4 34.6 52 Z" fill={c} {...edge} />
+        <Shine d="M 48 24.6 Q 60 20 72 22.6" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Combed forward and cut straight across — the flattest hairline here.
+    id: 'caesar', label: 'Caesar',
+    front: (c, dark) => (
+      <g>
+        <path d="M 34 50 C 33 28.6 44.6 19.4 60 19.4 C 75.4 19.4 87 28.6 86 50 C 84.6 42 82 38 78.6 36.4 C 70 34 50 34 41.4 36.4 C 38 38 35.4 42 34 50 Z" fill={c} {...edge} />
+        <path d="M 44 33.4 C 52 31 68 31 76 33.4" stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
+  },
+
+  // ── Headwear ─────────────────────────────────────────────────────────
+  // These take the hat colour. Every brim stops above y 42, because the brows
+  // sit at y 43 and every expression in the set is built on them — a hat that
+  // shades the brows costs the face its whole range. The hair that shows
+  // underneath is drawn in the wearer's own hair colour, the third argument.
+  {
+    // Fitted cap, brim forward.
+    id: 'capFwd', label: 'Cap', usesHat: true,
+    back: (c, dark, hairC) => (
+      <path d="M 33 40 C 29.4 50 29.6 59 33 66 C 32 57 32.4 47.4 34.6 40 Z M 87 40 C 90.6 50 90.4 59 87 66 C 88 57 87.6 47.4 85.4 40 Z" fill={hairC} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 39.4 C 32.6 21.4 44 13.4 60 13.4 C 76 13.4 87.4 21.4 87.4 39.4 Z" fill={c} {...edge} />
+        {/* The visor. Its lowest point is at the centre, where there is no
+            brow to hide; the brows themselves sit at x 44-56 and 64-76, where
+            this edge is still above y 42. */}
+        <path d="M 30 35.4 C 21.4 36.4 16.4 39 17.4 41.6 C 30 45.4 90 45.4 102.6 41.6 C 103.6 39 98.6 36.4 90 35.4 Z" fill={shade(c, 0.24)} {...edge} />
+        <path d="M 60 14 L 60 37.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.45} />
+        <path d="M 41 36 C 47.4 30 72.6 30 79 36" stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.4} />
+        <circle cx={60} cy={15} r={2.8} fill={shade(c, 0.36)} stroke={INK} strokeWidth={2.2} />
+      </g>
+    ),
+  },
+  {
+    // The same cap turned round. The brim goes behind the head, so what
+    // reads at the front is the adjuster gap at the nape of the crown.
+    id: 'capBack', label: 'Cap backwards', usesHat: true,
+    back: (c, dark, hairC) => (
+      <g>
+        <path d="M 33 40 C 29.4 50 29.6 59 33 66 C 32 57 32.4 47.4 34.6 40 Z M 87 40 C 90.6 50 90.4 59 87 66 C 88 57 87.6 47.4 85.4 40 Z" fill={hairC} {...edge} />
+        {/* The visor, pointing away from the viewer: all that is left of it
+            from the front is a tab either side of the crown. */}
+        <path d="M 33.4 26.6 C 25.4 27.4 21.4 30.6 22.6 33.4 C 27.4 34.6 33.4 33.4 37.4 30.6 Z M 86.6 26.6 C 94.6 27.4 98.6 30.6 97.4 33.4 C 92.6 34.6 86.6 33.4 82.6 30.6 Z" fill={shade(c, 0.24)} {...edge} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 41.4 C 32.6 22 44 13.4 60 13.4 C 76 13.4 87.4 22 87.4 41.4 Z" fill={c} {...edge} />
+        {/* The adjuster strap, which is the whole tell that it is backwards. */}
+        <rect x={51.4} y={33.4} width={17.2} height={7} rx={2.4} fill={shade(c, 0.4)} stroke={INK} strokeWidth={2.2} />
+        <path d="M 44 23.4 C 50.6 19 69.4 19 76 23.4" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
+  },
+  {
+    // A brimmed hat — chapeau. The band is what stops the crown reading as a
+    // bucket, and the brim is an ellipse so it sits round the whole head
+    // rather than only in front like the cap.
+    id: 'fedora', label: 'Hat', usesHat: true,
+    back: (c, dark, hairC) => (
+      <path d="M 34.6 36 C 32 47 32.4 56 35.4 63 C 34 54 34.4 44.6 36.4 36 Z M 85.4 36 C 88 47 87.6 56 84.6 63 C 86 54 85.6 44.6 83.6 36 Z" fill={hairC} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <ellipse cx={60} cy={36.4} rx={37} ry={5.8} fill={shade(c, 0.18)} {...edge} />
+        <path d="M 41 37 C 40 19.4 45 12 60 12 C 75 12 80 19.4 79 37 Z" fill={c} {...edge} />
+        {/* The pinch along the top, then the band. */}
+        <path d="M 48 15.4 C 53.4 13 66.6 13 72 15.4" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
+        <path d="M 40.6 29.4 C 47 32 73 32 79.4 29.4 L 79.4 35 C 73 37.6 47 37.6 40.6 35 Z" fill={shade(c, 0.36)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
       </g>
     ),
   },
@@ -692,6 +879,199 @@ export const GIRL_HAIR: HairStyle[] = [
       <g>
         <path d="M 30.6 56 C 28.6 29.4 43.4 16.6 60 16.6 C 76.6 16.6 91.4 29.4 89.4 56 C 87 45 82.6 39 76.6 36.4 C 68 32.6 52 32.6 43.4 36.4 C 37.4 39 33 45 30.6 56 Z" fill={c} {...edge} />
         <Shine d="M 42 27 Q 52 20.6 61 24 Q 70 27.4 78 24" dark={dark} />
+      </g>
+    ),
+  },
+
+  // ── Second pass ──────────────────────────────────────────────────────
+  {
+    // Hijab with the tail draped forward over one shoulder — the everyday
+    // way it is worn, and the reason one wrap was never enough.
+    id: 'hijabDrape', label: 'Hijab drape', usesHat: true,
+    back: (c) => <path d="M 28.6 57 C 26.6 28 42 12.6 60 12.6 C 78 12.6 93.4 28 91.4 57 L 91.4 78 L 28.6 78 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        <path d="M 28.6 55 C 27.4 66 29.4 74.6 33.4 81.4 C 39.4 86 52 87.4 60 86 C 56 96 52.6 106 51.4 120 L 30.6 120 C 27.4 100 26.6 76 28.6 55 Z" fill={c} {...edge} />
+        <path d="M 91.4 55 C 92.6 66 90.6 74.6 86.6 81.4 C 82 84.6 76 86 70.6 86 C 74.6 94 77.4 104 78.6 116 L 90.6 116 C 93.4 96 93.4 76 91.4 55 Z" fill={c} {...edge} />
+        <path d="M 36 92 C 38.6 102 40 111 40.6 120" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d={band(28.6, 14.6, 70)} fill={c} {...edge} />
+        <path d="M 32.6 40 C 44.6 30.6 75.4 30.6 87.4 40" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.5} />
+        {/* The pin that holds the drape, under the chin on the left. */}
+        <circle cx={38.6} cy={69.4} r={2.8} fill={shade(c, 0.34)} stroke={INK} strokeWidth={2} />
+      </g>
+    ),
+  },
+  {
+    // Wrapped close to the head with the fold crossed at the front and no
+    // drape at all — the turban, which sits differently from both wraps.
+    id: 'hijabTurban', label: 'Hijab turban', usesHat: true,
+    back: (c) => <path d="M 31.4 54 C 29.4 28.6 43.4 14.6 60 14.6 C 76.6 14.6 90.6 28.6 88.6 54 L 88.6 66 L 31.4 66 Z" fill={c} {...edge} />,
+    front: (c, dark) => (
+      <g>
+        <path d={band(31.4, 16.6, 62)} fill={c} {...edge} />
+        {/* Two folds crossing at the brow, which is what a turban is. */}
+        <path d="M 34.6 34.6 C 46 24.6 74 24.6 85.4 34.6" stroke={dark} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.55} />
+        <path d="M 34.6 42.6 C 46 33 74 33 85.4 42.6" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.4} />
+        <path d="M 52.6 20 C 58.6 26.6 66 28.6 74.6 27.4 C 68 32 58.6 29.4 52.6 20 Z" fill={shade(c, 0.28)} {...edge} strokeWidth={2.2} />
+      </g>
+    ),
+  },
+  {
+    // Cap with the hair pulled through the back — worn, not carried.
+    id: 'capGirl', label: 'Cap', usesHat: true,
+    back: (c, dark, hairC) => (
+      <g>
+        <path d="M 34.6 36 C 30 50 30.6 62 34.6 72 C 32.6 60 32.6 47 35.4 36 Z M 85.4 36 C 90 50 89.4 62 85.4 72 C 87.4 60 87.4 47 84.6 36 Z" fill={hairC} {...edge} />
+        {/* The tail, out of the gap at the back and over one shoulder. */}
+        <path d="M 78.6 38.6 C 92 44 98.6 57.4 95.4 74.6 C 93.4 85.4 88.6 93.4 82.6 98.6 C 86.6 86.6 87.4 73.4 84.6 62 C 82.6 52.6 81 45 78.6 38.6 Z" fill={hairC} {...edge} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 32.6 39.4 C 32.6 21.4 44 13.4 60 13.4 C 76 13.4 87.4 21.4 87.4 39.4 Z" fill={c} {...edge} />
+        <path d="M 30 35.4 C 21.4 36.4 16.4 39 17.4 41.6 C 30 45.4 90 45.4 102.6 41.6 C 103.6 39 98.6 36.4 90 35.4 Z" fill={shade(c, 0.24)} {...edge} />
+        <path d="M 60 14 L 60 37.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" opacity={0.45} />
+      </g>
+    ),
+  },
+  {
+    // Wide straw brim — the chapeau, and the only thing here that reads as
+    // outdoors. The brim is drawn well past the shoulders on both sides.
+    id: 'sunhat', label: 'Sun hat', usesHat: true,
+    back: (c, dark, hairC) => (
+      <path d="M 32.6 36 C 27.4 52 28 68 32.6 82 C 30.6 66 30.6 50 34 36 Z M 87.4 36 C 92.6 52 92 68 87.4 82 C 89.4 66 89.4 50 86 36 Z" fill={hairC} {...edge} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <ellipse cx={60} cy={36.4} rx={44} ry={7} fill={c} {...edge} />
+        <ellipse cx={60} cy={36.4} rx={30.6} ry={4.4} fill="none" stroke={dark} strokeWidth={2} opacity={0.4} />
+        <path d="M 42.6 37 C 41.4 20.6 47.4 13.4 60 13.4 C 72.6 13.4 78.6 20.6 77.4 37 Z" fill={c} {...edge} />
+        {/* A ribbon round the crown, so the hat has a front. */}
+        <path d="M 42.2 30 C 48.6 32.6 71.4 32.6 77.8 30 L 77.6 35.4 C 71.4 38 48.6 38 42.4 35.4 Z" fill={shade(c, 0.34)} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+      </g>
+    ),
+  },
+  {
+    // Curls cut to the jaw. The bob with volume, which the straight one has
+    // none of.
+    id: 'curlyBob', label: 'Curly bob',
+    back: (c) => <path d="M 26.6 56 C 24 28.6 41.4 14.6 60 14.6 C 78.6 14.6 96 28.6 93.4 56 L 93.4 78 L 26.6 78 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        {[[30.6, 62], [28.6, 72], [33.4, 80], [89.4, 62], [91.4, 72], [86.6, 80]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={7.4} fill={c} stroke={dark} strokeWidth={2} />
+        ))}
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 27.4 54 C 25 28 42 14.6 60 14.6 C 78 14.6 95 28 92.6 54 C 89.4 43 84 38 77.4 35.4 C 68 32 52 32 42.6 35.4 C 36 38 30.6 43 27.4 54 Z" fill={c} {...edge} />
+        {[[36, 26.6], [46.6, 19.4], [60, 17.4], [73.4, 19.4], [84, 26.6]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={6.4} fill={c} stroke={dark} strokeWidth={1.8} opacity={0.9} />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // Pulled back tight and high, with nothing loose at the front. The
+    // ponytail already here is soft; this one is not.
+    id: 'sleekPony', label: 'Sleek ponytail',
+    back: (c, dark) => (
+      <g>
+        <path d="M 74 18.6 C 96 18.6 108.6 33.4 106 54 C 104 70.6 97.4 84 88 93.4 C 94.6 76 96 58.6 92 45.4 C 88 32.6 82 24 74 18.6 Z" fill={c} {...edge} />
+        <path d="M 84 30.6 C 95.4 40 99.4 54.6 96 72" stroke={dark} strokeWidth={2.6} fill="none" opacity={0.5} strokeLinecap="round" />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 34.6 50.6 C 33.4 29.4 45.4 19.4 60 19.4 C 74.6 19.4 86.6 29.4 85.4 50.6 C 84 41.4 81 36.6 76.6 34.6 C 69.4 31.4 50.6 31.4 43.4 34.6 C 39 36.6 36 41.4 34.6 50.6 Z" fill={c} {...edge} />
+        {/* Comb lines, which are what makes it read as pulled tight. */}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path key={i} d={`M ${42 + i * 9} 33 C ${46 + i * 8} 26 ${52 + i * 6} 23 60 21.4`} stroke={dark} strokeWidth={1.6} fill="none" strokeLinecap="round" opacity={0.4} />
+        ))}
+      </g>
+    ),
+  },
+  {
+    // One plait brought forward over the shoulder, rather than hanging
+    // behind like the other two.
+    id: 'sideBraid', label: 'Side plait',
+    back: (c) => <path d="M 29.4 57 C 27.4 29.4 42.6 15.4 60 15.4 C 77.4 15.4 92.6 29.4 90.6 57 L 90.6 74 L 29.4 74 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        <path d="M 34.6 58 C 30 68 30 78 33.4 86 L 45.4 84 C 42.6 76 42 68 44 60 Z" fill={c} {...edge} />
+        {[0, 1, 2, 3].map((i) => (
+          <ellipse key={i} cx={38.6 - i * 0.6} cy={90 + i * 10} rx={7.8} ry={7.4} fill={c} {...edge} />
+        ))}
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={`M 31.4 ${96 + i * 10} Q 38.6 ${100 + i * 10} 45.4 ${96 + i * 10}`} stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.5} />
+        ))}
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 30.6 56 C 28.6 29.4 43.4 16 60 16 C 76.6 16 91.4 29.4 89.4 56 C 87 45 82.6 39 76.6 36.4 C 68 32.6 52 32.6 43.4 36.4 C 37.4 39 33 45 30.6 56 Z" fill={c} {...edge} />
+        <Shine d="M 43 27.4 Q 55 21 67 23.4" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Round and full.
+    id: 'afroGirl', label: 'Afro',
+    back: (c) => (
+      <Puff c={c} r={14.4} pts={[[31.4, 28], [45.4, 16], [60, 11.4], [74.6, 16], [88.6, 28], [23.4, 43], [96.6, 43], [27.4, 58], [92.6, 58], [60, 28]]} />
+    ),
+    front: (c, dark) => (
+      <g>
+        <Puff c={c} r={13.6} pts={[[32.6, 29.4], [46, 18.6], [60, 14.6], [74, 18.6], [87.4, 29.4], [25.4, 42], [94.6, 42]]} />
+        <path d="M 32 43.4 C 37 34.6 46.6 30.6 60 30.6 C 73.4 30.6 83 34.6 88 43.4 C 86 50 84.6 52.6 84 54 C 79.4 41.4 71 37.4 60 37.4 C 49 37.4 40.6 41.4 36 54 C 35.4 52.6 34 50 32 43.4 Z" fill={c} />
+        <Shine d="M 38.6 24.6 Q 54 16.6 69.4 20" dark={dark} w={3} />
+      </g>
+    ),
+  },
+  {
+    // Gathered and pinned at the back of the head, with two loose pieces
+    // left at the temples — the one style here that reads as dressed up.
+    id: 'updo', label: 'Updo',
+    back: (c, dark) => (
+      <g>
+        <path d="M 33.4 54 C 31.4 30.6 44.6 17.4 60 17.4 C 75.4 17.4 88.6 30.6 86.6 54 L 86.6 62 L 33.4 62 Z" fill={c} {...edge} />
+        <ellipse cx={60} cy={13.4} rx={16} ry={11.6} fill={c} {...edge} />
+        <path d="M 48.6 9.4 C 54 16.6 66 16.6 71.4 9.4" stroke={dark} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.5} />
+        <path d="M 49.4 19.4 C 54 15.4 66 15.4 70.6 19.4" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.4} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 34.6 52 C 33 30.6 45.4 20 60 20 C 74.6 20 87 30.6 85.4 52 C 83.4 42.6 80.6 37.4 76 35 C 69 31.6 51 31.6 44 35 C 39.4 37.4 36.6 42.6 34.6 52 Z" fill={c} {...edge} />
+        {/* The two loose pieces. */}
+        <path d="M 36 40 C 33.4 48 33 56 34.6 63.4 C 36.6 55.4 37.4 47.4 37.4 40 Z" fill={c} {...edge} strokeWidth={2.4} />
+        <path d="M 84 40 C 86.6 48 87 56 85.4 63.4 C 83.4 55.4 82.6 47.4 82.6 40 Z" fill={c} {...edge} strokeWidth={2.4} />
+        <Shine d="M 45 29.4 Q 56 24 67 26" dark={dark} />
+      </g>
+    ),
+  },
+  {
+    // Long and layered, the ends turning out. The cut lines across the fall
+    // are what separate it from the plain long style.
+    id: 'layered', label: 'Layered',
+    back: (c) => <path d="M 27.4 58 C 25.4 29.4 41.4 14.6 60 14.6 C 78.6 14.6 94.6 29.4 92.6 58 L 92.6 100 L 27.4 100 Z" fill={c} {...edge} />,
+    overShoulder: (c, dark) => (
+      <g>
+        <path d="M 27.4 56 C 24.6 68 25.4 82 22.6 94 C 20.6 102 24.6 108 22.6 116 L 44.6 116 C 40.6 96 39.4 74 41.4 56 Z" fill={c} {...edge} />
+        <path d="M 92.6 56 C 95.4 68 94.6 82 97.4 94 C 99.4 102 95.4 108 97.4 116 L 75.4 116 C 79.4 96 80.6 74 78.6 56 Z" fill={c} {...edge} />
+        <path d="M 30.6 74 C 35.4 78 39.4 78.6 42.6 76 M 89.4 74 C 84.6 78 80.6 78.6 77.4 76" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
+        <path d="M 27.4 94 C 33.4 98 38.6 98.6 43 96 M 92.6 94 C 86.6 98 81.4 98.6 77 96" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.4} />
+      </g>
+    ),
+    front: (c, dark) => (
+      <g>
+        <path d="M 28.6 56 C 26.6 28.6 42.6 15.4 60 15.4 C 77.4 15.4 93.4 28.6 91.4 56 C 88.6 45 84 39 77.4 36.4 C 68.6 32.6 51.4 32.6 42.6 36.4 C 36 39 31.4 45 28.6 56 Z" fill={c} {...edge} />
+        <Shine d="M 41.4 27.4 Q 54 20 66.6 23" dark={dark} />
       </g>
     ),
   },

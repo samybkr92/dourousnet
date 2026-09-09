@@ -16,17 +16,25 @@ export type TopId =
   | 'turtleneck' | 'cardigan' | 'vest'
 
 /**
- * Accessories all sit on the face plane, never on the ears or the crown.
- * That is deliberate: it is the only way one set works with every haircut and
- * with the hijab, which covers both. See accessories.tsx.
+ * Glasses all sit on the face plane, never on the ears or the crown. That is
+ * deliberate: it is the only way one set works with every haircut and with the
+ * hijab, which covers both. Headphones are the exception, and clear the lot
+ * from outside rather than splitting the difference. See accessories.tsx.
+ *
+ * 'sun', 'thick', 'cat' and 'sport' are retired — the blocky sunglasses, the
+ * heavy rim, the cat-eye and the wrap-around visor. They stay in the union as
+ * aliases of the pairs that replaced them, so a saved profile keeps rendering.
  */
 export type AccessoryId =
-  | '' | 'round' | 'square' | 'rimless' | 'sun' | 'half'
-  | 'thick' | 'cat' | 'sport' | 'freckles' | 'mole'
+  | '' | 'round' | 'square' | 'rimless' | 'oval' | 'browline'
+  | 'aviator' | 'half' | 'headphones' | 'freckles' | 'mole'
+  | 'sun' | 'thick' | 'cat' | 'sport'
 
+/** 'soul' is retired — an alias of the Van Dyke that replaced it. */
 export type BeardId =
-  | '' | 'stubble' | 'pencil' | 'moustache2' | 'soul' | 'chin'
+  | '' | 'stubble' | 'pencil' | 'moustache2' | 'vandyke' | 'chin'
   | 'chinstrap' | 'goatee1' | 'jaw' | 'full' | 'full3' | 'long'
+  | 'soul'
 
 /** Earrings and necklaces. See jewellery.tsx for where each one sits. */
 export type JewelId =
@@ -85,13 +93,13 @@ export const HAT_COLORS = [
 export const ACCESSORIES: { v: AccessoryId; label: string }[] = [
   { v: '', label: 'None' },
   { v: 'round', label: 'Round' },
+  { v: 'oval', label: 'Oval' },
   { v: 'square', label: 'Square' },
+  { v: 'browline', label: 'Browline' },
   { v: 'rimless', label: 'Rimless' },
-  { v: 'thick', label: 'Bold' },
-  { v: 'cat', label: 'Cat-eye' },
   { v: 'half', label: 'Reading' },
-  { v: 'sun', label: 'Sunglasses' },
-  { v: 'sport', label: 'Sport' },
+  { v: 'aviator', label: 'Aviator' },
+  { v: 'headphones', label: 'Headphones' },
   { v: 'freckles', label: 'Freckles' },
   { v: 'mole', label: 'Beauty spot' },
 ]
@@ -156,7 +164,23 @@ const check = (id: string, bg: string, ink: string, w = 18): Banner => ({
 })
 const plain = (id: string, bg: string): Banner => ({ id, bg, img: 'none', size: 'auto' })
 
-/** Thirty. Ordered so the picker reads dark → warm → bright → cool. */
+/** Interlocking chevrons — the zellige-tile feel, without an image. */
+const zigzag = (id: string, bg: string, ink: string, w = 18): Banner => ({
+  id, bg,
+  img:
+    `linear-gradient(135deg, ${ink} 25%, transparent 25%), ` +
+    `linear-gradient(225deg, ${ink} 25%, transparent 25%)`,
+  size: `${w}px ${w}px`,
+})
+
+/** Straight verticals. Reads as a curtain behind the character. */
+const columns = (id: string, bg: string, ink: string, w = 15): Banner => ({
+  id, bg,
+  img: `repeating-linear-gradient(90deg, ${ink} 0 ${w / 3}px, transparent ${w / 3}px ${w}px)`,
+  size: 'auto',
+})
+
+/** Forty-five. Ordered so the picker reads dark → warm → bright → cool. */
 export const BANNERS: Banner[] = [
   stripe('slateStripe', '#3A4150', 'rgba(255,255,255,.14)'),
   grid('slateGrid', '#2E3440', 'rgba(255,255,255,.13)'),
@@ -192,6 +216,27 @@ export const BANNERS: Banner[] = [
   dots('skyDots', '#6FCFF5', 'rgba(0,60,100,.24)'),
   grid('tealGrid', '#3FC4B0', 'rgba(0,60,55,.22)'),
   stripe('mintStripe', '#5BD99A', 'rgba(0,70,40,.20)'),
+
+  // Fifteen more, same order — dark, warm, bright, cool — with the chevron
+  // and column patterns that the first thirty had no version of.
+  zigzag('inkZigzag', '#262B36', 'rgba(255,255,255,.09)'),
+  columns('slateColumns', '#343B48', 'rgba(255,255,255,.10)'),
+  waves('inkWaves', '#2C323F', 'rgba(255,255,255,.12)'),
+  plain('charcoalPlain', '#1E222B'),
+
+  zigzag('sandZigzag', '#EAD7B8', 'rgba(130,88,34,.18)'),
+  columns('creamColumns', '#F2E6D2', 'rgba(150,110,60,.16)'),
+  check('clayCheck', '#D98F5E', 'rgba(80,38,12,.14)'),
+  grid('mochaGrid', '#B8825C', 'rgba(60,30,10,.22)'),
+
+  zigzag('amberZigzag', '#FFB833', 'rgba(140,80,0,.20)'),
+  columns('coralColumns', '#F58A7A', 'rgba(110,25,15,.16)'),
+  waves('roseWaves', '#FFA8BE', 'rgba(150,30,70,.26)'),
+
+  zigzag('violetZigzag', '#9B7BF5', 'rgba(40,5,110,.20)'),
+  columns('indigoColumns', '#5F63D6', 'rgba(15,10,80,.18)'),
+  check('skyCheck', '#63C6EF', 'rgba(0,55,95,.12)'),
+  grid('emeraldGrid', '#34B37A', 'rgba(0,55,35,.22)'),
 ]
 
 /** Falls back to the first banner for anything unrecognised. */
@@ -217,7 +262,7 @@ export const BEARDS: { v: BeardId; label: string }[] = [
   { v: 'stubble', label: 'Stubble' },
   { v: 'pencil', label: 'Pencil' },
   { v: 'moustache2', label: 'Moustache' },
-  { v: 'soul', label: 'Soul patch' },
+  { v: 'vandyke', label: 'Van Dyke' },
   { v: 'chin', label: 'Chin' },
   { v: 'chinstrap', label: 'Chinstrap' },
   { v: 'goatee1', label: 'Goatee' },

@@ -14,8 +14,11 @@ const EXPRESSIONS = [
   'surprised', 'thinking', 'sleepy', 'worried',
 ]
 const BEARDS = [
-  '', 'stubble', 'pencil', 'moustache2', 'soul', 'chin',
+  '', 'stubble', 'pencil', 'moustache2', 'vandyke', 'chin',
   'chinstrap', 'goatee1', 'jaw', 'full', 'full3', 'long',
+  // Retired from the picker, still accepted: 'soul' was the lone patch under
+  // the lip, now an alias of the Van Dyke that replaced it.
+  'soul',
 ]
 
 const JEWELS = [
@@ -31,8 +34,11 @@ const TOPS = [
 ]
 
 const ACCESSORIES = [
-  '', 'round', 'square', 'rimless', 'sun', 'half',
-  'thick', 'cat', 'sport', 'freckles', 'mole',
+  '', 'round', 'oval', 'square', 'browline', 'rimless',
+  'half', 'aviator', 'headphones', 'freckles', 'mole',
+  // Retired from the picker, still accepted: the blocky sunglasses, the heavy
+  // rim, the cat-eye and the wrap-around visor. Each aliases its replacement.
+  'sun', 'thick', 'cat', 'sport',
 ]
 // Mirrors BANNERS in the palette. Listed here so the route validates without
 // pulling a client module into the API bundle.
@@ -42,6 +48,10 @@ const BANNERS = [
   'orangeStripe','amberDots','amberRays','amberPlain','coralStripe','roseDots',
   'rosePlain','roseCheck','magentaStripe','magentaRays','violetDots','violetGrid',
   'violetPlain','indigoStripe','skyRays','skyDots','tealGrid','mintStripe',
+  'inkZigzag','slateColumns','inkWaves','charcoalPlain',
+  'sandZigzag','creamColumns','clayCheck','mochaGrid',
+  'amberZigzag','coralColumns','roseWaves',
+  'violetZigzag','indigoColumns','skyCheck','emeraldGrid',
 ]
 
 /**
@@ -59,9 +69,9 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   if (!GENDERS.includes(gender)) return null
 
   const hairIdx = Number(a.hairIdx)
-  // 18 styles per set today; the cap keeps a stale client from writing an
+  // 30 styles per set today; the cap keeps a stale client from writing an
   // index the renderer would have to clamp on every read.
-  if (!Number.isInteger(hairIdx) || hairIdx < 0 || hairIdx > 31) return null
+  if (!Number.isInteger(hairIdx) || hairIdx < 0 || hairIdx > 39) return null
 
   const expression = String(a.expression ?? '')
   if (!EXPRESSIONS.includes(expression)) return null

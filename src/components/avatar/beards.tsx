@@ -63,15 +63,28 @@ export function Beard({ id, color }: { id: BeardId; color: string }) {
     case 'moustache2':
       return moustache
 
-    // Just under the lower lip. Nothing else.
+    // The pencil line above the mouth and the chin puff below it, worn
+    // together and never joined at the corners — which is the Van Dyke, and
+    // the reason it has a name of its own rather than being a soul patch.
+    // 'soul' was the lone patch under the lip; it is kept as an alias so a
+    // profile saved with it renders this instead of nothing.
     case 'soul':
+    case 'vandyke':
       return (
-        <path
-          d="M 57.4 79.4 C 58.2 78.7 61.8 78.7 62.6 79.4 C 63 81 61.8 82.2 60 82.2 C 58.2 82.2 57 81 57.4 79.4 Z"
-          fill={fill}
-          {...edge}
-          strokeWidth={STROKE * 0.85}
-        />
+        <g>
+          <path
+            d="M 53.6 66.6 C 56 65.4 58.4 65.6 60 66.4 C 61.6 65.6 64 65.4 66.4 66.6"
+            stroke={fill}
+            strokeWidth={2.2}
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 54.2 79 C 56 77.8 64 77.8 65.8 79 C 66.9 82.6 64.4 85.6 60 85.6 C 55.6 85.6 53.1 82.6 54.2 79 Z"
+            fill={fill}
+            {...edge}
+          />
+        </g>
       )
 
     // A chin puff, clear of the mouth above it.

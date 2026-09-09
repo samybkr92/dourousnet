@@ -139,7 +139,7 @@ export function Avatar({
       )}
 
       {/* 1 — hair that falls behind the head and shoulders */}
-      {style.back?.(hairFill, hairDark)}
+      {style.back?.(hairFill, hairDark, cfg.hairC)}
 
       {/* 2 — neck, tucked under the jaw */}
       <path d="M 52.6 68 H 67.4 V 88 Q 60 93 52.6 88 Z" fill={cfg.skinC} {...edge} />
@@ -149,7 +149,7 @@ export function Avatar({
       <Top id={cfg.top} color={cfg.shirtC} />
 
       {/* 4 — long hair falling in front of the shirt, so length actually reads */}
-      {style.overShoulder?.(hairFill, hairDark)}
+      {style.overShoulder?.(hairFill, hairDark, cfg.hairC)}
 
       {/* 5 — ears (behind hair, so covered styles hide them naturally) */}
       <g fill={cfg.skinC} {...edge}>
@@ -176,14 +176,14 @@ export function Avatar({
       {cfg.gender === 'girl' && <Jewellery id={cfg.jewel} color={cfg.hatC} />}
 
       {/* 10 — hairline and headwear, over the forehead */}
-      {style.front(hairFill, hairDark)}
+      {style.front(hairFill, hairDark, cfg.hairC)}
 
       {/* 11 — glasses, above everything.
           Above the hairline on purpose: a fringe reaching y 38-42 would cross
           the top rim otherwise. Everything in this layer sits on the face
           plane and never touches the ears or the crown, which is what lets one
           set work with all forty cuts and with the hijab. */}
-      <Accessory id={cfg.accessory} color={INK} />
+      <Accessory id={cfg.accessory} color={INK} hatColor={cfg.hatC} />
     </svg>
   )
 }
