@@ -81,6 +81,68 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true, slot })
 }
 
+/**
+ * PATCH { id, day?, mins?, title? } — move a session or change its length.
+ *
+ * A slot could only be created on the day it was made and then deleted; there
+ * was no way to say "not today, Thursday" or "that is an hour, not half".
+ * RLS keeps this to the caller's own rows, and the row is asked for back
+ * because an UPDATE that matches nothing still answers 200.
+ */
+export async function PATCH(req: Request) {
+  const { access } = session()
+  if (!access) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+
+  const body = await req.json().catch(() => null)
+  const id = String(body?.id ?? '').trim()
+  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+
+  const patch: Record<string, unknown> = {}
+
+  if (body?.day !== undefined) {
+    const day = Number(body.day)
+    if (!Number.isInteger(day) || day < 0 || day > 6) {
+      return NextResponse.json({ error: 'Day must be 0-6' }, { status: 400 })
+    }
+    patch.day = day
+  }
+
+  if (body?.mins !== undefined) {
+    const mins = Number(body.mins)
+    if (!Number.isFinite(mins) || mins < 5 || mins > 600) {
+      return NextResponse.json({ error: 'Minutes must be between 5 and 600' }, { status: 400 })
+    }
+    patch.mins = Math.round(mins)
+  }
+
+  if (body?.title !== undefined) {
+    const title = String(body.title).trim()
+    if (!title || title.length > 120) {
+      return NextResponse.json({ error: 'Title must be 1-120 characters' }, { status: 400 })
+    }
+    patch.title = title
+  }
+
+  if (Object.keys(patch).length === 0) {
+    return NextResponse.json({ error: 'Nothing to change' }, { status: 400 })
+  }
+
+  const res = await fetch(`${supabaseUrl()}/rest/v1/planner_slots?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { ...headers(access), Prefer: 'return=representation' },
+    body: JSON.stringify(patch),
+  })
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    return NextResponse.json({ error: text || res.statusText }, { status: 400 })
+  }
+  const rows = await res.json().catch(() => [])
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return NextResponse.json({ error: 'Not found, or not yours to change' }, { status: 404 })
+  }
+  return NextResponse.json({ ok: true, slot: rows[0] })
+}
+
 export async function DELETE(req: Request) {
   const { access } = session()
   if (!access) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })

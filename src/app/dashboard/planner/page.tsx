@@ -44,6 +44,11 @@ export default function PlannerPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  // Which card has its day picker open, and the length chosen for it.
+  const [picking, setPicking] = useState('')
+  const [mins, setMins] = useState(30)
+  // The slot being re-timed, if any.
+  const [editing, setEditing] = useState('')
   const [isTeacher, setIsTeacher] = useState(false)
 
   const today = todayIndex()
@@ -118,6 +123,23 @@ export default function PlannerPage() {
     }
   }
 
+  /** Move a session to another day, or change how long it is. */
+  const retime = async (id: string, patch: { day?: number; mins?: number }) => {
+    const before = slots
+    setSlots((ss) => ss.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+    try {
+      const res = await fetch('/api/planner', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...patch }),
+      })
+      if (!res.ok) throw new Error('failed')
+    } catch {
+      setSlots(before)
+      setError(T('Modification impossible.', 'Could not change it.', 'تعذّر التعديل.'))
+    }
+  }
+
   const remove = async (id: string) => {
     const before = slots
     setSlots((s) => s.filter((x) => x.id !== id))
@@ -174,13 +196,54 @@ export default function PlannerPage() {
         {todaySlots.length > 0 && (
           <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
             {todaySlots.map((s) => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px', background: `color-mix(in srgb, var(--${s.tone}) 20%, var(--raised))` }}>
-                <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14.5 }}>{s.title}</span>
-                <span className="mono" style={{ fontSize: 11.5, color: 'var(--fg-3)', flexShrink: 0 }}>{s.mins}m</span>
-                <button onClick={() => remove(s.id)} aria-label={T('Terminé', 'Done', 'تم')}
-                  style={{ flexShrink: 0, border: '2px solid var(--ink)', borderRadius: 9, background: 'var(--glass-bg)', color: 'var(--fg)', cursor: 'pointer', padding: '5px 11px', fontSize: 12, fontWeight: 700 }}>
-                  {T('Terminé', 'Done', 'تم')}
-                </button>
+              <div key={s.id} style={{ display: 'grid', gap: 8, padding: '12px 14px', border: '2px solid var(--ink)', borderRadius: '14px 6px 14px 6px', background: `color-mix(in srgb, var(--${s.tone}) 20%, var(--raised))` }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14.5 }}>{s.title}</span>
+                  <span className="mono" style={{ fontSize: 11.5, color: 'var(--fg-3)', flexShrink: 0 }}>{s.mins}m</span>
+                  {/* A session could only be created and deleted. Moving it to
+                      another day, or making it an hour instead of half, meant
+                      deleting it and starting again. */}
+                  <button onClick={() => setEditing(editing === s.id ? '' : s.id)}
+                    style={{ flexShrink: 0, border: '2px solid var(--ink)', borderRadius: 9, background: 'var(--glass-bg)', color: 'var(--fg)', cursor: 'pointer', padding: '5px 11px', fontSize: 12, fontWeight: 700 }}>
+                    {editing === s.id ? T('Fermer', 'Close', 'إغلاق') : T('Modifier', 'Change', 'تعديل')}
+                  </button>
+                  <button onClick={() => remove(s.id)}
+                    style={{ flexShrink: 0, border: '2px solid var(--ink)', borderRadius: 9, background: 'var(--glass-bg)', color: 'var(--fg)', cursor: 'pointer', padding: '5px 11px', fontSize: 12, fontWeight: 700 }}>
+                    {T('Terminé', 'Done', 'تم')}
+                  </button>
+                </div>
+
+                {editing === s.id && (
+                  <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px dashed var(--line-2)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 }}>
+                      {days.map((d, i) => (
+                        <button key={d} onClick={() => { retime(s.id, { day: i }); setEditing('') }}
+                          title={`${d} ${dateOf(i).getDate()}`}
+                          style={{ padding: '6px 0', fontSize: 11, fontWeight: 800, cursor: 'pointer',
+                            border: '2px solid var(--ink)', borderRadius: 8,
+                            background: i === s.day ? 'var(--tint)' : 'var(--glass-bg)',
+                            color: i === s.day ? 'var(--tint-fg,#fff)' : 'var(--fg)' }}>
+                          {d.slice(0, 3)}
+                          <span style={{ display: 'block', fontSize: 9, opacity: .75 }}>{dateOf(i).getDate()}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>
+                        {T('Durée', 'Length', 'المدة')}
+                      </span>
+                      {[15, 30, 45, 60, 90].map((m) => (
+                        <button key={m} onClick={() => retime(s.id, { mins: m })}
+                          style={{ padding: '4px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                            border: '2px solid var(--ink)', borderRadius: 999,
+                            background: s.mins === m ? 'var(--tint)' : 'transparent',
+                            color: s.mins === m ? 'var(--tint-fg,#fff)' : 'var(--fg-2)' }}>
+                          {m}m
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -215,18 +278,49 @@ export default function PlannerPage() {
                   <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.3 }}>{l.title}</div>
                   <div className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)', marginTop: 3 }}>{l.subject}</div>
                 </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button onClick={() => schedule(l.title, today)} disabled={busy === l.title}
+                {/* Any day of the week, and a length. Today and Tomorrow were
+                    the only two the planner would accept, so anything you
+                    wanted on Thursday had to be created and then deleted. */}
+                {picking === l.id ? (
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 }}>
+                      {days.map((d, i) => (
+                        <button key={d} onClick={() => { schedule(l.title, i, mins); setPicking('') }}
+                          disabled={busy === l.title} title={`${d} ${dateOf(i).getDate()}`}
+                          style={{ padding: '7px 0', fontSize: 11, fontWeight: 800, cursor: 'pointer',
+                            border: '2px solid var(--ink)', borderRadius: 8,
+                            background: i === today ? 'var(--tint)' : 'var(--glass-bg)',
+                            color: i === today ? 'var(--tint-fg,#fff)' : 'var(--fg)' }}>
+                          {d.slice(0, 3)}
+                          <span style={{ display: 'block', fontSize: 9, opacity: .75 }}>{dateOf(i).getDate()}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>
+                        {T('Durée', 'Length', 'المدة')}
+                      </span>
+                      {[15, 30, 45, 60, 90].map((m) => (
+                        <button key={m} onClick={() => setMins(m)}
+                          style={{ padding: '4px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                            border: '2px solid var(--ink)', borderRadius: 999,
+                            background: mins === m ? 'var(--tint)' : 'transparent',
+                            color: mins === m ? 'var(--tint-fg,#fff)' : 'var(--fg-2)' }}>
+                          {m}m
+                        </button>
+                      ))}
+                      <button onClick={() => setPicking('')} style={{ marginInlineStart: 'auto', fontSize: 11, color: 'var(--fg-3)', background: 'none', border: 'none', cursor: 'pointer' }}>
+                        {T('Annuler', 'Cancel', 'إلغاء')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button onClick={() => setPicking(l.id)} disabled={busy === l.title}
                     className="btn btn-sm"
-                    style={{ flex: 1, justifyContent: 'center', background: 'var(--tint)', color: 'var(--tint-fg,#fff)', opacity: busy === l.title ? 0.6 : 1 }}>
-                    {T('Aujourd’hui', 'Today', 'اليوم')}
+                    style={{ justifyContent: 'center', background: 'var(--tint)', color: 'var(--tint-fg,#fff)', opacity: busy === l.title ? 0.6 : 1 }}>
+                    {T('Planifier…', 'Schedule…', 'جدولة…')}
                   </button>
-                  <button onClick={() => schedule(l.title, (today + 1) % 7)} disabled={busy === l.title}
-                    className="btn btn-sm"
-                    style={{ flex: 1, justifyContent: 'center', background: 'transparent', color: 'var(--fg)', border: '2px solid var(--line-2)', opacity: busy === l.title ? 0.6 : 1 }}>
-                    {T('Demain', 'Tomorrow', 'غداً')}
-                  </button>
-                </div>
+                )}
                 <Link href={`/dashboard/sessions/${l.id}`} style={{ fontSize: 12, color: 'var(--fg-3)' }}>
                   {T('Ouvrir le cours', 'Open the lesson', 'افتح الدرس')} →
                 </Link>

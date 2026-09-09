@@ -130,8 +130,13 @@ body::after{
     repeating-linear-gradient(90deg, transparent 0 72px, var(--page-grid) 72px 73px);
 }
 
-/* The shell shows that ground through rather than painting its own. */
+/* The shell shows that ground through rather than painting its own — and so
+   does body. globals.css paints `html, body` with an opaque --bg-gradient, and
+   body's background sits IN FRONT of a z-index:-1 layer, so it was covering the
+   grid completely: the ground you saw was the old gradient, not this. That is
+   why it never matched the landing page and why it differed page to page. */
 .dn{background-color:transparent;background-image:none}
+body{background:transparent !important}
 
 /* The legacy radial glow sat under everything on an absolutely positioned
    layer, so it scrolled, and it was a second full-page gradient to composite
