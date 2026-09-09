@@ -116,7 +116,10 @@ html{
   --page-grid:rgba(255,255,255,.13);
   background-color:var(--page-bg);
 }
-html[data-theme="light"]{ --page-bg:#FFFFFF; --page-grid:rgba(0,0,0,.10); }
+/* The warm off-white the app had before, not paper white: #F4EFE3 was the
+   old --bg-gradient in light mode and it is what the cards were drawn to
+   sit on. Pure white made every panel edge disappear into the ground. */
+html[data-theme="light"]{ --page-bg:#F4EFE3; --page-grid:rgba(0,0,0,.10); }
 html[data-theme="grey"] { --page-bg:#5E5E5E; --page-grid:rgba(255,255,255,.22); }
 
 body::after{

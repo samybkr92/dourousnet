@@ -215,7 +215,7 @@ export default function PlannerPage() {
 
                 {editing === s.id && (
                   <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px dashed var(--line-2)' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 4 }}>
                       {days.map((d, i) => (
                         <button key={d} onClick={() => { retime(s.id, { day: i }); setEditing('') }}
                           title={`${d} ${dateOf(i).getDate()}`}
@@ -271,9 +271,9 @@ export default function PlannerPage() {
               : T('Vous les avez tous ouverts. Beau travail.', 'You have opened them all. Nice work.', 'فتحتها كلها. أحسنت.')}
           </p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 12 }}>
             {suggested.map((l) => (
-              <div key={l.id} style={{ padding: 14, border: '2px solid var(--ink)', borderRadius: '16px 7px 16px 7px', background: 'var(--raised)', display: 'grid', gap: 10 }}>
+              <div key={l.id} style={{ padding: 14, border: '2px solid var(--ink)', borderRadius: '16px 7px 16px 7px', background: 'var(--raised)', display: 'grid', gap: 10, minWidth: 0 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.3 }}>{l.title}</div>
                   <div className="mono" style={{ fontSize: 10.5, color: 'var(--fg-3)', marginTop: 3 }}>{l.subject}</div>
@@ -283,7 +283,7 @@ export default function PlannerPage() {
                     wanted on Thursday had to be created and then deleted. */}
                 {picking === l.id ? (
                   <div style={{ display: 'grid', gap: 8 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 4 }}>
                       {days.map((d, i) => (
                         <button key={d} onClick={() => { schedule(l.title, i, mins); setPicking('') }}
                           disabled={busy === l.title} title={`${d} ${dateOf(i).getDate()}`}
@@ -296,7 +296,7 @@ export default function PlannerPage() {
                         </button>
                       ))}
                     </div>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                       <span className="mono" style={{ fontSize: 10, color: 'var(--fg-3)' }}>
                         {T('Durée', 'Length', 'المدة')}
                       </span>
