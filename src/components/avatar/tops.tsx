@@ -114,18 +114,40 @@ export function Top({ id, color }: { id: TopId; color: string }) {
         </g>
       )
 
-    // A traditional collarless tunic with an embroidered neck opening.
-    case 'gandoura':
+    // An open cardigan over a lighter layer. Two front panels and a button
+    // band, which is what separates it from the jacket: no zip, no collar.
+    case 'cardigan':
       return (
         <g>
-          {body}
-          <path d="M 52 88.6 C 51 96 54 103 60 106 C 66 103 69 96 68 88.6 C 65 91 55 91 52 88.6 Z" fill={shade(color, 0.1)} {...edge} />
-          <path d="M 52 88.6 C 51 96 54 103 60 106 C 66 103 69 96 68 88.6" stroke={darker} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-          {/* Stitching along the neck opening. An earlier version ran a
-              vertical placket line crossed by a horizontal bar, which read as
-              a crucifix - not something to put on anybody's character. */}
-          <path d="M 54.5 95 L 51.5 93 M 56 100 L 53 98.4 M 65.5 95 L 68.5 93 M 64 100 L 67 98.4"
-            stroke={darker} strokeWidth={1.8} strokeLinecap="round" />
+          <path d={SHOULDERS} fill={shade(color, 0.55)} {...edge} />
+          <path d="M 44 87.6 C 35 91.6 22.6 102.4 15.5 120 L 52 120 L 52 94 Z" fill={color} {...edge} />
+          <path d="M 76 87.6 C 85 91.6 97.4 102.4 104.5 120 L 68 120 L 68 94 Z" fill={color} {...edge} />
+          {/* The button band down the right panel, and the buttons on it. */}
+          <path d="M 68 94 L 68 120" stroke={darker} strokeWidth={2.6} strokeLinecap="round" />
+          <circle cx={64.4} cy={101} r={1.7} fill={INK} />
+          <circle cx={64.4} cy={109} r={1.7} fill={INK} />
+          <circle cx={64.4} cy={117} r={1.7} fill={INK} />
+          {/* Ribbed cuff lines, so the knit reads at small sizes. */}
+          <path d="M 30 106 C 28 111 26.8 115.6 26.4 120" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.7} />
+          <path d="M 90 106 C 92 111 93.2 115.6 93.6 120" stroke={dark} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.7} />
+        </g>
+      )
+
+    // A sleeveless vest over a shirt: the armholes are the whole silhouette,
+    // so the sleeves are drawn in the lighter under-layer and the vest stops
+    // short of them.
+    case 'vest':
+      return (
+        <g>
+          <path d={SHOULDERS} fill={shade(color, 0.5)} {...edge} />
+          <path
+            d="M 47 88.4 C 40 92 35.6 100 34.4 120 L 85.6 120 C 84.4 100 80 92 73 88.4 C 68 93.6 52 93.6 47 88.4 Z"
+            fill={color}
+            {...edge}
+          />
+          {/* The V of the neckline, and the seam down the middle. */}
+          <path d="M 49.6 89.4 L 60 100 L 70.4 89.4" stroke={darker} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <path d="M 60 100 L 60 120" stroke={darker} strokeWidth={2} strokeLinecap="round" opacity={0.75} />
         </g>
       )
 
@@ -156,27 +178,6 @@ export function Top({ id, color }: { id: TopId; color: string }) {
           {[0, 1, 2, 3, 4].map((i) => (
             <path key={i} d={`M ${50.6 + i * 4.7} 80.2 L ${50.3 + i * 4.7} 84.6`} stroke={dark} strokeWidth={1.4} strokeLinecap="round" opacity={0.65} />
           ))}
-        </g>
-      )
-
-    // The burnous: a wool cloak with a deep hood hanging at the back. The hood
-    // is the whole silhouette, so it is drawn wide and sits behind everything.
-    case 'burnous':
-      return (
-        <g>
-          <path
-            d="M 36 94 C 28 104 25.5 112 26 120 L 94 120 C 94.5 112 92 104 84 94 C 76 86 44 86 36 94 Z"
-            fill={darker}
-            {...edge}
-          />
-          {body}
-          {/* The cloak's two front edges, meeting at a clasp. */}
-          <path d="M 44 87.6 C 36 93 30 105 27.5 120 L 56 120 L 56 96 Z" fill={color} {...edge} />
-          <path d="M 76 87.6 C 84 93 90 105 92.5 120 L 64 120 L 64 96 Z" fill={color} {...edge} />
-          <path d="M 56 96 L 56 120 M 64 96 L 64 120" stroke={darker} strokeWidth={2.2} strokeLinecap="round" />
-          {/* Woven trim down each edge, the detail that makes it a burnous. */}
-          <path d="M 52 99 L 50 120 M 68 99 L 70 120" stroke={dark} strokeWidth={1.8} strokeLinecap="round" opacity={0.8} />
-          <circle cx={60} cy={97.5} r={3} fill={dark} stroke={INK} strokeWidth={2.2} />
         </g>
       )
 

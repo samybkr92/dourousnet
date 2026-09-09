@@ -2,6 +2,7 @@ import { hairSet } from './hair'
 import { Beard } from './beards'
 import { Top } from './tops'
 import { Face } from './faces'
+import { Accessory } from './accessories'
 import {
   INK,
   STROKE,
@@ -14,12 +15,14 @@ import {
   EXPRESSIONS,
   BEARDS,
   TOPS,
+  ACCESSORIES,
   BANNERS,
   bannerById,
   type Gender,
   type Expression,
   type BeardId,
   type TopId,
+  type AccessoryId,
 } from './palette'
 
 export type AvatarConfig = {
@@ -30,6 +33,8 @@ export type AvatarConfig = {
   beard: BeardId
   /** What they are wearing; the shoulders are no longer one fixed shape. */
   top: TopId
+  /** Glasses or a face detail. Drawn last, so it clears every haircut. */
+  accessory: AccessoryId
   /** The patterned banner behind the character. An id from BANNERS. */
   banner: string
   skinC: string
@@ -44,6 +49,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   expression: 'calm',
   beard: '',
   top: 'tee',
+  accessory: '',
   banner: 'violetDots',
   skinC: '#EFC08F',
   hairC: '#241813',
@@ -66,6 +72,8 @@ export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
     // Only men get facial hair, and only some of them.
     beard: g === 'boy' && h % 5 < 2 ? BEARDS[1 + (Math.floor(h / 17) % (BEARDS.length - 1))].v : '',
     top: TOPS[Math.floor(h / 19) % TOPS.length].v,
+    // Most faces wear nothing; a seeded crowd in glasses looks like a costume.
+    accessory: h % 3 === 0 ? ACCESSORIES[1 + (Math.floor(h / 43) % (ACCESSORIES.length - 1))].v : '',
     banner: BANNERS[Math.floor(h / 41) % BANNERS.length].id,
     skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
     hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
@@ -153,6 +161,13 @@ export function Avatar({
 
       {/* 9 — hairline and headwear, over the forehead */}
       {style.front(hairFill, hairDark)}
+
+      {/* 10 — glasses, above everything.
+          Above the hairline on purpose: a fringe reaching y 38-42 would cross
+          the top rim otherwise. Everything in this layer sits on the face
+          plane and never touches the ears or the crown, which is what lets one
+          set work with all forty cuts and with the hijab. */}
+      <Accessory id={cfg.accessory} color={INK} />
     </svg>
   )
 }

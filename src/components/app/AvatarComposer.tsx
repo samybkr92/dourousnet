@@ -3,7 +3,7 @@
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
-  EXPRESSIONS, BEARDS, TOPS, BANNERS, type Gender,
+  EXPRESSIONS, BEARDS, TOPS, ACCESSORIES, BANNERS, type Gender,
 } from '@/components/avatar/Avatar'
 import { bannerStyle } from '@/components/avatar/banner'
 import { useUi } from '@/context/UiContext'
@@ -141,6 +141,17 @@ export function AvatarComposer({
           </div>
         </Group>
       </div>
+
+      {/* Glasses. Every option sits on the face, so this row is the same for
+          both genders and for a covered head — see accessories.tsx. */}
+      <Group title={T('Lunettes', 'Glasses', 'نظارات')}>
+        <div style={row}>
+          {ACCESSORIES.map((a) => (
+            <button key={a.v || 'none'} type="button" style={chip(value.accessory === a.v)}
+              onClick={() => set({ accessory: a.v })}>{a.label}</button>
+          ))}
+        </div>
+      </Group>
 
       {value.gender === 'boy' && (
         <Group title={T('Barbe', 'Facial hair', 'اللحية')}>

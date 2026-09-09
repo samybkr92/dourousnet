@@ -15,8 +15,16 @@ const EXPRESSIONS = [
 ]
 const BEARDS = ['', 'stubble', 'chin', 'goatee1', 'full', 'full3', 'moustache2', 'long']
 const TOPS = [
-  'tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'gandoura', 'track',
-  'turtleneck', 'burnous',
+  'tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'track',
+  'turtleneck', 'cardigan', 'vest',
+  // Retired from the picker, still accepted: a profile saved before the swap
+  // would otherwise fail validation the next time its owner pressed save.
+  'gandoura', 'burnous',
+]
+
+const ACCESSORIES = [
+  '', 'round', 'square', 'rimless', 'sun', 'half',
+  'thick', 'cat', 'sport', 'freckles', 'mole',
 ]
 // Mirrors BANNERS in the palette. Listed here so the route validates without
 // pulling a client module into the API bundle.
@@ -61,6 +69,11 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   // The banner is an id from a fixed list, not a colour, so it is validated
   // against that list rather than as hex. An avatar saved before banners
   // existed takes the default instead of failing.
+  // Absent on every avatar saved before accessories existed, so a missing
+  // value is "none" rather than invalid.
+  const accessory = String(a.accessory ?? '')
+  if (!ACCESSORIES.includes(accessory)) return null
+
   const banner = String(a.banner ?? 'violetDots')
   if (!BANNERS.includes(banner)) return null
 
@@ -71,7 +84,7 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
     colors[k] = v
   }
 
-  return { gender, hairIdx, expression, beard, top, banner, ...colors }
+  return { gender, hairIdx, expression, beard, top, accessory, banner, ...colors }
 }
 
 /**

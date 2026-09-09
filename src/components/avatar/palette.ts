@@ -12,8 +12,17 @@ export type Expression =
   | 'surprised' | 'thinking' | 'sleepy' | 'worried'
 
 export type TopId =
-  | 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'gandoura' | 'track'
-  | 'turtleneck' | 'burnous'
+  | 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'track'
+  | 'turtleneck' | 'cardigan' | 'vest'
+
+/**
+ * Accessories all sit on the face plane, never on the ears or the crown.
+ * That is deliberate: it is the only way one set works with every haircut and
+ * with the hijab, which covers both. See accessories.tsx.
+ */
+export type AccessoryId =
+  | '' | 'round' | 'square' | 'rimless' | 'sun' | 'half'
+  | 'thick' | 'cat' | 'sport' | 'freckles' | 'mole'
 
 export type BeardId = '' | 'stubble' | 'chin' | 'goatee1' | 'full' | 'full3' | 'moustache2' | 'long'
 
@@ -66,6 +75,20 @@ export const HAT_COLORS = [
  * built here came out agreeable; the last four give the set some range without
  * reaching for anything a student would not want as their own face.
  */
+export const ACCESSORIES: { v: AccessoryId; label: string }[] = [
+  { v: '', label: 'None' },
+  { v: 'round', label: 'Round' },
+  { v: 'square', label: 'Square' },
+  { v: 'rimless', label: 'Rimless' },
+  { v: 'thick', label: 'Bold' },
+  { v: 'cat', label: 'Cat-eye' },
+  { v: 'half', label: 'Reading' },
+  { v: 'sun', label: 'Sunglasses' },
+  { v: 'sport', label: 'Sport' },
+  { v: 'freckles', label: 'Freckles' },
+  { v: 'mole', label: 'Beauty spot' },
+]
+
 export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'calm', label: 'Calm' },
   { v: 'smile', label: 'Smile' },
@@ -176,8 +199,8 @@ export const TOPS: { v: TopId; label: string }[] = [
   { v: 'shirt', label: 'Shirt' },
   { v: 'polo', label: 'Polo' },
   { v: 'jacket', label: 'Jacket' },
-  { v: 'gandoura', label: 'Gandoura' },
-  { v: 'burnous', label: 'Burnous' },
+  { v: 'cardigan', label: 'Cardigan' },
+  { v: 'vest', label: 'Vest' },
   { v: 'track', label: 'Tracksuit' },
   { v: 'turtleneck', label: 'Turtleneck' },
 ]
