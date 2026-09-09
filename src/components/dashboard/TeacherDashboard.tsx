@@ -14,9 +14,22 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
   const access = (await cookies()).get('dn_sb_access')?.value
   let courses: any[] = []
   let activity: any[] = []
+  let classSize = 0
+  let pendingCount = 0
 
   if (access && profile?.id) {
     const h2 = { apikey: supabaseAnonKey(), Authorization: `Bearer ${access}` }
+
+    // The roster. "Students reached" used to count distinct openers, which
+    // was whoever happened to click — now that a student has to be admitted
+    // before they can read anything, the class list is the honest number.
+    const roster = await fetch(
+      `${supabaseUrl()}/rest/v1/enrollments?select=id,status&teacher_id=eq.${encodeURIComponent(profile.id)}`,
+      { headers: h2, cache: 'no-store' },
+    )
+    const links = roster.ok ? ((await roster.json().catch(() => [])) as any[]) : []
+    classSize = links.filter((e) => e.status === 'active').length
+    pendingCount = links.filter((e) => e.status === 'pending').length
 
     const res = await fetch(
       `${supabaseUrl()}/rest/v1/courses?select=id,title,subject,created_at,file_count,teacher_id&teacher_id=eq.${encodeURIComponent(profile.id)}&order=created_at.desc&limit=8`,
@@ -47,7 +60,7 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
   }, {})
   const totalCourses = courses.length
   const totalViews = activity.length
-  const totalStudents = new Set(activity.map((a) => a.user_id)).size
+  const totalStudents = classSize
   const totalPdfs = courses.reduce((n, c) => n + Number(c.file_count ?? 0), 0)
 
   // ── What a teacher's week actually looked like ──────────────────────

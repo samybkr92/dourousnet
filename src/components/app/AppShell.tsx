@@ -21,6 +21,8 @@ const NAV = [
     icon: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></>, role: 'student' as const },
   { key: 'mine', href: '/dashboard/sessions', fr: 'Mes cours', en: 'My lessons', ar: 'دروسي',
     icon: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M9 8h6M9 12h4" /></>, role: 'teacher' as const },
+  { key: 'class', href: '/dashboard/students', fr: 'Mes élèves', en: 'My students', ar: 'طلابي',
+    icon: <><circle cx="9" cy="8" r="3.2" /><path d="M2.8 19a6.4 6.4 0 0 1 12.4 0" /><path d="M16 5.6a3.2 3.2 0 0 1 0 6.2M17.5 19a6 6 0 0 0-1.8-4.3" /></>, role: 'teacher' as const },
   { key: 'planner', href: '/dashboard/planner', fr: 'Planning', en: 'Planner', ar: 'المخطط',
     icon: <><rect x="3.5" y="4.5" width="17" height="16" rx="2.2" /><path d="M3.5 9.5h17M8 3v3M16 3v3" /></> },
   { key: 'library', href: '/dashboard/library', fr: 'Bibliothèque', en: 'Library', ar: 'المكتبة',

@@ -151,6 +151,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // The class list is a teacher's screen; a student has no roster.
+  if (pathname.startsWith('/dashboard/students') && hasValidAccess) {
+    const role = String(payloadOf(access)?.user_metadata?.role ?? '')
+    if (role && role !== 'teacher') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/dashboard'
+      return withSession(NextResponse.redirect(url))
+    }
+  }
+
   // Publishing a lesson is a teacher's screen. A student could reach it by
   // typing the path and fill in the whole form before the API refused them.
   if (pathname.startsWith('/dashboard/sessions/create') && hasValidAccess) {
