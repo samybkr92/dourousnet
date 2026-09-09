@@ -518,6 +518,19 @@ html:not([data-theme]) .dn .card h3::after {
   border-bottom:1.5px solid color-mix(in srgb, var(--fg) var(--glass-edge), transparent) !important;
 }
 
+/* Inside the application the bar is the same material as the panels.
+   The rule above sets --bg at 62% with !important, which outranks the inline
+   style on the element, so setting the header colour in the component did
+   nothing at all: it stayed a translucent step darker than every card under
+   it. Solid --surface here, and no blur, which is one less per-frame
+   composite on a sticky element. The marketing header keeps its glass. */
+.dn.app > header{
+  background:var(--surface) !important;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-bottom:3px solid var(--ink) !important;
+}
+
 /* Safari and Firefox without backdrop-filter fall back to a solid panel, or
    the text would sit on whatever is behind it. */
 @supports not (backdrop-filter: blur(1px)) {
