@@ -3,6 +3,7 @@ import { Beard } from './beards'
 import { Top } from './tops'
 import { Face } from './faces'
 import { Accessory } from './accessories'
+import { Jewellery } from './jewellery'
 import {
   INK,
   STROKE,
@@ -16,6 +17,7 @@ import {
   BEARDS,
   TOPS,
   ACCESSORIES,
+  JEWELS,
   BANNERS,
   bannerById,
   type Gender,
@@ -23,6 +25,7 @@ import {
   type BeardId,
   type TopId,
   type AccessoryId,
+  type JewelId,
 } from './palette'
 
 export type AvatarConfig = {
@@ -35,6 +38,8 @@ export type AvatarConfig = {
   top: TopId
   /** Glasses or a face detail. Drawn last, so it clears every haircut. */
   accessory: AccessoryId
+  /** Earrings or a necklace. Drawn under the hairline, so a hijab covers it. */
+  jewel: JewelId
   /** The patterned banner behind the character. An id from BANNERS. */
   banner: string
   skinC: string
@@ -50,6 +55,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   beard: '',
   top: 'tee',
   accessory: '',
+  jewel: '',
   banner: 'violetDots',
   skinC: '#EFC08F',
   hairC: '#241813',
@@ -74,6 +80,7 @@ export function seedAvatar(seed: string, gender?: Gender): AvatarConfig {
     top: TOPS[Math.floor(h / 19) % TOPS.length].v,
     // Most faces wear nothing; a seeded crowd in glasses looks like a costume.
     accessory: h % 3 === 0 ? ACCESSORIES[1 + (Math.floor(h / 43) % (ACCESSORIES.length - 1))].v : '',
+    jewel: g === 'girl' && h % 3 !== 1 ? JEWELS[1 + (Math.floor(h / 47) % (JEWELS.length - 1))].v : '',
     banner: BANNERS[Math.floor(h / 41) % BANNERS.length].id,
     skinC: SKIN_TONES[Math.floor(h / 23) % SKIN_TONES.length],
     hairC: HAIR_COLORS[Math.floor(h / 29) % HAIR_COLORS.length],
@@ -159,10 +166,15 @@ export function Avatar({
       {/* 8 — features */}
       <Face expression={cfg.expression} />
 
-      {/* 9 — hairline and headwear, over the forehead */}
+      {/* 9 — earrings and necklaces, BEFORE the hairline: a covered style is
+          painted over them and the earrings vanish under the fabric, which is
+          what happens in life and saves hiding them by hand. */}
+      <Jewellery id={cfg.jewel} color={cfg.hatC} />
+
+      {/* 10 — hairline and headwear, over the forehead */}
       {style.front(hairFill, hairDark)}
 
-      {/* 10 — glasses, above everything.
+      {/* 11 — glasses, above everything.
           Above the hairline on purpose: a fringe reaching y 38-42 would cross
           the top rim otherwise. Everything in this layer sits on the face
           plane and never touches the ears or the crown, which is what lets one

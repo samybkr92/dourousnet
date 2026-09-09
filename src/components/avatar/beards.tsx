@@ -3,17 +3,22 @@ import { INK, STROKE, shade, type BeardId } from './palette'
 /**
  * Facial hair.
  *
- * The head is an oval spanning x 35-85, y 23-81, centred on 60/52. What matters
- * here is its LOWER arc: at y 62 it is roughly x 39-81, at y 72 about x 45-75,
- * closing to the chin at 81.
+ * THE RULE THAT SHAPES ALL OF THESE. The mouth must stay completely visible.
+ * The deepest mouth any expression draws is the open smile, which reaches
+ * y 77.8; the widest spans x 50.6-69.4. So nothing here fills the box
+ * x 50-70, y 64-79. A moustache sits ABOVE it, in the 4-unit band from y 63.5
+ * to 67.5. Chin pieces sit BELOW it, from y 78.5. Jaw beards follow the head's
+ * lower arc and are cut away on the inside before they reach it.
  *
- * Every beard used to be drawn across the full width of the head starting up
- * at y 47, so it covered both cheeks and read as a mask clamped over the lower
- * face rather than as hair on a jaw. They follow that lower arc now and stay
- * out of the cheeks — the top edge starts at y 58 and above, the sides stay
- * inside x 38-82, and the mouth keeps clear air around it.
+ * The head is an oval spanning x 35-85, y 23-81, centred on 60/52: at y 62 it
+ * is roughly x 39-81, at y 72 about x 45-75, closing to the chin at 81.
  *
- * Beards render UNDER <Face>, so the mouth always stays legible on top.
+ * The moustache used to run x 49.8-70.2 and stand 5.6 tall — wider than the
+ * mouth and thicker than the lip under it, which is what made every beard
+ * containing it read as a costume. It is 3.2 tall and x 53-67 now: present at
+ * 40px, not the subject of the face.
+ *
+ * Beards render UNDER <Face>, so the mouth always draws on top of them.
  */
 export function Beard({ id, color }: { id: BeardId; color: string }) {
   if (!id) return null
@@ -22,71 +27,107 @@ export function Beard({ id, color }: { id: BeardId; color: string }) {
   const edge = { stroke: INK, strokeWidth: STROKE, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
   const inner = shade(color, 0.24)
 
-  /**
-   * Shared moustache: sits above the lip, well clear of the nose.
-   *
-   * It used to run x 49.8-70.2 and stand 5.6 units tall — nearly the full
-   * width of the mouth and thicker than the lip beneath it, so on every beard
-   * that includes it the moustache was the first thing you saw. It is
-   * x 52.4-67.6 and about 3.6 tall now: still legible at 40px, no longer the
-   * subject of the face.
-   */
+  /** Natural moustache: follows the lip, thins at the corners. */
   const moustache = (
     <path
-      d="M 60 66.4 C 57.2 64.2 53.6 64.4 52.4 66 C 51.4 67.4 52.6 68.6 54.6 68.3 C 57 68 58.9 67.3 60 66.4 C 61.1 67.3 63 68 65.4 68.3 C 67.4 68.6 68.6 67.4 67.6 66 C 66.4 64.4 62.8 64.2 60 66.4 Z"
+      d="M 60 66.8 C 57.6 64.9 54.8 64.8 53.2 66 C 52.2 66.8 52.8 67.9 54.4 67.8 C 56.6 67.6 58.6 67.4 60 66.8 C 61.4 67.4 63.4 67.6 65.6 67.8 C 67.2 67.9 67.8 66.8 66.8 66 C 65.2 64.8 62.4 64.9 60 66.8 Z"
       fill={fill}
       {...edge}
+      strokeWidth={STROKE * 0.85}
     />
   )
 
   switch (id) {
-    // Shadow along the jaw only. Changes nothing about the silhouette.
+    // Shadow along the jaw. Changes nothing about the silhouette.
     case 'stubble':
       return (
         <path
           d="M 41.4 62 C 43.6 73 50.6 81 60 81 C 69.4 81 76.4 73 78.6 62 C 75.4 67.4 70.6 70 65.4 70.6 C 61.8 71 58.2 71 54.6 70.6 C 49.4 70 44.6 67.4 41.4 62 Z"
           fill={fill}
-          opacity={0.45}
+          opacity={0.42}
         />
       )
 
-    // Moustache alone, with the ends turned up so it reads small. Narrowed to
-    // match the shared one above: at x 47.4-72.6 it spanned wider than the
-    // mouth and read as a costume piece.
-    case 'moustache2':
+    // A drawn line, not a mass. The thinnest thing in the set.
+    case 'pencil':
       return (
         <path
-          d="M 60 65.6 C 56.4 63.2 52.2 63.2 50.6 65 C 49.4 66.5 50.2 68.4 52.4 68.6 C 50.4 67.4 51.2 66 53 66 C 55.6 66 58 67 60 68.3 C 62 67 64.4 66 67 66 C 68.8 66 69.6 67.4 67.6 68.6 C 69.8 68.4 70.6 66.5 69.4 65 C 67.8 63.2 63.6 63.2 60 65.6 Z"
-          fill={fill}
-          {...edge}
+          d="M 53.6 66.6 C 56 65.4 58.4 65.6 60 66.4 C 61.6 65.6 64 65.4 66.4 66.6"
+          stroke={fill}
+          strokeWidth={2.2}
+          fill="none"
+          strokeLinecap="round"
         />
       )
 
-    // A chin puff. Two stacked blobs read as a smudge over the mouth at avatar
-    // size, so it is one shape now, starting below the lowest mouth (y 75.6).
+    case 'moustache2':
+      return moustache
+
+    // Just under the lower lip. Nothing else.
+    case 'soul':
+      return (
+        <path
+          d="M 57.4 79.4 C 58.2 78.7 61.8 78.7 62.6 79.4 C 63 81 61.8 82.2 60 82.2 C 58.2 82.2 57 81 57.4 79.4 Z"
+          fill={fill}
+          {...edge}
+          strokeWidth={STROKE * 0.85}
+        />
+      )
+
+    // A chin puff, clear of the mouth above it.
     case 'chin':
       return (
         <path
-          d="M 53.6 76 C 55.6 74.6 64.4 74.6 66.4 76 C 67.6 80 65 83.8 60 83.8 C 55 83.8 52.4 80 53.6 76 Z"
+          d="M 54.2 79 C 56 77.8 64 77.8 65.8 79 C 66.9 82.6 64.4 85.6 60 85.6 C 55.6 85.6 53.1 82.6 54.2 79 Z"
           fill={fill}
           {...edge}
         />
       )
 
-    // A ring round the mouth: moustache, two narrow straps, chin. Cheeks bare.
+    // A thin line along the jaw only — no moustache, no chin mass.
+    case 'chinstrap':
+      return (
+        <path
+          d="M 39.6 60.4 C 41.4 72.4 48.8 82.6 60 82.6 C 71.2 82.6 78.6 72.4 80.4 60.4 C 79 69.4 71.6 78.4 60 78.4 C 48.4 78.4 41 69.4 39.6 60.4 Z"
+          fill={fill}
+          {...edge}
+          strokeWidth={STROKE * 0.85}
+        />
+      )
+
+    // Moustache, two straps past the corners of the mouth, and a chin piece.
+    // The straps are stroked lines rather than the sides of a filled ring: as
+    // one out-and-back subpath that ring never cut a hole, so it filled solid
+    // and read as a black cup clamped over the mouth. They bow out to x 49 and
+    // x 71 on the way down, clear of the mouth at its widest (x 50.6-69.4).
     case 'goatee1':
       return (
         <g>
           <path
-            d="M 52.4 64.6 C 51.4 71 53 77.6 56.4 81 C 58.4 82.6 61.6 82.6 63.6 81 C 67 77.6 68.6 71 67.6 64.6 C 67 69.6 65.4 74.4 63.4 76.8 C 61.8 78.4 58.2 78.4 56.6 76.8 C 54.6 74.4 53 69.6 52.4 64.6 Z"
+            d="M 53.2 67.2 C 50.2 69.4 48.8 73.6 49.6 77 C 50.4 79.8 52.4 81.6 55 82.2"
+            stroke={fill}
+            strokeWidth={3}
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 66.8 67.2 C 69.8 69.4 71.2 73.6 70.4 77 C 69.6 79.8 67.6 81.6 65 82.2"
+            stroke={fill}
+            strokeWidth={3}
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 54.4 79 C 56.2 77.9 63.8 77.9 65.6 79 C 66.8 82.6 64.3 85.6 60 85.6 C 55.7 85.6 53.2 82.6 54.4 79 Z"
             fill={fill}
             {...edge}
+            strokeWidth={STROKE * 0.85}
           />
           {moustache}
         </g>
       )
 
-    // A jaw beard: follows the lower arc, tapering out of the cheeks by y 60.
+    // A short beard on the jaw, tapering out of the cheeks by y 60.
     case 'full':
       return (
         <g>
@@ -95,37 +136,52 @@ export function Beard({ id, color }: { id: BeardId; color: string }) {
             fill={fill}
             {...edge}
           />
-          <path d="M 47.4 73 Q 60 79 72.6 73" stroke={inner} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.6} />
+          <path d="M 47.4 73 Q 60 79 72.6 73" stroke={inner} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.55} />
           {moustache}
         </g>
       )
 
-    // Thicker and a little higher, but still short of the cheekbones.
+    // Fuller, and a little higher, but still short of the cheekbones.
     case 'full3':
       return (
         <g>
           <path
-            d="M 38.4 55.4 C 38.6 70 46.6 84 60 84 C 73.4 84 81.4 70 81.6 55.4 C 79.6 63.4 74.6 67 68.6 68 C 65.4 68.6 62.6 68.8 60 68.8 C 57.4 68.8 54.6 68.6 51.4 68 C 45.4 67 40.4 63.4 38.4 55.4 Z"
+            d="M 38.8 56.6 C 39 70 46.8 83.4 60 83.4 C 73.2 83.4 81 70 81.2 56.6 C 79.4 64 74.6 67.4 68.8 68.4 C 65.4 69 62.6 69.2 60 69.2 C 57.4 69.2 54.6 69 51.2 68.4 C 45.4 67.4 40.6 64 38.8 56.6 Z"
             fill={fill}
             {...edge}
           />
-          <path d="M 45.4 73.4 Q 60 80.6 74.6 73.4" stroke={inner} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.55} />
+          <path d="M 45.8 73.6 Q 60 80.4 74.2 73.6" stroke={inner} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
           {moustache}
         </g>
       )
 
-    // Hangs past the chin onto the neck — the only one that leaves the head.
+    // Reaches past the chin and narrows to a point, rather than hanging as a
+    // slab: the old one was as wide at the bottom as it was at the jaw.
     case 'long':
       return (
         <g>
           <path
-            d="M 39.4 58 C 40 72 45.4 84 51 92 C 54 97 57 100 60 100 C 63 100 66 97 69 92 C 74.6 84 80 72 80.6 58 C 78 65 73.4 67.8 68.6 68.8 C 65.4 69.4 62.6 69.6 60 69.6 C 57.4 69.6 54.6 69.4 51.4 68.8 C 46.6 67.8 42 65 39.4 58 Z"
+            d="M 39.6 58.6 C 40.4 71 45.6 81.4 51.6 88.6 C 54.4 92 57.2 94 60 94 C 62.8 94 65.6 92 68.4 88.6 C 74.4 81.4 79.6 71 80.4 58.6 C 78 65.4 73.4 67.8 68.6 68.8 C 65.4 69.4 62.6 69.6 60 69.6 C 57.4 69.6 54.6 69.4 51.4 68.8 C 46.6 67.8 42 65.4 39.6 58.6 Z"
             fill={fill}
             {...edge}
           />
-          <path d="M 47.4 74 Q 60 80.6 72.6 74" stroke={inner} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.5} />
-          <path d="M 54.6 88 Q 60 92.6 65.4 88" stroke={inner} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
+          <path d="M 48.4 74.4 Q 60 80.4 71.6 74.4" stroke={inner} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.45} />
+          <path d="M 55.4 84.6 Q 60 88.4 64.6 84.6" stroke={inner} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.4} />
           {moustache}
+        </g>
+      )
+
+    // Jaw beard with no moustache — a common way to wear it, and the only
+    // full-jaw option that leaves the upper lip bare.
+    case 'jaw':
+      return (
+        <g>
+          <path
+            d="M 39.8 59.4 C 41.2 71.6 48.6 81.8 60 81.8 C 71.4 81.8 78.8 71.6 80.2 59.4 C 77.8 64.8 73.4 67.4 68.6 68.4 C 65.4 69 62.6 69.2 60 69.2 C 57.4 69.2 54.6 69 51.4 68.4 C 46.6 67.4 42.2 64.8 39.8 59.4 Z"
+            fill={fill}
+            {...edge}
+          />
+          <path d="M 47.4 73.4 Q 60 79.4 72.6 73.4" stroke={inner} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.5} />
         </g>
       )
 

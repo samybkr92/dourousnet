@@ -24,7 +24,14 @@ export type AccessoryId =
   | '' | 'round' | 'square' | 'rimless' | 'sun' | 'half'
   | 'thick' | 'cat' | 'sport' | 'freckles' | 'mole'
 
-export type BeardId = '' | 'stubble' | 'chin' | 'goatee1' | 'full' | 'full3' | 'moustache2' | 'long'
+export type BeardId =
+  | '' | 'stubble' | 'pencil' | 'moustache2' | 'soul' | 'chin'
+  | 'chinstrap' | 'goatee1' | 'jaw' | 'full' | 'full3' | 'long'
+
+/** Earrings and necklaces. See jewellery.tsx for where each one sits. */
+export type JewelId =
+  | '' | 'studs' | 'drops' | 'hoops' | 'bighoops' | 'teardrop'
+  | 'choker' | 'chain' | 'pendant' | 'khamsa' | 'layered'
 
 /**
  * Warm range weighted toward North African tones rather than a generic global
@@ -208,12 +215,30 @@ export const TOPS: { v: TopId; label: string }[] = [
 export const BEARDS: { v: BeardId; label: string }[] = [
   { v: '', label: 'None' },
   { v: 'stubble', label: 'Stubble' },
+  { v: 'pencil', label: 'Pencil' },
   { v: 'moustache2', label: 'Moustache' },
-  { v: 'chin', label: 'Soul patch' },
+  { v: 'soul', label: 'Soul patch' },
+  { v: 'chin', label: 'Chin' },
+  { v: 'chinstrap', label: 'Chinstrap' },
   { v: 'goatee1', label: 'Goatee' },
-  { v: 'full', label: 'Full' },
-  { v: 'full3', label: 'Thick' },
+  { v: 'jaw', label: 'Jawline' },
+  { v: 'full', label: 'Short beard' },
+  { v: 'full3', label: 'Full beard' },
   { v: 'long', label: 'Long' },
+]
+
+export const JEWELS: { v: JewelId; label: string }[] = [
+  { v: '', label: 'None' },
+  { v: 'studs', label: 'Studs' },
+  { v: 'drops', label: 'Drops' },
+  { v: 'hoops', label: 'Hoops' },
+  { v: 'bighoops', label: 'Big hoops' },
+  { v: 'teardrop', label: 'Teardrop' },
+  { v: 'choker', label: 'Choker' },
+  { v: 'chain', label: 'Chain' },
+  { v: 'pendant', label: 'Pendant' },
+  { v: 'khamsa', label: 'Khamsa' },
+  { v: 'layered', label: 'Layered' },
 ]
 
 /** Darken a hex colour by `amount` (0–1). Used for hair shadow and skin shading. */

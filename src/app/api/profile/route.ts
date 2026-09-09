@@ -13,7 +13,15 @@ const EXPRESSIONS = [
   'calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig',
   'surprised', 'thinking', 'sleepy', 'worried',
 ]
-const BEARDS = ['', 'stubble', 'chin', 'goatee1', 'full', 'full3', 'moustache2', 'long']
+const BEARDS = [
+  '', 'stubble', 'pencil', 'moustache2', 'soul', 'chin',
+  'chinstrap', 'goatee1', 'jaw', 'full', 'full3', 'long',
+]
+
+const JEWELS = [
+  '', 'studs', 'drops', 'hoops', 'bighoops', 'teardrop',
+  'choker', 'chain', 'pendant', 'khamsa', 'layered',
+]
 const TOPS = [
   'tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'track',
   'turtleneck', 'cardigan', 'vest',
@@ -74,6 +82,9 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
   const accessory = String(a.accessory ?? '')
   if (!ACCESSORIES.includes(accessory)) return null
 
+  const jewel = String(a.jewel ?? '')
+  if (!JEWELS.includes(jewel)) return null
+
   const banner = String(a.banner ?? 'violetDots')
   if (!BANNERS.includes(banner)) return null
 
@@ -84,7 +95,7 @@ function sanitizeAvatar(raw: unknown): Record<string, unknown> | null {
     colors[k] = v
   }
 
-  return { gender, hairIdx, expression, beard, top, accessory, banner, ...colors }
+  return { gender, hairIdx, expression, beard, top, accessory, jewel, banner, ...colors }
 }
 
 /**

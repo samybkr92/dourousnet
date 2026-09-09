@@ -3,7 +3,7 @@
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
-  EXPRESSIONS, BEARDS, TOPS, ACCESSORIES, BANNERS, type Gender,
+  EXPRESSIONS, BEARDS, TOPS, ACCESSORIES, JEWELS, BANNERS, type Gender,
 } from '@/components/avatar/Avatar'
 import { bannerStyle } from '@/components/avatar/banner'
 import { useUi } from '@/context/UiContext'
@@ -152,6 +152,17 @@ export function AvatarComposer({
           ))}
         </div>
       </Group>
+
+      {value.gender === 'girl' && (
+        <Group title={T('Bijoux', 'Jewellery', 'مجوهرات')}>
+          <div style={row}>
+            {JEWELS.map((j) => (
+              <button key={j.v || 'none'} type="button" style={chip(value.jewel === j.v)}
+                onClick={() => set({ jewel: j.v })}>{j.label}</button>
+            ))}
+          </div>
+        </Group>
+      )}
 
       {value.gender === 'boy' && (
         <Group title={T('Barbe', 'Facial hair', 'اللحية')}>
