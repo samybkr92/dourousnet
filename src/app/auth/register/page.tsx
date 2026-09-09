@@ -66,7 +66,13 @@ export default function RegisterPage() {
       setLoading(false)
       return
     }
-    router.push('/dashboard')
+    // A hard navigation, not router.push. A soft one keeps Next's router
+      // cache, so the dashboard layout rendered for the PREVIOUS account is
+      // reused: sign out of a student and into a teacher and you get the
+      // student's nav and the student's face, with Explore still on the bar
+      // for someone the middleware then redirects away from it. Changing
+      // identity has to rebuild the whole tree.
+      window.location.assign('/dashboard')
   }
 
   const roleCard = (r: Role, label: string, hint: string, icon: React.ReactNode) => {

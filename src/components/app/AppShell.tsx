@@ -278,7 +278,7 @@ export function AppShell({
                 </div>
               </div>
 
-              <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); try { localStorage.removeItem('dn_last_email') } catch {} ; router.push('/') }}
+              <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); try { localStorage.removeItem('dn_last_email') } catch {} ; window.location.assign('/') }}
                 className="sheet-phone-only"
                 style={{ padding: '11px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer',
                   color: 'var(--fg)', background: 'color-mix(in srgb, var(--coral) 22%, transparent)' }}>
@@ -293,7 +293,7 @@ export function AppShell({
           <Avatar {...av} size={32} />
         </Link>
 
-        <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); try { localStorage.removeItem('dn_last_email') } catch {} ; router.push('/') }}
+        <button onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); try { localStorage.removeItem('dn_last_email') } catch {} ; window.location.assign('/') }}
           className="app-logout"
           aria-label={lang === 'fr' ? 'Déconnexion' : 'Log out'} title={lang === 'fr' ? 'Déconnexion' : 'Log out'}
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-3)', display: 'flex', flexShrink: 0, padding: 4 }}>
