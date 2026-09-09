@@ -356,6 +356,11 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    record now: the field name set small in mono on the leading edge, the value
    carrying the weight on the trailing edge, a dashed rule between rows. Two
    columns so it fills the panel instead of running down it. */
+/* Badges: six across, then four, then two — two rows, three rows, six rows. */
+.badge-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+@media (max-width:1024px){.badge-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (max-width:640px){.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
 .record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.6rem;}
 @media (max-width:720px){.record-grid{grid-template-columns:1fr;}}
 .record-row{

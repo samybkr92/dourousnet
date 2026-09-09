@@ -46,14 +46,11 @@ export function Achievements({ badges, title, sub }: { badges: Badge[]; title: s
         </span>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))',
-          gap: 10,
-          marginTop: 16,
-        }}
-      >
+      {/* Twelve badges in a shape that reads as a set: six across on a desktop
+          (two rows), four on a tablet (three), two on a phone (six). auto-fill
+          gave whatever the width happened to allow, so the last row was
+          usually a ragged one or two. */}
+      <div className="badge-grid" style={{ display: 'grid', gap: 10, marginTop: 16 }}>
         {badges.map((b) => {
           const done = b.have >= b.need
           const pct = Math.max(0, Math.min(100, Math.round((b.have / Math.max(1, b.need)) * 100)))

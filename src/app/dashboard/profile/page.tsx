@@ -56,15 +56,17 @@ export default async function ProfilePage() {
       // What a teacher's badges are made of: what they published, what they
       // attached to it, and who actually read it. RLS already limits the
       // interactions they can see to their own courses.
-      const [courses, reads, cards] = await Promise.all([
+      const [courses, reads, cards, roster] = await Promise.all([
         get(`courses?select=id,file_count&teacher_id=eq.${encodeURIComponent(user.id)}`),
         get(`interactions?select=user_id,created_at`),
         get(`flashcards?select=id`),
+        get(`enrollments?select=id,status&teacher_id=eq.${encodeURIComponent(user.id)}`),
       ])
       courseCount = courses.length
       const files = courses.reduce((n, c) => n + Number(c.file_count ?? 0), 0)
       const readers = new Set(reads.map((r) => String(r.user_id))).size
       const rating = Math.round(Number(profile?.rating ?? 0) * 10)
+      const classSize = roster.filter((e) => e.status === 'active').length
 
       badges = [
         { id: 't1',  icon: '📘', tone: 'violet', label: t('firstLesson'), hint: t('firstLessonHint'), have: courseCount,  need: 1 },
@@ -76,15 +78,19 @@ export default async function ProfilePage() {
         { id: 't8',  icon: '🏆', tone: 'pink',   label: t('reads100'),    hint: t('reads100Hint'),    have: reads.length, need: 100 },
         { id: 't9',  icon: '🃏', tone: 'sky',    label: t('deckBuilder'), hint: t('deckBuilderHint'), have: cards.length, need: 10 },
         { id: 't10', icon: '⭐', tone: 'amber',  label: t('wellRated'),   hint: t('wellRatedHint'),   have: rating,       need: 45 },
+        { id: 't3',  icon: '🏛', tone: 'violet', label: t('lessons25'),   hint: t('lessons25Hint'),   have: courseCount,  need: 25 },
+        { id: 't11', icon: '👥', tone: 'mint',   label: t('classOf10'),   hint: t('classOf10Hint'),   have: classSize,    need: 10 },
+        { id: 't12', icon: '🎴', tone: 'pink',   label: t('cards25'),     hint: t('cards25Hint'),     have: cards.length, need: 25 },
       ]
     } else {
       // A student's come from their own reading: what they opened, what they
       // finished, how widely they ranged and how regularly they came back.
-      const [inter, courses, slots, cards] = await Promise.all([
+      const [inter, courses, slots, cards, links] = await Promise.all([
         get(`interactions?select=course_id,status,created_at&user_id=eq.${encodeURIComponent(user.id)}`),
         get(`courses?select=id,subject`),
         get(`planner_slots?select=id&user_id=eq.${encodeURIComponent(user.id)}`),
         get(`flashcards?select=course_id`),
+        get(`enrollments?select=id,status&student_id=eq.${encodeURIComponent(user.id)}`),
       ])
       const subjectOf: Record<string, string> = Object.fromEntries(courses.map((c) => [c.id, c.subject]))
       const opened = inter.length
@@ -92,6 +98,7 @@ export default async function ProfilePage() {
       const subjects = new Set(inter.map((i) => subjectOf[i.course_id]).filter(Boolean)).size
       const openedIds = new Set(inter.map((i) => i.course_id))
       const decks = new Set(cards.filter((c) => openedIds.has(c.course_id)).map((c) => c.course_id)).size
+      const myTeachers = links.filter((e) => e.status === 'active').length
 
       badges = [
         { id: 's1',  icon: '📖', tone: 'violet', label: t('firstOpen'),   hint: t('firstOpenHint'),   have: opened,              need: 1 },
@@ -103,6 +110,9 @@ export default async function ProfilePage() {
         { id: 's7',  icon: '📅', tone: 'pink',   label: t('days10'),      hint: t('days10Hint'),      have: distinctDays(inter), need: 10 },
         { id: 's8',  icon: '🧭', tone: 'amber',  label: t('subjects3'),   hint: t('subjects3Hint'),   have: subjects,            need: 3 },
         { id: 's10', icon: '🃏', tone: 'mint',   label: t('decks3'),      hint: t('decks3Hint'),      have: decks,               need: 3 },
+        { id: 's9',  icon: '🗺', tone: 'sky',    label: t('subjects6'),   hint: t('subjects6Hint'),   have: subjects,            need: 6 },
+        { id: 's11', icon: '🗓', tone: 'violet', label: t('plannerWeek'), hint: t('plannerWeekHint'), have: slots.length,        need: 5 },
+        { id: 's12', icon: '🤝', tone: 'coral',  label: t('teachers3'),   hint: t('teachers3Hint'),   have: myTeachers,          need: 3 },
       ]
     }
   }

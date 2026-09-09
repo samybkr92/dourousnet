@@ -40,6 +40,9 @@ const T = {
       subjects3: 'Trois matières', subjects3Hint: 'Trois matières explorées',
       subjects6: 'Six matières', subjects6Hint: 'Six matières explorées',
       decks3: 'Trois paquets', decks3Hint: 'Trois paquets de cartes ouverts',
+      classOf10: 'Une classe', classOf10Hint: 'Dix élèves acceptés',
+      cards25: 'Vingt-cinq cartes', cards25Hint: 'Vingt-cinq cartes écrites',
+      teachers3: 'Trois professeurs', teachers3Hint: 'Trois professeurs rejoints',
     },
     dashboard: {
       titleStudent: 'Tableau de bord — Élève', titleTeacher: 'Tableau de bord — Professeur',
@@ -171,6 +174,9 @@ const T = {
       subjects3: 'Three subjects', subjects3Hint: 'Three subjects explored',
       subjects6: 'Six subjects', subjects6Hint: 'Six subjects explored',
       decks3: 'Three decks', decks3Hint: 'Three flashcard decks opened',
+      classOf10: 'A class', classOf10Hint: 'Ten students accepted',
+      cards25: 'Twenty-five cards', cards25Hint: 'Twenty-five flashcards written',
+      teachers3: 'Three teachers', teachers3Hint: 'Three teachers joined',
     },
     dashboard: {
       titleStudent: 'Dashboard — Student', titleTeacher: 'Dashboard — Teacher',
@@ -301,6 +307,9 @@ const T = {
       subjects3: 'ثلاث مواد', subjects3Hint: 'ثلاث مواد مستكشفة',
       subjects6: 'ست مواد', subjects6Hint: 'ست مواد مستكشفة',
       decks3: 'ثلاث مجموعات', decks3Hint: 'ثلاث مجموعات بطاقات مفتوحة',
+      classOf10: 'قسم كامل', classOf10Hint: 'عشرة طلاب مقبولين',
+      cards25: 'خمس وعشرون بطاقة', cards25Hint: 'خمس وعشرون بطاقة مكتوبة',
+      teachers3: 'ثلاثة أساتذة', teachers3Hint: 'الانضمام إلى ثلاثة أساتذة',
     },
     dashboard: {
       titleStudent: 'لوحة التحكم — طالب', titleTeacher: 'لوحة التحكم — أستاذ',
