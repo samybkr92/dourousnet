@@ -108,7 +108,7 @@ export function StudentHome({
   return (
     <div style={{ display: 'grid', gap: 18, width: '100%' }}>
       {/* ── Greeting ─────────────────────────────────────────── */}
-      <section style={{ ...card, borderRadius: '40px 18px 40px 18px', padding: '30px 28px' }}>
+      <section className="page-head" style={{ ...card, borderRadius: '40px 18px 40px 18px', padding: '30px 28px' }}>
         <div style={kicker}>{dateLabel}</div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(38px,6vw,64px)', lineHeight: .98, margin: '6px 0 10px' }}>
           {T('Bonjour', 'Hello', 'مرحباً')}, {name.split(' ')[0]}!

@@ -856,6 +856,17 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 }
 @media (max-width: 560px) {
   .stat-grid { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* Centred on a phone.
+     Every heading, kicker and stat sat hard against the left edge, which reads
+     as a desktop layout that happened to be narrowed rather than a screen
+     designed for the hand holding it. Headers and the stat tiles centre; body
+     copy and list rows stay left-aligned, because centred paragraphs and
+     centred lists are harder to read, not easier. */
+  .page-head { text-align: center; }
+  .page-head p { margin-inline: auto; }
+  .stat-card { text-align: center; }
+  .stat-card > div { justify-content: center; }
 }
 @media (max-width: 620px) {
   .dn header .nav-label { display: none; }

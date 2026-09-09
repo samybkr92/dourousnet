@@ -101,9 +101,9 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
 
   return (
     <div style={{ width: '100%' }}>
-      <div className="fade-up" style={{ marginBottom: '1.65rem', paddingBottom: '1.2rem', borderBottom: '1px solid var(--border)' }}>
+      <div className="fade-up page-head" style={{ marginBottom: '1.65rem', paddingBottom: '1.2rem', borderBottom: '1px solid var(--border)' }}>
         <p className="kicker" style={{ marginBottom: '.3rem' }}>{t('dashboard','titleTeacher') || 'Espace Enseignant'}</p>
-        <h1 className="page-title">{greet}, {profile?.full_name?.split(' ')[0]} 👋</h1>
+        <h1 className="page-title">{greet}, {profile?.full_name?.split(' ')[0]}</h1>
         <p className="page-sub">{profile?.specialty} · {profile?.wilaya}</p>
       </div>
 
