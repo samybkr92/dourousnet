@@ -69,7 +69,6 @@ export default async function ProfilePage() {
       badges = [
         { id: 't1',  icon: '📘', tone: 'violet', label: t('firstLesson'), hint: t('firstLessonHint'), have: courseCount,  need: 1 },
         { id: 't2',  icon: '📚', tone: 'sky',    label: t('tenLessons'),  hint: t('tenLessonsHint'),  have: courseCount,  need: 10 },
-        { id: 't3',  icon: '🏛', tone: 'violet', label: t('lessons25'),   hint: t('lessons25Hint'),   have: courseCount,  need: 25 },
         { id: 't4',  icon: '📎', tone: 'amber',  label: t('filesShared'), hint: t('filesSharedHint'), have: files,        need: 5 },
         { id: 't5',  icon: '🗂', tone: 'amber',  label: t('files25'),     hint: t('files25Hint'),     have: files,        need: 25 },
         { id: 't6',  icon: '👀', tone: 'mint',   label: t('firstReader'), hint: t('firstReaderHint'), have: readers,      need: 1 },
@@ -103,7 +102,6 @@ export default async function ProfilePage() {
         { id: 's6',  icon: '🔥', tone: 'coral',  label: t('streak5'),     hint: t('streak5Hint'),     have: streakFrom(inter),   need: 5 },
         { id: 's7',  icon: '📅', tone: 'pink',   label: t('days10'),      hint: t('days10Hint'),      have: distinctDays(inter), need: 10 },
         { id: 's8',  icon: '🧭', tone: 'amber',  label: t('subjects3'),   hint: t('subjects3Hint'),   have: subjects,            need: 3 },
-        { id: 's9',  icon: '🗺', tone: 'sky',    label: t('subjects6'),   hint: t('subjects6Hint'),   have: subjects,            need: 6 },
         { id: 's10', icon: '🃏', tone: 'mint',   label: t('decks3'),      hint: t('decks3Hint'),      have: decks,               need: 3 },
       ]
     }

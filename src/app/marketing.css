@@ -99,24 +99,44 @@ html[data-theme="grey"] .dn {
    one. Scoped off here; the tokens and typography still apply. */
 .card.dn{min-height:0;background-color:var(--bg-alt);background-image:none}
 
-/* The paper ground, pinned.
-   It was painted as this element's own background, which scrolls with the
-   element — so the grid slid under the content and drifted further on an
-   elastic overscroll. `background-attachment:fixed` would hold it still but
-   repaints the whole gradient every scroll frame, which is why it was not used.
-   A position:fixed layer holds still for free: the compositor keeps it, and
-   nothing repaints while you scroll. :not(.card) because the character builder
-   borrows `.dn` for its tokens and must not get a full-screen backdrop. */
-.dn:not(.card){background-color:transparent}
-.dn:not(.card)::before{
+/* ── The paper ground ──────────────────────────────────────────────
+   One definition for the whole site, so the dashboard and the landing page
+   are the same surface rather than two that happen to look alike. It is
+   painted on the DOCUMENT, not on `.dn`: an element's own background scrolls
+   with the element, and a position:fixed layer inside `.dn` is not reliably
+   fixed either, because any transformed ancestor turns it into an absolute
+   one. body::after has no such ancestor, so it genuinely does not move, and
+   the compositor keeps it — nothing repaints while you scroll.
+
+   72px squares, one hairline, per theme. These mirror the .dn tokens exactly;
+   they are declared again at document level because `.dn` is a descendant and
+   its variables are not visible up here. */
+html{
+  --page-bg:#0B0E13;
+  --page-grid:rgba(255,255,255,.13);
+  background-color:var(--page-bg);
+}
+html[data-theme="light"]{ --page-bg:#FFFFFF; --page-grid:rgba(0,0,0,.10); }
+html[data-theme="grey"] { --page-bg:#5E5E5E; --page-grid:rgba(255,255,255,.22); }
+
+body::after{
   content:"";
   position:fixed;
   inset:0;
   z-index:-1;
   pointer-events:none;
-  background-color:var(--bg);
-  background-image:var(--grid);
+  background-image:
+    repeating-linear-gradient(0deg,  transparent 0 72px, var(--page-grid) 72px 73px),
+    repeating-linear-gradient(90deg, transparent 0 72px, var(--page-grid) 72px 73px);
 }
+
+/* The shell shows that ground through rather than painting its own. */
+.dn{background-color:transparent;background-image:none}
+
+/* The legacy radial glow sat under everything on an absolutely positioned
+   layer, so it scrolled, and it was a second full-page gradient to composite
+   on every frame. The grid is the ground now. */
+body::before{display:none}
 
 .dn *,.dn *::before,.dn *::after{box-sizing:border-box}
 /* Not .btn: a button that happens to be an anchor keeps its own colour.
@@ -201,6 +221,16 @@ html[data-theme="grey"] .dn {
 .dn.app .card:hover,
 .dn.app .card:nth-child(even):hover{transform:translateY(-3px)}
 .dn.app .card::before{display:none}
+/* No frosted glass inside the application.
+   backdrop-filter blurs everything behind the element, per element, every
+   frame — on the landing page that is a handful of cards, but a dashboard puts
+   a dozen on screen at once and the scroll drops frames. The panels are solid
+   here; the glass stays on the marketing surface where it is affordable. */
+.dn.app .card{
+  background:var(--surface) !important;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
 
 
 
