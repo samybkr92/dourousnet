@@ -964,3 +964,12 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 
 /* Visible to screen readers only — used to announce loading states. */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+
+/* The opening mark. It rises a few pixels and settles; anyone who has asked
+   for less motion gets it plain, which is the whole point of the query. */
+@keyframes dnSplashIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.dn-splash-mark{animation:dnSplashIn .5s cubic-bezier(.2,1.1,.35,1) both}
+@media (prefers-reduced-motion: reduce){
+  .dn-splash-mark{animation:none}
+}
