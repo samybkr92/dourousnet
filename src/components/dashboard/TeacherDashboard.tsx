@@ -128,13 +128,13 @@ export default async function TeacherDashboard({ user, profile, lang }: { user: 
             </div>
             
             {courses.length > 0 ? <div style={{ display: 'flex', flexDirection: 'column' }}>{courses.map((c, i) => (
-              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '.85rem', padding: '.82rem 1.25rem', borderBottom: i < courses.length - 1 ? '1px solid var(--border)' : 'none' }}>
+              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '.85rem', padding: '.82rem 1.25rem', borderBottom: i < courses.length - 1 ? '1px solid var(--border)' : 'none', flexWrap: 'wrap' }}>
                 <div className="av av-md" style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}><BookOpen size={16}/></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: '0 0 .1rem', fontWeight: 600, fontSize: '.875rem', color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
                   <p style={{ margin: 0, fontSize: '.76rem', color: 'var(--text-3)' }}>{c.subject} · {new Date(c.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0, fontSize: '.78rem', color: 'var(--text-4)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0, fontSize: '.78rem', color: 'var(--text-4)', marginInlineStart: 'auto' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><FileText size={14}/> {Number(c.file_count ?? 0)}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><Eye size={14}/> {viewsByCourse[c.id] ?? 0}</div>
                   <Link href={`/dashboard/sessions/${c.id}`} className="btn btn-outline btn-sm">{t('dashboard','manage')}</Link>

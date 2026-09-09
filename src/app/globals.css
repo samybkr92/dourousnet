@@ -388,7 +388,7 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 @media (max-width:700px){.week-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:1300px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media (max-width:900px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media (max-width:520px){.week-grid{grid-template-columns:1fr;}}
+@media (max-width:520px){.week-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Teacher cards on Explore.
    These carried no styling at all — the class was in the markup and nowhere in
@@ -845,13 +845,17 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
                 across a 375px screen gave 80px cards whose numbers were
                 clipped, and the row overflowed its container. */
 @media (max-width: 900px) {
-  .dash-split { grid-template-columns: 1fr !important; }
+  /* minmax(0,1fr), not 1fr. `1fr` carries an implicit `auto` minimum, so the
+     track will not shrink below its widest child — on a 390px phone the
+     lessons panel measured 506px inside a 362px column and everything from
+     the row buttons to the create action was clipped off the right edge. */
+  .dash-split { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (max-width: 1024px) {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 @media (max-width: 560px) {
-  .stat-grid { grid-template-columns: 1fr !important; }
+  .stat-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (max-width: 620px) {
   .dn header .nav-label { display: none; }
