@@ -23,8 +23,13 @@ export default function QuizPage() {
   const [deck, setDeck] = useState<Card[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [isTeacher, setIsTeacher] = useState(false)
 
   useEffect(() => {
+    fetch('/api/profile')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => setIsTeacher(String(me?.profile?.role ?? '') === 'teacher'))
+      .catch(() => {})
     let live = true
     fetch('/api/flashcards')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -93,11 +98,19 @@ export default function QuizPage() {
               ? loadError
               : loading
                 ? ''
-                : T(
-                    'Les cartes sont écrites par vos enseignants, cours par cours. Dès qu’un enseignant en ajoute, elles apparaissent ici.',
-                    'Cards are written by your teachers, lesson by lesson. As soon as one adds a card, it turns up here.',
-                    'يكتب أساتذتك البطاقات لكل درس. ستظهر هنا فور إضافتها.',
-                  )}
+                : isTeacher
+                  // A teacher writes the cards; telling them to wait for a
+                  // teacher to add some described somebody else's job.
+                  ? T(
+                      'Vous écrivez les cartes vous-même, depuis la page d’un cours. Ouvrez un cours et ajoutez-en une.',
+                      'You write the cards yourself, from a lesson\u2019s page. Open one of your lessons and add a card.',
+                      'أنت من يكتب البطاقات من صفحة الدرس. افتح أحد دروسك وأضف بطاقة.',
+                    )
+                  : T(
+                      'Les cartes sont écrites par vos enseignants, cours par cours. Dès qu’un enseignant en ajoute, elles apparaissent ici.',
+                      'Cards are written by your teachers, lesson by lesson. As soon as one adds a card, it turns up here.',
+                      'يكتب أساتذتك البطاقات لكل درس. ستظهر هنا فور إضافتها.',
+                    )}
           </p>
         </section>
       </div>
