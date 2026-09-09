@@ -108,7 +108,10 @@ export function AppShell({
     // page. Both are `.dn`, so the landing page's hand-drawn card tilt was
     // being applied to every panel in the dashboard as well — see marketing.css.
     <div className="dn app" dir={isRTL ? 'rtl' : 'ltr'} style={{ minHeight: '100vh' }}>
-      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--glass-bg-2)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
+      {/* The bar takes the panels' colour. It was --glass-bg-2, a step darker
+          than --surface, so the top of every screen was a different shade from
+          everything under it. */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '11px 14px', background: 'var(--surface)', borderBottom: '3px solid var(--ink)', flexWrap: 'wrap' }}>
         <Link href="/" className="app-logo" style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
             <span style={{ position: 'absolute', left: -5, right: -5, bottom: 1, height: 7, background: 'var(--amber)', transform: 'rotate(-1.6deg)', borderRadius: 2 }} />
