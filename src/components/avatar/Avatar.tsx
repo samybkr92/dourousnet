@@ -160,8 +160,12 @@ export function Avatar({
       {/* 6 — head */}
       <path d={HEAD_PATH} fill={cfg.skinC} {...edge} />
 
-      {/* 7 — facial hair, under the face so the mouth stays readable */}
-      <Beard id={cfg.beard} color={hairDark} />
+      {/* 7 — facial hair, under the face so the mouth stays readable.
+          Gated on gender here rather than trusting the stored id: switching a
+          boy with a beard over to girl leaves that beard sitting in the field,
+          and every profile saved before this gate existed can still hold the
+          mismatched pair. Same for the jewellery at layer 9. */}
+      {cfg.gender === 'boy' && <Beard id={cfg.beard} color={hairDark} />}
 
       {/* 8 — features */}
       <Face expression={cfg.expression} />
@@ -169,7 +173,7 @@ export function Avatar({
       {/* 9 — earrings and necklaces, BEFORE the hairline: a covered style is
           painted over them and the earrings vanish under the fabric, which is
           what happens in life and saves hiding them by hand. */}
-      <Jewellery id={cfg.jewel} color={cfg.hatC} />
+      {cfg.gender === 'girl' && <Jewellery id={cfg.jewel} color={cfg.hatC} />}
 
       {/* 10 — hairline and headwear, over the forehead */}
       {style.front(hairFill, hairDark)}

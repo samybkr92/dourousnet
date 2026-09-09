@@ -90,8 +90,16 @@ export function AvatarComposer({
           {(['boy', 'girl'] as Gender[]).map((g) => (
             <button key={g} type="button" style={chip(value.gender === g)}
               // Hair sets differ per gender, so an index from the other set
-              // would point at the wrong style or out of range.
-              onClick={() => set({ gender: g, hairIdx: 0 })}>
+              // would point at the wrong style or out of range. The beard and
+              // the jewellery go for the same reason: their rows are hidden
+              // after the switch, so a value left behind is one the wearer can
+              // see on the face but no longer take off.
+              onClick={() => set({
+                gender: g,
+                hairIdx: 0,
+                beard: g === 'boy' ? value.beard : '',
+                jewel: g === 'girl' ? value.jewel : '',
+              })}>
               {g === 'boy' ? T('Garçon', 'Boy', 'ولد') : T('Fille', 'Girl', 'بنت')}
             </button>
           ))}
