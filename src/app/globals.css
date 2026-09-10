@@ -407,16 +407,19 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    three rows of five — and letting the box follow its contents made the card
    jump by up to 270px between tabs, which moves the save button and every
    card under it while you are still choosing.
-   The values are the tallest panel measured at each breakpoint: 163 on a
-   desktop, 347 on a tablet, 304 on a phone, plus a little headroom. Nothing
+   The values are the tallest panel measured at each breakpoint — the banners,
+   at 204 on a desktop, 390 on a tablet and 312 on a phone — plus headroom.
+   Re-measured after restoring the banner grid's width: the first set was
+   taken while that grid was collapsed, so its panel read far shorter than it
+   really is. Nothing
    scrolls inside, because nothing exceeds them. Content is centred rather
    than top-aligned so a short panel sits in the middle of the box instead of
    leaving a hole under it. */
 .composer-panel{
   display:grid;justify-items:center;align-content:center;width:100%;
-  height:172px;
+  height:232px;
 }
-@media (max-width:900px){ .composer-panel{ height:356px; } }
+@media (max-width:900px){ .composer-panel{ height:430px; } }
 @media (max-width:560px){ .composer-panel{ height:312px; } }
 
 
@@ -509,7 +512,12 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .hair-grid svg{width:100%;height:100%;}
 
 /* Forty-five banners: three rows of fifteen, five of nine, nine of five. */
-.banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
+/* width:100% is load-bearing. The grid sits in a `justify-items:center`
+   parent, so without an explicit width it shrinks to fit-content — and with
+   `minmax(0,1fr)` columns there is no content width to shrink to, so all
+   forty-five swatches collapse into dots. It was carried by a duplicate block
+   I deleted as dead code without checking what it contributed. */
+.banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));width:100%;}
 @media (max-width:900px){.banner-grid{grid-template-columns:repeat(9,minmax(0,1fr));}}
 /* Nine on a phone. Five to a row was the nicer shape but made 45 into NINE
    rows — 571px of panel, past the bottom of the screen — and a row you cannot
