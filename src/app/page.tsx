@@ -305,7 +305,11 @@ export default function HomePage() {
           </Reveal>
 
           <div style={{ display: 'flex', gap: 26, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-            <Link href="/auth/register" className="btn btn-pixel" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '21px 48px', fontSize: 22, fontWeight: 800, letterSpacing: '.06em', background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '16px 8px 16px 8px' }}>
+            {/* Set in the mono face rather than the hand one: START is a
+                label on a control, not a sentence, and the wide tracking is
+                what makes it read as one. Square corners too — the tilted
+                radius the other buttons use fights a pixel grid. */}
+            <Link href="/auth/register" className="btn btn-pixel" style={{ display: 'inline-flex', alignItems: 'center', gap: 14, padding: '22px 54px', fontFamily: 'var(--font-mono)', fontSize: 24, fontWeight: 700, letterSpacing: '.22em', textTransform: 'uppercase', background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: 4 }}>
               {L.ctaA}
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>

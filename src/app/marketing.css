@@ -733,23 +733,132 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
    The tile is deliberately large: at 3-4px it stops reading as pixels and
    starts reading as noise, which is what a texture looks like when it is
    fighting the type on top of it. */
-.btn-pixel{ position:relative; overflow:hidden; isolation:isolate; }
-.btn-pixel::before{
+.btn-pixel{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border:3px solid var(--ink);
+  box-shadow:6px 6px 0 0 var(--ink);
+  transition:transform .12s steps(2), box-shadow .12s steps(2);
+}
+/* Two grids, one twice the size of the other and drifting the other way, so
+   the surface reads as pixels moving rather than as a texture sliding. The
+   first version was an 8px checkerboard that only moved on hover — at that
+   size it read as noise, and a static texture under type reads as a printing
+   fault. */
+.btn-pixel::before,
+.btn-pixel::after{
   content:"";
   position:absolute;
-  inset:0;
+  inset:-40px;
   z-index:-1;
   pointer-events:none;
-  background-image:
-    linear-gradient(45deg, rgba(255,255,255,.16) 25%, transparent 25% 75%, rgba(255,255,255,.16) 75%),
-    linear-gradient(45deg, rgba(255,255,255,.16) 25%, transparent 25% 75%, rgba(255,255,255,.16) 75%);
-  background-size:8px 8px;
-  background-position:0 0, 4px 4px;
-  transition:background-position .25s steps(4);
 }
-/* Steps, not a smooth slide — a pixel grid that eases is just a blur. */
-.btn-pixel:hover::before{ background-position:8px 0, 12px 4px; }
+.btn-pixel::before{
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25% 75%, rgba(255,255,255,.22) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25% 75%, rgba(255,255,255,.22) 75%);
+  background-size:20px 20px;
+  background-position:0 0, 10px 10px;
+  animation:dnPixMarch 1.4s steps(4) infinite;
+}
+.btn-pixel::after{
+  background-image:
+    linear-gradient(45deg, rgba(5,6,10,.16) 25%, transparent 25% 75%, rgba(5,6,10,.16) 75%),
+    linear-gradient(45deg, rgba(5,6,10,.16) 25%, transparent 25% 75%, rgba(5,6,10,.16) 75%);
+  background-size:40px 40px;
+  background-position:0 0, 20px 20px;
+  animation:dnPixMarchBack 2.6s steps(5) infinite;
+}
+/* Steps, never a smooth slide — a pixel grid that eases is just a blur. */
+@keyframes dnPixMarch{ to{ background-position:20px 20px, 30px 30px } }
+@keyframes dnPixMarchBack{ to{ background-position:-40px 0, -20px 20px } }
+
+/* Pressed into the page, and the pixels speed up. */
+.btn-pixel:hover{ transform:translate(3px,3px); box-shadow:3px 3px 0 0 var(--ink); }
+.btn-pixel:hover::before{ animation-duration:.5s; }
+.btn-pixel:hover::after{ animation-duration:1s; }
+.btn-pixel:active{ transform:translate(6px,6px); box-shadow:0 0 0 0 var(--ink); }
+
 @media (prefers-reduced-motion: reduce){
-  .btn-pixel::before{ transition:none; }
-  .btn-pixel:hover::before{ background-position:0 0, 4px 4px; }
+  .btn-pixel{ transition:none; }
+  .btn-pixel::before,
+  .btn-pixel::after{ animation:none; }
+  .btn-pixel:hover{ transform:none; box-shadow:6px 6px 0 0 var(--ink); }
+}
+
+
+/* ── The pointer trail ───────────────────────────────────────────────
+   Desktop only, behind the real cursor, and gated twice: the media query
+   keeps it off touch devices, and CursorFx only starts on a mouse
+   pointermove. It is inert until then — `is-live` is what reveals it, so
+   there is no ring parked in the top-left corner before the first move.
+
+   pointer-events:none on the container AND on every child: a layer that
+   follows the cursor and swallows clicks is the worst possible bug to ship,
+   and it would be invisible in a screenshot. */
+.dn-cursor{ display:none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .dn-cursor{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:9998;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .dn-cursor.is-live{ opacity:1; }
+
+  /* Two elements, and that split is load-bearing. The spin used to be an
+     `animation` on the independent `rotate` property of this same node while
+     JS wrote `transform` on it — and the individual transform properties
+     compose BEFORE `transform`, so the translate ran in the rotated frame and
+     the ring flew off-screen: measured at left 31, top -169 when it should
+     have been near 600, 250. The outer node is positioned and nothing else;
+     the inner one spins. */
+  .dn-cursor-ring{
+    position:fixed;
+    left:0;top:0;
+    width:36px;height:36px;
+    pointer-events:none;
+    opacity:.75;
+  }
+  .dn-cursor-ring::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border:3px solid var(--tint, #FFD400);
+    border-radius:4px;
+    box-shadow:0 0 0 1.5px var(--ink), inset 0 0 0 1.5px var(--ink);
+    /* The ring lags the pointer, so a slow spin reads as it settling. */
+    animation:dnRingSpin 3.6s linear infinite;
+  }
+  @keyframes dnRingSpin{ to{ transform:rotate(360deg) } }
+
+  .dn-cursor-pix{
+    position:fixed;
+    left:0;top:0;
+    width:18px;height:18px;
+    border-radius:3px;
+    background:var(--c, #FFD400);
+    border:2px solid var(--ink);
+    pointer-events:none;
+    opacity:0;
+    translate:var(--x) var(--y);
+    transform:translate(-50%,-50%) scale(0);
+  }
+  .dn-cursor-pix.is-on{
+    animation:dnTrail .62s steps(5) forwards;
+  }
+  /* Steps, so it shrinks in stages like a sprite rather than melting. */
+  @keyframes dnTrail{
+    0%   { opacity:1; transform:translate(-50%,-50%) scale(1.15) rotate(var(--r,0deg)) }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(0) rotate(var(--r,0deg)) }
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .dn-cursor{ display:none !important; }
 }

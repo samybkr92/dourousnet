@@ -4,6 +4,7 @@ import './globals.css'
 import './marketing.css'
 import { UiProvider } from '@/context/UiContext'
 import { Splash } from '@/components/brand/Splash'
+import { CursorFx } from '@/components/brand/CursorFx'
 import { getServerLang } from '@/lib/i18n'
 
 /**
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body suppressHydrationWarning>
-        <UiProvider initialLang={lang as any}><Splash />{children}</UiProvider>
+        <UiProvider initialLang={lang as any}><Splash /><CursorFx />{children}</UiProvider>
       </body>
     </html>
   )
