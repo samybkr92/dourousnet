@@ -138,7 +138,15 @@ export function AvatarComposer({
           aria-pressed={value[field] === o.v}
           className={`pick zoom-${crop}`}
         >
-          <Avatar {...value} {...{ [field]: o.v }} size={80} />
+          {/* The portrait is wrapped rather than sitting directly in the
+              tile. It is scaled to crop to the part being chosen, which makes
+              it wider and taller than its own row — and a transformed element
+              paints above plain inline content, so the enlarged artwork was
+              covering the bottom half of the caption under it. The wrapper
+              gives the crop a box of its own to be clipped to. */}
+          <span className="pick-art">
+            <Avatar {...value} {...{ [field]: o.v }} size={80} />
+          </span>
           <span className="pick-label">{o.label}</span>
         </button>
       ))}

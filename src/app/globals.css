@@ -493,9 +493,14 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
      their own label, so a row of them was a ragged fence. Every tile here is
      one grid track wide and square, whatever it holds. */
 }
-.pick > svg{width:100%;height:auto;aspect-ratio:1;display:block;}
-.pick.zoom-face > svg{transform:scale(1.85);transform-origin:50% 42%;}
-.pick.zoom-bust > svg{transform:scale(1.45);transform-origin:50% 76%;}
+/* The crop lives in its own box, so an enlarged portrait is clipped to the
+   art area instead of spilling over the caption beneath it. */
+.pick-art{
+  display:block;width:100%;aspect-ratio:1;overflow:hidden;
+}
+.pick-art > svg{width:100%;height:100%;display:block;}
+.pick.zoom-face .pick-art > svg{transform:scale(1.85);transform-origin:50% 42%;}
+.pick.zoom-bust .pick-art > svg{transform:scale(1.45);transform-origin:50% 76%;}
 .pick[aria-pressed="true"]{box-shadow:0 0 0 3px var(--tint);}
 .pick-label{
   font-family:var(--font-mono);font-size:8.5px;font-weight:700;
