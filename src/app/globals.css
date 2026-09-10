@@ -395,9 +395,29 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    overflows hides its first tab behind the left edge with no way back. */
 @media (max-width:640px){.composer-tabs{justify-content:flex-start;}}
 
+/* The option list scrolls INSIDE ITSELF, and that is the difference between
+   a builder that stays put and one that merely has a sticky header.
+   Before, the panel was as tall as its contents, so the page scrolled it: the
+   stage pinned, the options slid underneath it, and the row passing behind
+   got sliced in half against the strip — a half-row of heads under the tabs,
+   with the character itself already gone off the top.
+   Bounded, the whole builder fits one screen: the character, the tabs and the
+   options are all on it at once, and choosing scrolls the list rather than
+   the page. overscroll-behavior stops that scroll chaining out to the
+   document when the list reaches its end. */
 .composer-panel{
   display:grid;justify-items:center;align-content:start;width:100%;
-  min-height:230px;
+  max-height:min(52vh, 460px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  /* Room for the scrollbar so the grid does not shift when one appears. */
+  padding-inline:2px;
+  scrollbar-width:thin;
+}
+.composer-panel::-webkit-scrollbar{width:8px}
+.composer-panel::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius:8px;
 }
 
 .hair-grid{
@@ -420,7 +440,7 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   .composer-tabs{gap:6px;padding:1px 3px;}
   .composer-tabs button{padding:6px 12px!important;font-size:12px!important;}
   .composer-stage > div:first-of-type button{padding:6px 13px!important;font-size:12px!important;}
-  .composer-panel{min-height:0;}
+  .composer-panel{max-height:min(46vh, 340px);}
 }
 
 /* Forty-five banners. width:100% because the panel that holds it centres its
