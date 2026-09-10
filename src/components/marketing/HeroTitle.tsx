@@ -44,11 +44,17 @@ export function HeroTitle({
       // The finished sentence is announced in one piece; the reveal is decoration.
       aria-label={`${lead} ${highlight}`}
       style={{
-        // The hero column is `min(1280px, 100vw)` wide, less --hero-pad either
-        // side. Divide what is left by the longest clause to get the largest
-        // type that still fits it on one line. The 26px floor keeps the
-        // headline legible on a narrow phone, where it may wrap again.
-        fontSize: `clamp(26px, calc((min(1280px, 100vw) - var(--hero-pad) * 2) / ${widthEm}), 132px)`,
+        // The two widths the stylesheet sizes from. The size itself lives in
+        // CSS (.hero-title in marketing.css) because a phone needs a
+        // different rule, and a media query cannot reach an inline style.
+        //
+        // --hero-em is the longest clause in any language, so the lead fits
+        // one line on a wide screen. --hero-em-sm is that halved: on a phone
+        // one line means ~31px type, which is a caption rather than a
+        // headline, so the phone rule sizes for TWO lines deliberately and
+        // roughly doubles the type.
+        ['--hero-em' as string]: `${widthEm}`,
+        ['--hero-em-sm' as string]: `${(widthEm / 2.05).toFixed(3)}`,
         lineHeight: 0.98,
         margin: '0 auto 26px',
         textWrap: 'balance',

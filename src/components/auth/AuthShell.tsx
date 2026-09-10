@@ -63,7 +63,7 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
 
       {/* ── Form card ───────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, overflow: 'hidden' }}>
-        <div style={{ width: '100%', maxWidth: 390, maxHeight: 'calc(100vh - 40px)', overflowY: 'auto', border: '2.5px solid var(--ink)', background: 'var(--glass-bg)', borderRadius: '32px 14px 32px 14px', padding: '22px 26px', boxShadow: '6px 6px 0 0 var(--ink)' }}>
+        <div className="auth-card" style={{ width: '100%', maxWidth: 390, maxHeight: 'calc(100vh - 40px)', overflowY: 'auto', border: '2.5px solid var(--ink)', background: 'var(--glass-bg)', borderRadius: '32px 14px 32px 14px', padding: '22px 26px', boxShadow: '6px 6px 0 0 var(--ink)' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 3, marginBottom: 8 }}>
             {(['dark', 'grey', 'light'] as const).map((t) => (
               <button key={t} onClick={() => setTheme(t)} title={t} aria-label={t} aria-pressed={uiTheme === t}

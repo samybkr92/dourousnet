@@ -312,7 +312,7 @@ export default function HomePage() {
                 and a reduced-motion variant, none of which an inline style
                 object can express. */}
             <Link href="/auth/register" className="btn btn-start" aria-label={L.ctaA}>
-              <span className="btn-start-hl" aria-hidden="true" />
+              <span className="btn-start-shine" aria-hidden="true" />
               <span className="btn-start-label">{L.ctaA}</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}>
                 <path d="M5 12h14M13 6l6 6-6 6" />

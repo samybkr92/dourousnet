@@ -748,25 +748,44 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
   transition:transform .16s cubic-bezier(.2,1.4,.4,1), box-shadow .16s ease;
 }
 
-/* The highlighter, which is the one gesture this brand actually owns: it is
-   under the wordmark in the header, under the mark in the icon, and it is
-   what fills this button on hover. Two failed attempts at a pixel texture
-   here were foreign to a site that has no pixel art anywhere else in it. */
-.dn .btn-start-hl{
+/* A light sweeping across the face, not a coloured bar.
+   The highlighter was the right instinct for a brand that owns that stroke,
+   but on a solid tint button it read as a yellow line drawn through the
+   label rather than as the label being highlighted — two flat colours
+   fighting at the same z-depth. A shine adds no colour at all: it lifts the
+   tint the button already has and puts it back, which is why it works on
+   whichever of the twenty-four accents is selected. */
+.dn .btn-start-shine{
   position:absolute;
+  inset:0;
   z-index:-1;
-  left:10px;
-  right:10px;
-  bottom:14px;
-  height:16px;
-  border-radius:9px;
-  background:var(--amber);
-  transform:scaleX(0) rotate(-1.4deg);
-  transform-origin:left center;
-  transition:transform .34s cubic-bezier(.2,.9,.25,1);
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
 }
-.dn .btn-start:hover .btn-start-hl,
-.dn .btn-start:focus-visible .btn-start-hl{ transform:scaleX(1) rotate(-1.4deg); }
+.dn .btn-start-shine::before{
+  content:"";
+  position:absolute;
+  top:-60%;
+  bottom:-60%;
+  width:36%;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, #FFFFFF 62%, transparent),
+    transparent
+  );
+  /* Idle it crosses once every few seconds and then waits — a shine that
+     runs continuously stops reading as a highlight and starts reading as a
+     loading bar. */
+  animation:dnShine 3.8s cubic-bezier(.3,0,.2,1) infinite;
+}
+@keyframes dnShine{
+  0%, 64%  { transform:translateX(-280%) rotate(14deg) }
+  100%     { transform:translateX(380%) rotate(14deg) }
+}
+.dn .btn-start:hover .btn-start-shine::before,
+.dn .btn-start:focus-visible .btn-start-shine::before{ animation-duration:1.15s; }
 
 .dn .btn-start-label{
   font-family:'Caveat','Shantell Sans',cursive;
@@ -796,15 +815,15 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 @media (max-width:560px){
   .dn .btn-start{ padding:16px 34px; gap:12px; border-radius:24px 8px 24px 8px; }
   .dn .btn-start-label{ font-size:31px; }
-  .dn .btn-start-hl{ height:13px; bottom:11px; }
 }
 
 @media (prefers-reduced-motion: reduce){
   .dn .btn-start,
-  .dn .btn-start-hl,
-  .dn .btn-start svg{ transition:none; animation:none; }
-  /* Still shows on hover, just without the sweep. */
-  .dn .btn-start:hover .btn-start-hl{ transform:scaleX(1) rotate(-1.4deg); }
+  .dn .btn-start svg,
+  .dn .btn-start-shine::before{ transition:none; animation:none; }
+  /* No sweep at all, rather than a slower one: a light crossing the button
+     is decoration, and decoration is the first thing to drop here. */
+  .dn .btn-start-shine{ display:none; }
   .dn .btn-start:hover{ transform:none; box-shadow:7px 7px 0 0 var(--ink); }
 }
 
@@ -882,4 +901,54 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 
 @media (prefers-reduced-motion: reduce){
   .dn-cursor{ display:none !important; }
+}
+
+
+/* ── The headline's size ─────────────────────────────────────────────
+   Sized off the longest clause in any language (--hero-em, set by HeroTitle)
+   rather than off the viewport, so the lead sits on one line at the same size
+   in French, English and Arabic instead of wrapping in one and not the
+   others.
+
+   The phone is the exception, and deliberately so: one line of the English
+   lead inside 390px works out at about 31px, which is a caption. Below 640px
+   it sizes off --hero-em-sm — the same measurement halved — so the lead takes
+   two lines and roughly twice the type. Two big lines beat one small one. */
+.dn .hero-title{
+  font-size:clamp(26px, calc((min(1280px, 100vw) - var(--hero-pad) * 2) / var(--hero-em, 11)), 132px);
+}
+@media (max-width:640px){
+  .dn .hero-title{
+    font-size:clamp(34px, calc((100vw - var(--hero-pad) * 2) / var(--hero-em-sm, 5.4)), 62px);
+    text-wrap:balance;
+  }
+}
+
+
+/* ── The sign-up card on a phone ─────────────────────────────────────
+   Nine controls — two role cards, name, email, password, wilaya, level,
+   submit, and the footer link — inside `calc(100vh - 40px)` with
+   overflow-y:auto, which means the card scrolls inside a page that does not.
+   That is the worst of both: a form that looks complete and is not.
+
+   Everything shrinks a step below 640px so the whole thing fits the screen.
+   The paired fields stay side by side rather than stacking, which is the
+   opposite of what the shared .dash-split rule does — stacking is right for a
+   dashboard panel and wrong here, where every stacked row is another row to
+   scroll past. */
+@media (max-width:640px){
+  .auth-card{ padding:14px 15px !important; border-radius:26px 12px 26px 12px !important; }
+  .auth-card h1{ font-size:25px !important; }
+  .auth-card h1 + p{ font-size:12px !important; margin-bottom:10px !important; }
+  /* The language row above the title. */
+  .auth-card > div:first-child{ margin-bottom:4px !important; }
+  .auth-card form > div{ margin-bottom:8px !important; }
+  .auth-card .dash-split{ grid-template-columns:1fr 1fr !important; gap:7px !important; }
+  .auth-card input,
+  .auth-card select{ padding:8px 10px !important; font-size:13px !important; border-radius:10px !important; }
+  .auth-card label,
+  .auth-card .mono{ margin-bottom:3px !important; }
+  .auth-card button[type="submit"]{ padding:10px !important; }
+  .auth-card form + p,
+  .auth-card form ~ p{ margin-top:10px !important; font-size:12.5px !important; }
 }

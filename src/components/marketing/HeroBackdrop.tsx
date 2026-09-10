@@ -152,9 +152,15 @@ export function HeroBackdrop() {
             ]
           : mode === 'grey'
             ? [
-                { width: 10, alpha: 0.1, ink: false },
-                { width: 6.5, alpha: 0.14, ink: true },
-                { width: 2.2, alpha: 0.5, ink: false },
+                // Grey stayed heavier than the other two after the last pass,
+                // and the extra weight was the ink edge rather than the core:
+                // a 6.5px near-black stroke under every line reads as a second
+                // line, so grey looked thick at a core width the other modes
+                // looked thin at. The edge is 4.5 at 0.1, and the core matches
+                // light and dark.
+                { width: 9, alpha: 0.07, ink: false },
+                { width: 4.5, alpha: 0.1, ink: true },
+                { width: 2.05, alpha: 0.42, ink: false },
               ]
             : [
                 { width: 15, alpha: 0.055, ink: false },
@@ -242,6 +248,32 @@ export function HeroBackdrop() {
       frame = requestAnimationFrame(loop)
     }
 
+    /**
+     * Stop drawing once the hero is off-screen.
+     *
+     * rAF pauses in a background TAB on its own, but not when the reader has
+     * simply scrolled past — and this canvas is full-viewport, so it was
+     * stroking sixteen curves a frame underneath the whole rest of the page,
+     * for something nobody could see. Every scroll down the landing page paid
+     * for it.
+     */
+    let visible = true
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting === visible) return
+        visible = entry.isIntersecting
+        if (reduced) return
+        if (visible) {
+          frame = requestAnimationFrame(loop)
+        } else {
+          cancelAnimationFrame(frame)
+          frame = 0
+        }
+      },
+      { rootMargin: '120px' },
+    )
+    io.observe(cv)
+
     const onResize = () => {
       resize()
       draw(performance.now(), false)
@@ -257,6 +289,7 @@ export function HeroBackdrop() {
 
     return () => {
       if (frame) cancelAnimationFrame(frame)
+      io.disconnect()
       window.removeEventListener('resize', onResize)
       mo.disconnect()
     }

@@ -1213,9 +1213,15 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 html.dn-seen .dn-splash{ display:none; }
 
 /* A wedge sweeping round behind everything. */
+/* 220vmax was ~1857px square on a phone — a conic gradient that size,
+   rasterised once and then rotated every frame, was most of the jank. It only
+   ever has to cover the viewport's diagonal while rotating, which 145vmax
+   does, and the layer is promoted so rotation composites instead of
+   repainting. */
 .dn-splash-sweep{
   position:absolute;left:50%;top:50%;
-  width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
+  width:145vmax;height:145vmax;margin:-72.5vmax 0 0 -72.5vmax;
+  will-change:transform;
   background:conic-gradient(from 0deg,
     transparent 0deg 24deg,
     rgba(255,212,0,.16) 34deg 46deg,
@@ -1233,7 +1239,10 @@ html.dn-seen .dn-splash{ display:none; }
     radial-gradient(34vmax 34vmax at 78% 72%, rgba(255,46,136,.20), transparent 62%),
     radial-gradient(26vmax 26vmax at 62% 18%, rgba(243,241,234,.09), transparent 64%);
   animation:dnDrift 9s ease-in-out infinite alternate;
-  filter:blur(6px);
+  /* No filter:blur here. It re-blurred a full-bleed layer on every frame of
+     the drift, and three radial gradients fading to transparent are already
+     soft — the blur cost a lot and showed nothing. */
+  will-change:transform;
 }
 
 /* The site's own grid, breathing. */
@@ -1259,6 +1268,12 @@ html.dn-seen .dn-splash{ display:none; }
   opacity:0;
   animation:dnPix 2.9s cubic-bezier(.3,.7,.3,1) infinite;
   animation-delay:calc(var(--i) * -170ms);
+  will-change:transform, opacity;
+}
+/* Eighteen of these is generous on a desktop and needless on a phone, where
+   the layer is a third of the width and they overlap into a stream. */
+@media (max-width:640px){
+  .dn-splash-pix i:nth-child(n+11){ display:none; }
 }
 .dn-splash-pix i:nth-child(3n+1){background:#FF2E88;width:8px;height:8px;}
 .dn-splash-pix i:nth-child(3n+2){background:#F3F1EA;width:6px;height:6px;}
