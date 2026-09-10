@@ -787,10 +787,11 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 .dn .btn-start:hover .btn-start-shine::before,
 .dn .btn-start:focus-visible .btn-start-shine::before{ animation-duration:1.15s; }
 
-/* Caveat, the same slanted script as the wordmark and the headline — which
-   is what it was before I changed it twice trying to solve a legibility
-   worry nobody had asked me to solve. Its capital T is one stroke with the
-   crossbar swept left, and that is simply how this typeface draws a T. */
+/* Caveat, the same slanted script as the wordmark and the headline.
+   The label is "Start", not "START", and that casing is the fix rather than a
+   style choice: Caveat draws a capital T as one stroke with the crossbar
+   swept off to the left, so all-caps came out as STAR7. Its lowercase t has
+   an ordinary cross-stroke. Keeping the typeface meant losing the caps. */
 .dn .btn-start-label{
   font-family:'Caveat','Shantell Sans','Cairo',cursive;
   font-size:38px;
