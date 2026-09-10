@@ -1132,10 +1132,158 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 
 /* The opening mark. It rises a few pixels and settles; anyone who has asked
    for less motion gets it plain, which is the whole point of the query. */
-@keyframes dnSplashIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-.dn-splash-mark{animation:dnSplashIn .5s cubic-bezier(.2,1.1,.35,1) both}
+/* ── The opening screen ──────────────────────────────────────────────
+   3000ms end to end, and the whole schedule is here rather than split
+   between CSS and setTimeout, where the two would drift apart.
+
+     0     background starts
+     150   plate
+     300   highlighter sweeps across
+     600   bowl draws
+     1000  stem drops
+     1300  full stop lands
+     1500  wordmark writes on, letter by letter
+     2400  overlay begins to fade (handled in Splash.tsx)
+     3000  removed
+
+   Only the four colours of the mark: ink #0E1117, amber #FFD400,
+   paper #F3F1EA, pink #FF2E88. */
+
+.dn-splash{
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-items:center;
+  background:#0E1117;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+/* A wedge sweeping round behind everything. */
+.dn-splash-sweep{
+  position:absolute;left:50%;top:50%;
+  width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
+  background:conic-gradient(from 0deg,
+    transparent 0deg 24deg,
+    rgba(255,212,0,.16) 34deg 46deg,
+    transparent 56deg 180deg,
+    rgba(255,46,136,.14) 194deg 206deg,
+    transparent 216deg 360deg);
+  animation:dnSweep 7s linear infinite;
+}
+
+/* Two fields drifting against each other. */
+.dn-splash-blobs{
+  position:absolute;inset:-25%;
+  background:
+    radial-gradient(38vmax 38vmax at 22% 28%, rgba(255,212,0,.20), transparent 62%),
+    radial-gradient(34vmax 34vmax at 78% 72%, rgba(255,46,136,.20), transparent 62%),
+    radial-gradient(26vmax 26vmax at 62% 18%, rgba(243,241,234,.09), transparent 64%);
+  animation:dnDrift 9s ease-in-out infinite alternate;
+  filter:blur(6px);
+}
+
+/* The site's own grid, breathing. */
+.dn-splash-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(90deg, rgba(243,241,234,.07) 0 1px, transparent 1px),
+    linear-gradient(180deg, rgba(243,241,234,.07) 0 1px, transparent 1px);
+  background-size:
+    calc(100% / var(--page-cols, 12)) 100%,
+    100% calc(100% / var(--page-rows, 10));
+  animation:dnGridPulse 3s ease-in-out infinite;
+}
+
+/* Pixels flying up, one per child, offset by --i. */
+.dn-splash-pix{position:absolute;inset:0;}
+.dn-splash-pix i{
+  position:absolute;
+  bottom:-8vmin;
+  left:calc(3% + var(--i) * 5.4%);
+  width:10px;height:10px;border-radius:2px;
+  background:#FFD400;
+  opacity:0;
+  animation:dnPix 2.9s cubic-bezier(.3,.7,.3,1) infinite;
+  animation-delay:calc(var(--i) * -170ms);
+}
+.dn-splash-pix i:nth-child(3n+1){background:#FF2E88;width:8px;height:8px;}
+.dn-splash-pix i:nth-child(3n+2){background:#F3F1EA;width:6px;height:6px;}
+
+@keyframes dnSweep{ to{ transform:rotate(360deg) } }
+@keyframes dnDrift{
+  0%  { transform:translate3d(-3%,-2%,0) scale(1) }
+  50% { transform:translate3d(2%,3%,0) scale(1.08) }
+  100%{ transform:translate3d(3%,-3%,0) scale(1.02) }
+}
+@keyframes dnGridPulse{ 0%,100%{opacity:.45} 50%{opacity:1} }
+@keyframes dnPix{
+  0%   { opacity:0; transform:translateY(0) rotate(0deg) }
+  12%  { opacity:1 }
+  80%  { opacity:.85 }
+  100% { opacity:0; transform:translateY(-108vh) rotate(300deg) }
+}
+
+/* ── The mark, built a piece at a time ─────────────────────────────── */
+.dn-splash-mark{
+  position:relative;
+  display:grid;place-items:center;gap:18px;
+}
+
+.dn-m-plate{
+  transform-box:fill-box;transform-origin:center;
+  animation:dnPlate .5s cubic-bezier(.2,1.3,.35,1) 150ms both;
+}
+/* Scaled from its leading edge, so it reads as a stroke being drawn. */
+.dn-m-hl{
+  transform-box:fill-box;transform-origin:left center;
+  animation:dnHl .45s cubic-bezier(.3,1.2,.4,1) 300ms both;
+}
+/* 2 pi r for r=10.5. The ring is drawn, not faded. */
+.dn-m-bowl{
+  stroke-dasharray:66;
+  animation:dnDraw66 .6s cubic-bezier(.4,0,.2,1) 600ms both;
+}
+.dn-m-stem{
+  stroke-dasharray:34;
+  animation:dnDraw34 .4s cubic-bezier(.4,0,.2,1) 1000ms both;
+}
+.dn-m-dot{
+  transform-box:fill-box;transform-origin:center;
+  animation:dnPop .42s cubic-bezier(.2,1.7,.4,1) 1300ms both;
+}
+
+@keyframes dnPlate{ from{opacity:0;transform:scale(.86)} to{opacity:1;transform:none} }
+@keyframes dnHl{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes dnDraw66{ from{stroke-dashoffset:66} to{stroke-dashoffset:0} }
+@keyframes dnDraw34{ from{stroke-dashoffset:34} to{stroke-dashoffset:0} }
+@keyframes dnPop{ from{opacity:0;transform:scale(0)} 60%{opacity:1;transform:scale(1.35)} to{opacity:1;transform:scale(1)} }
+
+/* The wordmark, letter by letter, starting once the mark is finished. */
+.dn-splash-word{
+  display:flex;
+  font-family:'Caveat','Shantell Sans',cursive;
+  font-size:30px;line-height:1;color:#F3F1EA;
+}
+.dn-splash-word b{
+  font-weight:inherit;
+  animation:dnLetter .34s cubic-bezier(.2,1.3,.35,1) both;
+  animation-delay:calc(1500ms + var(--i) * 55ms);
+}
+.dn-splash-stop{color:#FF2E88;}
+@keyframes dnLetter{ from{opacity:0;transform:translateY(8px) rotate(-6deg)} to{opacity:1;transform:none} }
+
+/* Reduced motion: it still appears and leaves, with nothing moving. */
 @media (prefers-reduced-motion: reduce){
-  .dn-splash-mark{animation:none}
+  .dn-splash-sweep,
+  .dn-splash-blobs,
+  .dn-splash-grid,
+  .dn-splash-pix{ animation:none; }
+  .dn-splash-pix{ display:none; }
+  .dn-m-plate,.dn-m-hl,.dn-m-bowl,.dn-m-stem,.dn-m-dot,.dn-splash-word b{
+    animation:none;
+    opacity:1;
+    transform:none;
+    stroke-dashoffset:0;
+  }
 }
 
 
