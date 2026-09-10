@@ -181,6 +181,37 @@ export function Top({ id, color }: { id: TopId; color: string }) {
         </g>
       )
 
+    // A tailored jacket over a shirt: notched lapels and one button. The
+    // lapels are what separate it from the cardigan — a cardigan has a band,
+    // a blazer has a fold with a notch cut into it.
+    case 'blazer':
+      return (
+        <g>
+          <path d={SHOULDERS} fill={shade(color, 0.52)} {...edge} />
+          <path d="M 44 87.6 C 34.6 91.4 22 102 15.5 120 L 53 120 L 53 96 Z" fill={color} {...edge} />
+          <path d="M 76 87.6 C 85.4 91.4 98 102 104.5 120 L 67 120 L 67 96 Z" fill={color} {...edge} />
+          {/* The lapels, folding back off the opening. */}
+          <path d="M 47.4 88 L 60 101 L 53 96 L 53 120 L 48.6 120 C 46.6 106 46 96 47.4 88 Z" fill={dark} {...edge} strokeWidth={2.2} />
+          <path d="M 72.6 88 L 60 101 L 67 96 L 67 120 L 71.4 120 C 73.4 106 74 96 72.6 88 Z" fill={dark} {...edge} strokeWidth={2.2} />
+          <circle cx={60} cy={110} r={2} fill={INK} />
+        </g>
+      )
+
+    // Denim jacket: the yoke seam across the chest and two chest pockets are
+    // the whole signature, and both read at 40px where a texture would not.
+    case 'denim':
+      return (
+        <g>
+          {body}
+          <path d="M 47.5 88.4 Q 60 99.5 72.5 88.4" fill={dark} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+          {/* The yoke. */}
+          <path d="M 33 100 C 43.4 105 76.6 105 87 100" stroke={darker} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <rect x={41} y={106} width={11} height={9} rx={1.6} fill="none" stroke={darker} strokeWidth={2.2} />
+          <rect x={68} y={106} width={11} height={9} rx={1.6} fill="none" stroke={darker} strokeWidth={2.2} />
+          <path d="M 60 100 L 60 120" stroke={darker} strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      )
+
     default:
       return (
         <g>

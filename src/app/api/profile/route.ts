@@ -11,7 +11,7 @@ const GENDERS = ['boy', 'girl']
 // offer a choice this endpoint then rejects as "Invalid avatar".
 const EXPRESSIONS = [
   'calm', 'smile', 'cheeky', 'serious', 'driven', 'smileBig',
-  'surprised', 'thinking', 'sleepy', 'worried',
+  'surprised', 'thinking', 'sleepy', 'worried', 'proud', 'curious',
 ]
 const BEARDS = [
   '', 'stubble', 'pencil', 'moustache2', 'vandyke', 'chin',
@@ -22,12 +22,12 @@ const BEARDS = [
 ]
 
 const JEWELS = [
-  '', 'studs', 'drops', 'hoops', 'bighoops', 'teardrop',
+  '', 'studs', 'drops', 'hoops', 'bighoops', 'teardrop', 'crescent',
   'choker', 'chain', 'pendant', 'khamsa', 'layered',
 ]
 const TOPS = [
   'tee', 'sweater', 'hoodie', 'shirt', 'polo', 'jacket', 'track',
-  'turtleneck', 'cardigan', 'vest',
+  'turtleneck', 'cardigan', 'vest', 'blazer', 'denim',
   // Retired from the picker, still accepted: a profile saved before the swap
   // would otherwise fail validation the next time its owner pressed save.
   'gandoura', 'burnous',
@@ -35,7 +35,7 @@ const TOPS = [
 
 const ACCESSORIES = [
   '', 'round', 'oval', 'square', 'browline', 'rimless',
-  'half', 'aviator', 'headphones', 'freckles', 'mole',
+  'half', 'aviator', 'headphones', 'freckles', 'dimples', 'mole',
   // Retired from the picker, still accepted: the blocky sunglasses, the heavy
   // rim, the cat-eye and the wrap-around visor. Each aliases its replacement.
   'sun', 'thick', 'cat', 'sport',

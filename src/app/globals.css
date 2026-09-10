@@ -411,25 +411,42 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 
 /* Colour swatches, five to a row: fifteen colours become three tidy rows
    instead of one ragged wrap that changed shape with the container. */
-/* ── Pickers that show the character wearing the option ──────────────
-   The tile crops the portrait about the part being chosen. The transform is
-   on the svg with a percentage transform-origin, so it stays vector-sharp at
-   any tile size: the face sits at 50%/42% of the 120 grid, the collar at
-   50%/76%. overflow:hidden on the tile is what makes it a crop rather than a
-   portrait spilling over its neighbours. */
+/* ── Every grid divides exactly ──────────────────────────────────────
+   THE RULE: no grid ever ends in a short row, on any device. So a column
+   count is only allowed if it divides the list exactly, and the lists were
+   sized to make that possible:
+
+     pickers   12 items -> 3 / 4 / 6      (phone / tablet / desktop)
+     haircuts  30 items -> 5 / 6 / 10
+     banners   45 items -> 5 / 9 / 15
+     swatches  15 items -> 5 everywhere   (three rows of five)
+     the four colour groups themselves -> 1 / 2 / 4
+
+   Twelve is why the picker lists are twelve long rather than ten or eleven:
+   eleven is prime, so an eleven-item grid has no honest column count at all.
+   See the note above ACCESSORIES in palette.ts before adding to any of them. */
+
+/* Pickers that show the character wearing the option.
+   The tile crops the portrait about the part being chosen. The transform is on
+   the svg with a percentage transform-origin, so it stays vector-sharp at any
+   tile size: the face sits at 50%/42% of the 120 grid, the collar at 50%/76%.
+   overflow:hidden is what makes the tile a crop rather than a portrait
+   spilling over its neighbours. */
 .pick-grid{
   display:grid;gap:8px;width:100%;
   grid-template-columns:repeat(6,minmax(0,1fr));
 }
-@media (max-width:1180px){.pick-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
 @media (max-width:900px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
-@media (max-width:520px){.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:560px){.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 
 .pick{
   display:grid;grid-template-rows:1fr auto;justify-items:center;
   padding:0 0 5px;cursor:pointer;
   border:2px solid var(--ink);border-radius:14px 6px 14px 6px;
   background:var(--raised);overflow:hidden;font:inherit;color:var(--fg);
+  /* Uniform tiles: the old text chips were pills that each took the width of
+     their own label, so a row of them was a ragged fence. Every tile here is
+     one grid track wide and square, whatever it holds. */
 }
 .pick > svg{width:100%;height:auto;aspect-ratio:1;display:block;}
 .pick.zoom-face > svg{transform:scale(1.85);transform-origin:50% 42%;}
@@ -442,29 +459,38 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
-/* ── The four colour axes ────────────────────────────────────────────
-   One column of five swatches left a laptop with 400px of empty space either
-   side of it. The groups pair up on a tablet and the swatches themselves
-   spread across the row on a desktop, so the width is used rather than
-   decorated. */
-.colour-groups{
-  display:grid;gap:18px;width:100%;justify-items:center;
-  grid-template-columns:minmax(0,1fr);
+/* Thirty haircuts: six rows of five, five of six, three of ten. */
+.hair-grid{
+  display:grid;gap:8px;width:100%;
+  grid-template-columns:repeat(10,minmax(0,1fr));
 }
-@media (min-width:620px){
-  .colour-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;}
-}
+@media (max-width:900px){.hair-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (max-width:560px){.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.hair-grid svg{width:100%;height:100%;}
 
-.swatch-grid{grid-template-columns:repeat(5,36px);justify-content:center;}
-/* Tablet and up the swatches stop being a fixed 36px block and become tracks,
-   so a group fills its half of the row. */
-@media (min-width:620px){
-  .swatch-grid{grid-template-columns:repeat(8,minmax(0,1fr));width:100%;}
-  .swatch-grid > button{width:100%!important;height:auto!important;aspect-ratio:1;}
+/* Forty-five banners: three rows of fifteen, five of nine, nine of five. */
+.banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
+@media (max-width:900px){.banner-grid{grid-template-columns:repeat(9,minmax(0,1fr));}}
+@media (max-width:560px){.banner-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
+/* The four colour axes: four across a desktop, two on a tablet, one on a
+   phone — and inside each, always five swatches to a row, so fifteen reads
+   as 5/5/5 on every device instead of reflowing. */
+.colour-groups{
+  display:grid;gap:20px;width:100%;justify-items:center;
+  grid-template-columns:repeat(4,minmax(0,1fr));
 }
-@media (min-width:1024px){
-  .swatch-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
+@media (max-width:1100px){.colour-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 26px;}}
+@media (max-width:620px){.colour-groups{grid-template-columns:minmax(0,1fr);}}
+
+/* Tracks, not fixed pixels, so a group fills its share of the row at every
+   width — but capped, or a swatch on a wide desktop becomes a tile. */
+.swatch-grid{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  justify-content:center;
+  width:100%;max-width:236px;
 }
+.swatch-grid > button{width:100%!important;height:auto!important;aspect-ratio:1;}
 
 /* The profile's personal information.
    It was six identical bordered tiles in an auto-fit grid — the shape you get

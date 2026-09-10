@@ -219,6 +219,17 @@ export function Accessory({
         </g>
       )
 
+    // Two creases at the corners of the smile. Like the freckles and the
+    // mole, this is not eyewear — it is here so somebody who wears no glasses
+    // still has something to choose.
+    case 'dimples':
+      return (
+        <g stroke={color} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.55}>
+          <path d="M 47.4 66.6 Q 46 70 47.8 73.4" />
+          <path d="M 72.6 66.6 Q 74 70 72.2 73.4" />
+        </g>
+      )
+
     case 'mole':
       return <circle cx={71.4} cy={68.6} r={1.6} fill={color} />
 

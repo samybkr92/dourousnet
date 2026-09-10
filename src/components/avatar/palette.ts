@@ -9,11 +9,11 @@ export type Gender = 'boy' | 'girl'
 
 export type Expression =
   | 'calm' | 'smile' | 'cheeky' | 'serious' | 'driven' | 'smileBig'
-  | 'surprised' | 'thinking' | 'sleepy' | 'worried'
+  | 'surprised' | 'thinking' | 'sleepy' | 'worried' | 'proud' | 'curious'
 
 export type TopId =
   | 'tee' | 'sweater' | 'hoodie' | 'shirt' | 'polo' | 'jacket' | 'track'
-  | 'turtleneck' | 'cardigan' | 'vest'
+  | 'turtleneck' | 'cardigan' | 'vest' | 'blazer' | 'denim'
 
 /**
  * Glasses all sit on the face plane, never on the ears or the crown. That is
@@ -27,7 +27,7 @@ export type TopId =
  */
 export type AccessoryId =
   | '' | 'round' | 'square' | 'rimless' | 'oval' | 'browline'
-  | 'aviator' | 'half' | 'headphones' | 'freckles' | 'mole'
+  | 'aviator' | 'half' | 'headphones' | 'freckles' | 'dimples' | 'mole'
   | 'sun' | 'thick' | 'cat' | 'sport'
 
 /** 'soul' is retired — an alias of the Van Dyke that replaced it. */
@@ -38,7 +38,7 @@ export type BeardId =
 
 /** Earrings and necklaces. See jewellery.tsx for where each one sits. */
 export type JewelId =
-  | '' | 'studs' | 'drops' | 'hoops' | 'bighoops' | 'teardrop'
+  | '' | 'studs' | 'drops' | 'hoops' | 'bighoops' | 'teardrop' | 'crescent'
   | 'choker' | 'chain' | 'pendant' | 'khamsa' | 'layered'
 
 /**
@@ -86,9 +86,14 @@ export const HAT_COLORS = [
 ] as const
 
 /**
- * Ten moods. The first six were all pleasant or neutral, so every character
- * built here came out agreeable; the last four give the set some range without
- * reaching for anything a student would not want as their own face.
+ * TWELVE IS LOAD-BEARING. Every picker list below — accessories, expressions,
+ * tops, beards and jewels — is exactly twelve long, and the composer's grids
+ * depend on it: twelve divides by 3, 4 and 6, so the phone, the tablet and the
+ * desktop each lay out full rows and no panel ever ends in a short one. The
+ * same holds for the sets it does not own: thirty haircuts (5/6/10), forty-five
+ * banners (5/9/15), fifteen swatches (5 everywhere).
+ *
+ * Adding a thirteenth to any of these breaks that, so add two.
  */
 export const ACCESSORIES: { v: AccessoryId; label: string }[] = [
   { v: '', label: 'None' },
@@ -101,9 +106,15 @@ export const ACCESSORIES: { v: AccessoryId; label: string }[] = [
   { v: 'aviator', label: 'Aviator' },
   { v: 'headphones', label: 'Headphones' },
   { v: 'freckles', label: 'Freckles' },
+  { v: 'dimples', label: 'Dimples' },
   { v: 'mole', label: 'Beauty spot' },
 ]
 
+/**
+ * Twelve moods. The first six were all pleasant or neutral, so every character
+ * built here came out agreeable; the rest give the set some range without
+ * reaching for anything a student would not want as their own face.
+ */
 export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'calm', label: 'Calm' },
   { v: 'smile', label: 'Smile' },
@@ -115,6 +126,8 @@ export const EXPRESSIONS: { v: Expression; label: string }[] = [
   { v: 'surprised', label: 'Surprised' },
   { v: 'sleepy', label: 'Sleepy' },
   { v: 'worried', label: 'Worried' },
+  { v: 'proud', label: 'Proud' },
+  { v: 'curious', label: 'Curious' },
 ]
 
 /**
@@ -299,6 +312,8 @@ export const TOPS: { v: TopId; label: string }[] = [
   { v: 'jacket', label: 'Jacket' },
   { v: 'cardigan', label: 'Cardigan' },
   { v: 'vest', label: 'Vest' },
+  { v: 'blazer', label: 'Blazer' },
+  { v: 'denim', label: 'Denim' },
   { v: 'track', label: 'Tracksuit' },
   { v: 'turtleneck', label: 'Turtleneck' },
 ]
@@ -325,6 +340,7 @@ export const JEWELS: { v: JewelId; label: string }[] = [
   { v: 'hoops', label: 'Hoops' },
   { v: 'bighoops', label: 'Big hoops' },
   { v: 'teardrop', label: 'Teardrop' },
+  { v: 'crescent', label: 'Crescent' },
   { v: 'choker', label: 'Choker' },
   { v: 'chain', label: 'Chain' },
   { v: 'pendant', label: 'Pendant' },

@@ -231,6 +231,38 @@ export function Face({ expression }: { expression: Expression }) {
         </g>
       )
 
+    // Chin up, eyes a little narrowed, a wide closed smile. Narrowing the
+    // eyes is what separates it from 'smile': pride is not just a bigger
+    // mouth, it is a settled one.
+    case 'proud':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.4 43.6 Q 50.5 42 55.6 43.4" />
+          <Brow x={69.5} d="M 64.4 43.4 Q 69.5 42 74.6 43.6" />
+          <EyeOpen x={50.5} ry={3.6} />
+          <EyeOpen x={69.5} ry={3.6} />
+          <Nose />
+          <Blush />
+          <path d="M 51.6 69 Q 60 76.6 68.4 69" {...line} />
+        </g>
+      )
+
+    // One brow well up, both eyes level, and a small pursed mouth. It sits
+    // between 'surprised' (both brows up, round open mouth) and 'thinking'
+    // (gaze off to one side) and needs to differ from each: the asymmetric
+    // brow with a straight-ahead gaze is the whole read.
+    case 'curious':
+      return (
+        <g>
+          <Brow x={50.5} d="M 45.4 44.4 Q 50.5 43 55.4 43.8" />
+          <Brow x={69.5} d="M 64.4 41 Q 69.5 36.8 74.8 40.6" />
+          <EyeOpen x={50.5} ry={4.6} />
+          <EyeOpen x={69.5} ry={5.2} />
+          <Nose />
+          <ellipse cx={60} cy={70.6} rx={3} ry={3.4} fill="#3A1220" stroke={INK} strokeWidth={STROKE * 0.9} />
+        </g>
+      )
+
     case 'calm':
     default:
       return (

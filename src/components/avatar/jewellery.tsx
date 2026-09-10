@@ -102,6 +102,20 @@ export function Jewellery({ id, color }: { id: JewelId; color: string }) {
         </g>
       )
 
+    // Crescents at the ear. A hilal reads instantly at this size and is the
+    // one earring shape here that is neither a circle nor a teardrop. The
+    // shape is one path: the outer arc, then a tighter inner arc back the
+    // other way, which is what carves the bite out of it.
+    case 'crescent':
+      return pair((x, k) => (
+        <path
+          key={k}
+          d={`M ${x - 3.2} 60.2 A 4.2 4.2 0 1 0 ${x + 3.2} 60.2 A 3 3 0 1 1 ${x - 3.2} 60.2 Z`}
+          fill={color}
+          {...edge}
+        />
+      ))
+
     default:
       return null
   }
