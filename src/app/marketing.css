@@ -787,7 +787,15 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 .dn .btn-start:hover .btn-start-shine::before,
 .dn .btn-start:focus-visible .btn-start-shine::before{ animation-duration:1.15s; }
 
-/* Caveat, at a size that still reads as the same typeface.
+/* Caveat, and the word chosen to suit it.
+   "Start" cannot be set legibly in this face: Caveat's lowercase t is a
+   near-vertical stroke with a small crossbar, so a terminal t after an r
+   reads as a 1 or a 7 — and it is the plain glyph, not a contextual
+   alternate, so turning calt off changes nothing (tested). The font is the
+   site's, and it stays; the word moves to one whose every letter is
+   unmistakable in a script face.
+
+   At a size that still reads as the same typeface.
    Measured: the headline, this label and every other button on the site all
    resolve to Caveat 700 — the family was never different. What made this one
    look foreign was scale. At 38px against the 13.5px of "Log in" and "Get
@@ -799,6 +807,8 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
   font-size:26px;
   font-weight:700;
   line-height:1.05;
+  /* A little air, so adjacent script letters do not run together. */
+  letter-spacing:.02em;
   /* The script sits high in its box; this puts it back on the centre line so
      the arrow beside it does not look dropped. */
   transform:translateY(1px);
