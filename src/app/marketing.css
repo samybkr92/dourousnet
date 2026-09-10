@@ -787,18 +787,17 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 .dn .btn-start:hover .btn-start-shine::before,
 .dn .btn-start:focus-visible .btn-start-shine::before{ animation-duration:1.15s; }
 
-/* The hand face, like every other control on the site — but Shantell Sans
-   ahead of Caveat, and that order is the whole point. Caveat draws a capital
-   T as one stroke with the crossbar swept off to the left, so START read as
-   STAR7; Shantell's T has a real horizontal bar. Both are already loaded, so
-   this costs nothing and the button still matches the tab chips beside it.
-   Cairo carries the Arabic. */
+/* Caveat, the same slanted script as the wordmark and the headline — which
+   is what it was before I changed it twice trying to solve a legibility
+   worry nobody had asked me to solve. Its capital T is one stroke with the
+   crossbar swept left, and that is simply how this typeface draws a T. */
 .dn .btn-start-label{
-  font-family:'Shantell Sans','Caveat','Cairo',cursive;
-  font-size:31px;
-  font-weight:700;
-  line-height:1.15;
-  letter-spacing:.04em;
+  font-family:'Caveat','Shantell Sans','Cairo',cursive;
+  font-size:38px;
+  line-height:1;
+  /* The script face sits high in its box; this puts it back on the centre
+     line so the arrow beside it does not look dropped. */
+  transform:translateY(2px);
 }
 
 .dn .btn-start svg{ transition:transform .2s cubic-bezier(.2,1.4,.4,1); }
@@ -819,7 +818,7 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 
 @media (max-width:560px){
   .dn .btn-start{ padding:16px 34px; gap:12px; border-radius:24px 8px 24px 8px; }
-  .dn .btn-start-label{ font-size:25px; }
+  .dn .btn-start-label{ font-size:31px; }
 }
 
 @media (prefers-reduced-motion: reduce){

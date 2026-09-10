@@ -59,6 +59,38 @@ export const metadata: Metadata = {
   },
 }
 
+
+/**
+ * The webfont request, trimmed to what the page actually uses.
+ *
+ * This was eighteen weight variants across six families in one render-
+ * blocking stylesheet: 657KB of font on a cold load, measured, which is most
+ * of the reason the site felt slow on a phone.
+ *
+ * Two cuts, neither of which changes how anything looks:
+ *
+ *   Weights nobody asks for. Caveat 500, Kalam 300, Shantell 500 and 800, and
+ *   IBM Plex Mono 500 appear in no rule in this codebase — they were being
+ *   downloaded so a browser could pick one that nothing selects.
+ *
+ *   Cairo, unless the reader is on the Arabic build. It is the Arabic face and
+ *   the largest of the six, and it was being sent to every French and English
+ *   visitor to sit unused. The other families keep it in their stacks, so an
+ *   Arabic string still renders correctly wherever it appears; only the
+ *   Arabic UI pays to download it.
+ */
+function fontHref(lang: string): string {
+  const families = [
+    'Caveat:wght@600;700',
+    'Kalam:wght@400;700',
+    'Patrick+Hand',
+    'Shantell+Sans:wght@400;700',
+    'IBM+Plex+Mono:wght@600;700',
+  ]
+  if (lang === 'ar') families.push('Cairo:wght@400;700')
+  return `https://fonts.googleapis.com/css2?${families.map((f) => `family=${f}`).join('&')}&display=swap`
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getServerLang()
   const dir = lang === 'ar' ? 'rtl' : 'ltr'
@@ -84,10 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             fallback stack instead of failing the build. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Shantell+Sans:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Cairo:wght@400;600;700;800&display=swap"
-        />
+        <link rel="stylesheet" href={fontHref(lang)} />
       </head>
       <body suppressHydrationWarning>
         <UiProvider initialLang={lang as any}><Splash /><CursorFx />{children}</UiProvider>

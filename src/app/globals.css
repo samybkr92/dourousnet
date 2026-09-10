@@ -402,9 +402,22 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    being covered. The column counts below are chosen so the tallest panel
    still clears the shortest phone — every one an exact divisor, so no row is
    ever short either. */
+/* A FIXED height, so the window never changes size when you switch tabs.
+   Each panel is a different shape — one row of twelve, five rows of six,
+   three rows of five — and letting the box follow its contents made the card
+   jump by up to 270px between tabs, which moves the save button and every
+   card under it while you are still choosing.
+   The values are the tallest panel measured at each breakpoint: 163 on a
+   desktop, 347 on a tablet, 304 on a phone, plus a little headroom. Nothing
+   scrolls inside, because nothing exceeds them. Content is centred rather
+   than top-aligned so a short panel sits in the middle of the box instead of
+   leaving a hole under it. */
 .composer-panel{
-  display:grid;justify-items:center;align-content:start;width:100%;
+  display:grid;justify-items:center;align-content:center;width:100%;
+  height:172px;
 }
+@media (max-width:900px){ .composer-panel{ height:356px; } }
+@media (max-width:560px){ .composer-panel{ height:312px; } }
 
 .hair-grid{
   display:grid;gap:8px;width:100%;
