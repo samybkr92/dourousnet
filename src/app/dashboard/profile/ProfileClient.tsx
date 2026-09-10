@@ -160,12 +160,18 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
         <div className="profile-cover" style={{ padding: '0 1.8rem 1.5rem', marginTop: -46 }}>
           <div className="profile-id" style={{ display: 'flex', alignItems: 'flex-end', gap: '1.1rem', flexWrap: 'wrap' }}>
-            <div style={{
+            {/* The character was rendered at 100px inside a 96px opening — the
+                4px border eats into the 104 — so its edges were clipped by the
+                frame. And the head's centre sits at 43% of the avatar's box,
+                not 50%, because the grid leaves room for shoulders below; in a
+                circle that reads as the figure sitting high. .avatar-fit sizes
+                it to the opening and nudges it down so the head lands on the
+                circle's centre. */}
+            <div className="avatar-fit" style={{
               width: 104, height: 104, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
               border: '4px solid var(--bg-alt)', background: 'var(--surface)',
-              display: 'grid', placeItems: 'center',
             }}>
-              <Avatar {...avatar} size={100} bg="transparent" title={form.fullName} />
+              <Avatar {...avatar} size={96} bg="transparent" title={form.fullName} />
             </div>
 
             <div style={{ flex: 1, minWidth: 220, paddingBottom: '.35rem' }}>

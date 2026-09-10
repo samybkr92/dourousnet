@@ -1448,3 +1448,23 @@ html.dn-seen .dn-splash{ display:none; }
   /* The logo takes its own line, centred, with the controls under it. */
   .dn:not(.app) > header > a:first-child { flex-basis: 100%; justify-content: center; }
 }
+
+
+/* ── A character centred in a round frame ────────────────────────────
+   The avatar grid puts the head's centre at 43% of the box, not 50% — the
+   lower third is shoulders. Centred naively in a circle that reads as the
+   figure floating high with its shoulders sliced off at the bottom. Scaled a
+   little and nudged down, the head lands on the circle's centre and the
+   shoulders fill the base the way a portrait should. */
+.avatar-fit{
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.avatar-fit > svg{
+  width:100%;
+  height:100%;
+  display:block;
+  transform:scale(1.1) translateY(5.5%);
+  transform-origin:50% 50%;
+}
