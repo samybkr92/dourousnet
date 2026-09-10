@@ -787,24 +787,18 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 .dn .btn-start:hover .btn-start-shine::before,
 .dn .btn-start:focus-visible .btn-start-shine::before{ animation-duration:1.15s; }
 
-/* NOT the script face, and this is the one label on the site where that is
-   right. Caveat's capital T is a single stroke with the crossbar swept off to
-   the left, so "START" reads as "STAR7" — and it degrades further when Caveat
-   has not loaded and a generic cursive stands in, which is exactly when a
-   one-word control label can least afford to be ambiguous. The headline can
-   carry a script because context disambiguates a sentence; five capitals on a
-   button have no context at all.
-   The mono face is already loaded for the site's small caps, and its T is a
-   T in every fallback. */
+/* The hand face, like every other control on the site — but Shantell Sans
+   ahead of Caveat, and that order is the whole point. Caveat draws a capital
+   T as one stroke with the crossbar swept off to the left, so START read as
+   STAR7; Shantell's T has a real horizontal bar. Both are already loaded, so
+   this costs nothing and the button still matches the tab chips beside it.
+   Cairo carries the Arabic. */
 .dn .btn-start-label{
-  font-family:var(--font-mono);
-  font-size:23px;
+  font-family:'Shantell Sans','Caveat','Cairo',cursive;
+  font-size:31px;
   font-weight:700;
-  line-height:1.1;
-  letter-spacing:.2em;
-  /* Tracking adds space after the last letter too, which pushes the word off
-     centre against the arrow; this takes it back. */
-  margin-inline-end:-.2em;
+  line-height:1.15;
+  letter-spacing:.04em;
 }
 
 .dn .btn-start svg{ transition:transform .2s cubic-bezier(.2,1.4,.4,1); }
@@ -825,7 +819,7 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
 
 @media (max-width:560px){
   .dn .btn-start{ padding:16px 34px; gap:12px; border-radius:24px 8px 24px 8px; }
-  .dn .btn-start-label{ font-size:19px; letter-spacing:.16em; }
+  .dn .btn-start-label{ font-size:25px; }
 }
 
 @media (prefers-reduced-motion: reduce){

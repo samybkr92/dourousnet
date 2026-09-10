@@ -395,29 +395,15 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    overflows hides its first tab behind the left edge with no way back. */
 @media (max-width:640px){.composer-tabs{justify-content:flex-start;}}
 
-/* The option list scrolls INSIDE ITSELF, and that is the difference between
-   a builder that stays put and one that merely has a sticky header.
-   Before, the panel was as tall as its contents, so the page scrolled it: the
-   stage pinned, the options slid underneath it, and the row passing behind
-   got sliced in half against the strip — a half-row of heads under the tabs,
-   with the character itself already gone off the top.
-   Bounded, the whole builder fits one screen: the character, the tabs and the
-   options are all on it at once, and choosing scrolls the list rather than
-   the page. overscroll-behavior stops that scroll chaining out to the
-   document when the list reaches its end. */
+/* NO inner scrollbar, and nothing hidden. Those two are the same
+   requirement, and together they force the third: every panel has to FIT.
+   A scroll box inside a pinned stage meant the tiles slid under the strip and
+   the top row was sliced in half, so the thing being chosen was the thing
+   being covered. The column counts below are chosen so the tallest panel
+   still clears the shortest phone — every one an exact divisor, so no row is
+   ever short either. */
 .composer-panel{
   display:grid;justify-items:center;align-content:start;width:100%;
-  max-height:min(52vh, 460px);
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  /* Room for the scrollbar so the grid does not shift when one appears. */
-  padding-inline:2px;
-  scrollbar-width:thin;
-}
-.composer-panel::-webkit-scrollbar{width:8px}
-.composer-panel::-webkit-scrollbar-thumb{
-  background:color-mix(in srgb, var(--fg) 22%, transparent);
-  border-radius:8px;
 }
 
 .hair-grid{
@@ -440,16 +426,11 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   .composer-tabs{gap:6px;padding:1px 3px;}
   .composer-tabs button{padding:6px 12px!important;font-size:12px!important;}
   .composer-stage > div:first-of-type button{padding:6px 13px!important;font-size:12px!important;}
-  .composer-panel{max-height:min(46vh, 340px);}
 }
 
 /* Forty-five banners. width:100% because the panel that holds it centres its
    children, and a grid with justify-items:center shrink-wraps to its content —
    which turned fifty-pixel tiles into a field of dots. */
-.banner-grid{width:100%;grid-template-columns:repeat(15,minmax(0,1fr));}
-@media (max-width:1180px){.banner-grid{grid-template-columns:repeat(10,minmax(0,1fr));}}
-@media (max-width:780px){.banner-grid{grid-template-columns:repeat(8,minmax(0,1fr));}}
-@media (max-width:460px){.banner-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
 
 /* Colour swatches, five to a row: fifteen colours become three tidy rows
    instead of one ragged wrap that changed shape with the container. */
@@ -483,6 +464,7 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 }
 @media (max-width:900px){.pick-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-width:520px;}}
 @media (max-width:560px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;}}
+/* 12 -> 1 row wide, 2 on a tablet, 3 on a phone. */
 
 .pick{
   display:grid;grid-template-rows:auto auto;justify-items:center;
@@ -516,13 +498,18 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   max-width:1080px;margin-inline:auto;
 }
 @media (max-width:900px){.hair-grid{grid-template-columns:repeat(10,minmax(0,1fr));max-width:640px;}}
-@media (max-width:560px){.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;}}
+/* 6, not 5: thirty in five rows rather than six, which is what brings the
+   tallest panel inside a phone screen. Six still divides thirty exactly. */
+@media (max-width:560px){.hair-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;}}
 .hair-grid svg{width:100%;height:100%;}
 
 /* Forty-five banners: three rows of fifteen, five of nine, nine of five. */
 .banner-grid{grid-template-columns:repeat(15,minmax(0,1fr));}
 @media (max-width:900px){.banner-grid{grid-template-columns:repeat(9,minmax(0,1fr));}}
-@media (max-width:560px){.banner-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+/* Nine on a phone. Five to a row was the nicer shape but made 45 into NINE
+   rows — 571px of panel, past the bottom of the screen — and a row you cannot
+   see is worse than a small swatch. Nine divides 45 exactly. */
+@media (max-width:560px){.banner-grid{grid-template-columns:repeat(9,minmax(0,1fr));width:100%;}}
 
 /* The four colour axes: four across a desktop, two on a tablet, one on a
    phone — and inside each, always five swatches to a row, so fifteen reads
@@ -532,7 +519,9 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   grid-template-columns:repeat(4,minmax(0,1fr));
 }
 @media (max-width:1100px){.colour-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 26px;}}
-@media (max-width:620px){.colour-groups{grid-template-columns:minmax(0,1fr);}}
+/* Two across even on a phone: stacked, four groups of three swatch rows ran
+   well past the fold. The swatches stay 5/5/5 within each group. */
+@media (max-width:620px){.colour-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;}}
 
 /* Tracks, not fixed pixels, so a group fills its share of the row at every
    width — but capped, or a swatch on a wide desktop becomes a tile. */
