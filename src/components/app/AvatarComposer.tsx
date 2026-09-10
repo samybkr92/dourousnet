@@ -77,6 +77,45 @@ export function AvatarComposer({
     color: 'var(--fg-3)', marginBottom: 9, display: 'block', textAlign: 'center',
   }
 
+  /**
+   * A picker whose tiles are the character actually wearing the option.
+   *
+   * A row of chips reading "Aviator / Browline / Rimless" asks the wearer to
+   * imagine the difference, and half of these are a few units of SVG across —
+   * nobody can tell a Van Dyke from a goatee by name. Every tile renders the
+   * full Avatar with one field changed, so choosing is looking.
+   *
+   * `crop` scales the portrait inside the tile about the part being chosen:
+   * a beard tile is no use showing the shoulders. The transform is CSS on the
+   * svg, with transform-origin as a percentage of the box, so it stays sharp
+   * and costs no extra geometry — the face sits at 50%/42% of the 120 grid,
+   * the collar at 50%/76%.
+   */
+  const Pick = <K extends keyof AvatarConfig>({
+    field, options, crop,
+  }: {
+    field: K
+    options: { v: AvatarConfig[K]; label: string }[]
+    crop: 'face' | 'bust' | 'full'
+  }) => (
+    <div className="pick-grid">
+      {options.map((o) => (
+        <button
+          key={String(o.v) || 'none'}
+          type="button"
+          onClick={() => set({ [field]: o.v } as Partial<AvatarConfig>)}
+          title={o.label}
+          aria-label={o.label}
+          aria-pressed={value[field] === o.v}
+          className={`pick zoom-${crop}`}
+        >
+          <Avatar {...value} {...{ [field]: o.v }} size={80} />
+          <span className="pick-label">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+
   const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div style={{ width: '100%', display: 'grid', justifyItems: 'center' }}>
       <span style={label}>{title}</span>
@@ -88,7 +127,7 @@ export function AvatarComposer({
   const tabs: { id: TabId; label: string }[] = [
     { id: 'hair', label: T('Coiffure', 'Hair', 'تسريحة') },
     { id: 'face', label: T('Visage', 'Face', 'الوجه') },
-    { id: 'glasses', label: T('Lunettes', 'Glasses', 'نظارات') },
+    { id: 'glasses', label: T('Accessoires', 'Accessories', 'إكسسوارات') },
     {
       id: 'trait',
       label: value.gender === 'girl'
@@ -174,63 +213,38 @@ export function AvatarComposer({
 
         {tab === 'face' && (
           <Group title={T('Expression', 'Expression', 'التعبير')}>
-            <div style={row}>
-              {EXPRESSIONS.map((e) => (
-                <button key={e.v} type="button" style={chip(value.expression === e.v)}
-                  onClick={() => set({ expression: e.v })}>{e.label}</button>
-              ))}
-            </div>
+            <Pick field="expression" options={EXPRESSIONS} crop="face" />
           </Group>
         )}
 
         {/* Glasses. Every option sits on the face, so this panel is the same
             for both genders and for a covered head — see accessories.tsx. */}
         {tab === 'glasses' && (
-          <Group title={T('Lunettes', 'Glasses', 'نظارات')}>
-            <div style={row}>
-              {ACCESSORIES.map((a) => (
-                <button key={a.v || 'none'} type="button" style={chip(value.accessory === a.v)}
-                  onClick={() => set({ accessory: a.v })}>{a.label}</button>
-              ))}
-            </div>
+          <Group title={T('Accessoires', 'Accessories', 'إكسسوارات')}>
+            <Pick field="accessory" options={ACCESSORIES} crop="face" />
           </Group>
         )}
 
         {tab === 'trait' && value.gender === 'girl' && (
           <Group title={T('Bijoux', 'Jewellery', 'مجوهرات')}>
-            <div style={row}>
-              {JEWELS.map((j) => (
-                <button key={j.v || 'none'} type="button" style={chip(value.jewel === j.v)}
-                  onClick={() => set({ jewel: j.v })}>{j.label}</button>
-              ))}
-            </div>
+            <Pick field="jewel" options={JEWELS} crop="bust" />
           </Group>
         )}
 
         {tab === 'trait' && value.gender === 'boy' && (
           <Group title={T('Barbe', 'Facial hair', 'اللحية')}>
-            <div style={row}>
-              {BEARDS.map((b) => (
-                <button key={b.v || 'none'} type="button" style={chip(value.beard === b.v)}
-                  onClick={() => set({ beard: b.v })}>{b.label}</button>
-              ))}
-            </div>
+            <Pick field="beard" options={BEARDS} crop="face" />
           </Group>
         )}
 
         {tab === 'top' && (
           <Group title={T('Vêtement', 'Top', 'اللباس')}>
-            <div style={row}>
-              {TOPS.map((t) => (
-                <button key={t.v} type="button" style={chip(value.top === t.v)}
-                  onClick={() => set({ top: t.v })}>{t.label}</button>
-              ))}
-            </div>
+            <Pick field="top" options={TOPS} crop="bust" />
           </Group>
         )}
 
         {tab === 'colour' && (
-          <div style={{ display: 'grid', gap: 18, width: '100%', justifyItems: 'center' }}>
+          <div className="colour-groups">
             {([
               [T('Teint', 'Skin', 'البشرة'), SKIN_TONES, 'skinC'],
               [T('Cheveux', 'Hair colour', 'لون الشعر'), HAIR_COLORS, 'hairC'],

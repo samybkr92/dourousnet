@@ -74,8 +74,14 @@ html[data-theme="grey"] .dn {
 
 .dn {
   --accent-soft:color-mix(in srgb, var(--accent) 18%, transparent);
-  --grid:repeating-linear-gradient(0deg, transparent 0 72px, var(--grid-line) 72px 73px),
-         repeating-linear-gradient(90deg, transparent 0 72px, var(--grid-line) 72px 73px);
+  /* Paired: --grid is the lines, --grid-size divides whatever box it is
+     painted on into a whole number of them. Anything using one must use the
+     other, or the cell falls back to the image's intrinsic size and the
+     halved squares come straight back. */
+  --grid:linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px),
+         linear-gradient(180deg, var(--grid-line) 0 1px, transparent 1px);
+  --grid-size:calc(100% / var(--page-cols)) 100%,
+              100% calc(100% / var(--page-rows));
 
   position:relative;
   min-height:100vh;
@@ -122,15 +128,97 @@ html{
 html[data-theme="light"]{ --page-bg:#F4EFE3; --page-grid:rgba(0,0,0,.10); }
 html[data-theme="grey"] { --page-bg:#5E5E5E; --page-grid:rgba(255,255,255,.22); }
 
+
+/* ── Whole squares, at every size ────────────────────────────────────
+   The grid was a 72px repeat, and a viewport is almost never a multiple of
+   72: every screen cut the last column and the last row in half, and the
+   remainder changed with every device and every rotation.
+
+   So the cell size is no longer fixed — the COUNT is. The layer is
+   position:fixed inset:0, so a percentage background-size is a percentage of
+   the viewport: at `100% / 13` you get thirteen columns that fill it exactly,
+   whatever it measures. Nothing is ever left over, so nothing is ever cut.
+
+   The counts below are chosen so a cell lands near 78px on the devices people
+   actually hold — a phone gets five columns, a tablet ten, a laptop eighteen —
+   which keeps the cells square to within a few percent while guaranteeing they
+   are whole. Squares are a little larger than the old 72px, as asked. */
+html{ --page-cols:4; --page-rows:4; }
+@media (min-width:351px){ html{ --page-cols:5 } }
+@media (min-width:429px){ html{ --page-cols:6 } }
+@media (min-width:507px){ html{ --page-cols:7 } }
+@media (min-width:585px){ html{ --page-cols:8 } }
+@media (min-width:663px){ html{ --page-cols:9 } }
+@media (min-width:741px){ html{ --page-cols:10 } }
+@media (min-width:819px){ html{ --page-cols:11 } }
+@media (min-width:897px){ html{ --page-cols:12 } }
+@media (min-width:975px){ html{ --page-cols:13 } }
+@media (min-width:1053px){ html{ --page-cols:14 } }
+@media (min-width:1131px){ html{ --page-cols:15 } }
+@media (min-width:1209px){ html{ --page-cols:16 } }
+@media (min-width:1287px){ html{ --page-cols:17 } }
+@media (min-width:1365px){ html{ --page-cols:18 } }
+@media (min-width:1443px){ html{ --page-cols:19 } }
+@media (min-width:1521px){ html{ --page-cols:20 } }
+@media (min-width:1599px){ html{ --page-cols:21 } }
+@media (min-width:1677px){ html{ --page-cols:22 } }
+@media (min-width:1755px){ html{ --page-cols:23 } }
+@media (min-width:1833px){ html{ --page-cols:24 } }
+@media (min-width:1911px){ html{ --page-cols:25 } }
+@media (min-width:1989px){ html{ --page-cols:26 } }
+@media (min-width:2067px){ html{ --page-cols:27 } }
+@media (min-width:2145px){ html{ --page-cols:28 } }
+@media (min-width:2223px){ html{ --page-cols:29 } }
+@media (min-width:2301px){ html{ --page-cols:30 } }
+@media (min-width:2379px){ html{ --page-cols:31 } }
+@media (min-width:2457px){ html{ --page-cols:32 } }
+@media (min-width:2535px){ html{ --page-cols:33 } }
+@media (min-width:2613px){ html{ --page-cols:34 } }
+@media (min-width:2691px){ html{ --page-cols:35 } }
+@media (min-width:2769px){ html{ --page-cols:36 } }
+@media (min-width:2847px){ html{ --page-cols:37 } }
+@media (min-width:2925px){ html{ --page-cols:38 } }
+@media (min-width:3003px){ html{ --page-cols:39 } }
+@media (min-width:3081px){ html{ --page-cols:40 } }
+
+@media (min-height:351px){ html{ --page-rows:5 } }
+@media (min-height:429px){ html{ --page-rows:6 } }
+@media (min-height:507px){ html{ --page-rows:7 } }
+@media (min-height:585px){ html{ --page-rows:8 } }
+@media (min-height:663px){ html{ --page-rows:9 } }
+@media (min-height:741px){ html{ --page-rows:10 } }
+@media (min-height:819px){ html{ --page-rows:11 } }
+@media (min-height:897px){ html{ --page-rows:12 } }
+@media (min-height:975px){ html{ --page-rows:13 } }
+@media (min-height:1053px){ html{ --page-rows:14 } }
+@media (min-height:1131px){ html{ --page-rows:15 } }
+@media (min-height:1209px){ html{ --page-rows:16 } }
+@media (min-height:1287px){ html{ --page-rows:17 } }
+@media (min-height:1365px){ html{ --page-rows:18 } }
+@media (min-height:1443px){ html{ --page-rows:19 } }
+@media (min-height:1521px){ html{ --page-rows:20 } }
+@media (min-height:1599px){ html{ --page-rows:21 } }
+@media (min-height:1677px){ html{ --page-rows:22 } }
+@media (min-height:1755px){ html{ --page-rows:23 } }
+@media (min-height:1833px){ html{ --page-rows:24 } }
+@media (min-height:1911px){ html{ --page-rows:25 } }
+@media (min-height:1989px){ html{ --page-rows:26 } }
+
 body::after{
   content:"";
   position:fixed;
   inset:0;
   z-index:-1;
   pointer-events:none;
+  /* One hairline per tile, at the leading edge. The tile is a fraction of the
+     viewport, so the lines land on exact divisions and the final row and
+     column are closed by the screen edge rather than sliced by it. */
   background-image:
-    repeating-linear-gradient(0deg,  transparent 0 72px, var(--page-grid) 72px 73px),
-    repeating-linear-gradient(90deg, transparent 0 72px, var(--page-grid) 72px 73px);
+    linear-gradient(90deg, var(--page-grid) 0 1px, transparent 1px),
+    linear-gradient(180deg, var(--page-grid) 0 1px, transparent 1px);
+  background-size:
+    calc(100% / var(--page-cols)) 100%,
+    100% calc(100% / var(--page-rows));
 }
 
 /* The shell shows that ground through rather than painting its own — and so
@@ -633,4 +721,35 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
   .dn .ht-marker { box-shadow: none !important; }
   /* A fixed layer with a playing video repaints the whole viewport on scroll. */
   .dn .card:hover { transform: none; }
+}
+
+
+/* ── The pixel button ────────────────────────────────────────────────
+   A checkerboard at 8px over the tint, offset by half a tile so the squares
+   interlock. It sits on a ::before under the label rather than on the button
+   itself, because the button's own background is the tint and a second
+   background-image on the same element would replace it, not sit over it.
+
+   The tile is deliberately large: at 3-4px it stops reading as pixels and
+   starts reading as noise, which is what a texture looks like when it is
+   fighting the type on top of it. */
+.btn-pixel{ position:relative; overflow:hidden; isolation:isolate; }
+.btn-pixel::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.16) 25%, transparent 25% 75%, rgba(255,255,255,.16) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.16) 25%, transparent 25% 75%, rgba(255,255,255,.16) 75%);
+  background-size:8px 8px;
+  background-position:0 0, 4px 4px;
+  transition:background-position .25s steps(4);
+}
+/* Steps, not a smooth slide — a pixel grid that eases is just a blur. */
+.btn-pixel:hover::before{ background-position:8px 0, 12px 4px; }
+@media (prefers-reduced-motion: reduce){
+  .btn-pixel::before{ transition:none; }
+  .btn-pixel:hover::before{ background-position:0 0, 4px 4px; }
 }

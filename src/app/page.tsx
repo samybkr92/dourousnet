@@ -17,7 +17,7 @@ const COPY = {
     login: 'Se connecter', start: 'Commencer',
     h1a: 'Chaque cours de votre prof,', h1b: 'au même endroit.',
     lede: "Les enseignants publient leurs cours. Les élèves lisent, se testent et suivent ce qui reste vraiment — fini l'archéologie de groupe WhatsApp.",
-    ctaA: 'Commencer à apprendre', ctaB: "J'enseigne",
+    ctaA: 'START',
     noCard: 'sans carte, 30 secondes ✦',
     reelKicker: 'La version en 20 secondes', reelTitle: 'Regardez faire.',
     s1: '01 · Le prof publie', s1t: 'Un dépôt, terminé.',
@@ -51,7 +51,7 @@ const COPY = {
     login: 'Log in', start: 'Get started',
     h1a: 'Every lesson your teacher gives,', h1b: 'kept in one place.',
     lede: 'Teachers post their lessons. Students read, quiz themselves and track what actually stuck — no group-chat archaeology.',
-    ctaA: 'Start learning', ctaB: 'I teach',
+    ctaA: 'START',
     noCard: 'no card, 30 seconds ✦',
     reelKicker: 'The 20-second version', reelTitle: 'Watch it happen.',
     s1: '01 · Teacher posts', s1t: 'One upload, done.',
@@ -85,7 +85,7 @@ const COPY = {
     login: 'تسجيل الدخول', start: 'ابدأ',
     h1a: 'كل درس يقدّمه أستاذك،', h1b: 'في مكان واحد.',
     lede: 'ينشر الأساتذة دروسهم. يقرأ الطلاب ويختبرون أنفسهم ويتابعون ما ترسّخ فعلاً.',
-    ctaA: 'ابدأ التعلّم', ctaB: 'أنا أدرّس',
+    ctaA: 'ابدأ',
     noCard: 'بدون بطاقة، 30 ثانية ✦',
     reelKicker: 'النسخة في 20 ثانية', reelTitle: 'شاهد بنفسك.',
     s1: '01 · الأستاذ ينشر', s1t: 'رفع واحد، انتهى.',
@@ -134,9 +134,10 @@ const COPY = {
  *
  * Take the largest lead, and the largest highlight scaled by 0.7 (the
  * highlight renders at .7em), then add a few percent of slack. As of the
- * current copy the widest is the English lead at 10.70em.
+ * current copy the widest is the English lead at 10.70em, so 11.0 leaves
+ * about 3% of slack — and the column it divides is 1280px, not 1180.
  */
-const HERO_WIDTH_EM = 11.1
+const HERO_WIDTH_EM = 11.0
 
 /* Hero deck geometry from the mockup's heroDeck map.
  * Note: the mockup renders these flat, so its asymmetric card padding relied on
@@ -293,7 +294,7 @@ export default function HomePage() {
 
       {/* ── Hero ───────────────────────────────────────────── */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '64px var(--hero-pad) 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1280, margin: '0 auto', padding: '64px var(--hero-pad) 40px', textAlign: 'center', animation: 'dnRise .6s cubic-bezier(.16,1,.3,1) both' }}>
           <HeroTitle lead={L.h1a} highlight={L.h1b} widthEm={HERO_WIDTH_EM} />
 
           <Reveal delay={620} y={18}>
@@ -301,11 +302,10 @@ export default function HomePage() {
           </Reveal>
 
           <div style={{ display: 'flex', gap: 26, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-            <Link href="/auth/register" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '20px 40px', fontSize: 20, background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '16px 8px 16px 8px' }}>
+            <Link href="/auth/register" className="btn btn-pixel" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '21px 48px', fontSize: 22, fontWeight: 800, letterSpacing: '.06em', background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: '16px 8px 16px 8px' }}>
               {L.ctaA}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
-            <Link href="/auth/register?role=teacher" className="btn" style={{ padding: '20px 40px', fontSize: 20, background: 'transparent', color: 'var(--fg)', borderRadius: '16px 8px 16px 8px' }}>{L.ctaB}</Link>
           </div>
 
           

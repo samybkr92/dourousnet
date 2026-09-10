@@ -59,12 +59,34 @@ export const ACCENT_COLORS: Record<string, { name: string; hex: string; dark: st
   slate:  { name: 'Slate',  hex: '#475569', dark: '#64748b', shadow: 'rgba(71,85,105,.3)'   },
 }
 
+/**
+ * The accent the whole interface takes.
+ *
+ * Eight was one per hue family, so the picker offered violet OR pink OR blue
+ * and nothing in between. Twenty-six, chosen the way the banners were: no two
+ * the same colour, and none close enough to read as the same one — the
+ * nearest pair is 41 units apart in RGB.
+ *
+ * The original eight are all still here and still first, so a stored choice
+ * stays valid and lands where its owner left it.
+ */
 export const TINTS: { c: string; name: string }[] = [
   { c: '#9B5CFF', name: 'Violet' }, { c: '#FF2E88', name: 'Pink' },
-  { c: '#00D4FF', name: 'Blue' },   { c: '#E03A3A', name: 'Red' },
+  { c: '#00D4FF', name: 'Blue' }, { c: '#E03A3A', name: 'Red' },
   { c: '#FF6B2C', name: 'Orange' }, { c: '#FFD400', name: 'Yellow' },
-  { c: '#00F5A0', name: 'Mint' },   { c: '#7A4A2B', name: 'Brown' },
+  { c: '#00F5A0', name: 'Mint' }, { c: '#7A4A2B', name: 'Brown' },
+  { c: '#C9A0FF', name: 'Lilac' }, { c: '#6E4AC4', name: 'Grape' },
+  { c: '#3A4BA8', name: 'Indigo' }, { c: '#2A9BD6', name: 'Azure' },
+  { c: '#1FBFC4', name: 'Turquoise' }, { c: '#0E6E78', name: 'Teal' },
+  { c: '#2E9455', name: 'Emerald' }, { c: '#7FBF3F', name: 'Lime' },
+  { c: '#B6D63A', name: 'Chartreuse' }, { c: '#E0A81A', name: 'Gold' },
+  { c: '#B01030', name: 'Crimson' }, { c: '#FF9E7A', name: 'Peach' },
+  { c: '#B03A6E', name: 'Wine' }, { c: '#E86A9E', name: 'Blush' },
+  { c: '#A8459E', name: 'Orchid' }, { c: '#5A6470', name: 'Steel' },
+  { c: '#0F1116', name: 'Onyx' }, { c: '#D9B98C', name: 'Sand' },
 ]
+
+
 
 export type Theme = 'light' | 'dark' | 'grey'
 export type Lang  = 'fr' | 'en' | 'ar'

@@ -56,16 +56,42 @@ function Blush() {
   )
 }
 
-/** Open mouth with tongue — reused by the two big-smile expressions. */
+/**
+ * Open mouth with teeth and tongue.
+ *
+ * The first version was a half-lens — a straight line across the top, one arc
+ * bulging under it — with a single 2.6px white bar laid over it for teeth. The
+ * bar ran the full width, so it met the dark shape's curve at both corners and
+ * poked out of the mouth: a smile with a white stripe through it rather than a
+ * smile with teeth in it.
+ *
+ * Now the top edge arches UP slightly, the way a parted lip does, and the
+ * teeth are a band that follows that arch and stops well inside the corners,
+ * so the dark of the mouth still frames them. The tongue sits at the bottom,
+ * small enough to read as depth rather than as a third colour.
+ */
 function OpenSmile({ w, h }: { w: number; h: number }) {
-  const d = `M ${60 - w} 68 Q 60 ${68 + h} ${60 + w} 68 Z`
+  const l = 60 - w
+  const r = 60 + w
+  const top = 68
+  const bottom = top + h
   return (
     <g>
-      <path d={d} fill="#3A1220" stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
-      <path d={`M ${60 - w + 1.4} 68.9 H ${60 + w - 1.4}`} stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" />
       <path
-        d={`M ${60 - w * 0.45} ${68 + h * 0.62} Q 60 ${68 + h * 1.02} ${60 + w * 0.45} ${68 + h * 0.62} Z`}
+        d={`M ${l} ${top} Q 60 ${top - 1.6} ${r} ${top} Q ${r} ${top + h * 0.74} 60 ${bottom} Q ${l} ${top + h * 0.74} ${l} ${top} Z`}
+        fill="#3A1220"
+        stroke={INK}
+        strokeWidth={STROKE}
+        strokeLinejoin="round"
+      />
+      {/* The tongue is drawn before the teeth: it is further back. */}
+      <path
+        d={`M ${60 - w * 0.44} ${top + h * 0.6} Q 60 ${top + h * 0.5} ${60 + w * 0.44} ${top + h * 0.6} Q ${60 + w * 0.3} ${bottom - 0.9} 60 ${bottom - 0.9} Q ${60 - w * 0.3} ${bottom - 0.9} ${60 - w * 0.44} ${top + h * 0.6} Z`}
         fill="#FF6B7A"
+      />
+      <path
+        d={`M ${l + 2} ${top + 0.5} Q 60 ${top - 0.9} ${r - 2} ${top + 0.5} Q ${r - 2.6} ${top + h * 0.36} 60 ${top + h * 0.42} Q ${l + 2.6} ${top + h * 0.36} ${l + 2} ${top + 0.5} Z`}
+        fill="#FFFFFF"
       />
     </g>
   )
@@ -124,8 +150,8 @@ export function Face({ expression }: { expression: Expression }) {
           <EyeOpen x={69.5} ry={4.9} />
           <Nose />
           {/* Set jaw: slight open mouth, teeth showing. */}
-          <path d="M 53.8 68.8 Q 60 73.6 66.2 68.8 Z" fill="#3A1220" stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
-          <path d="M 55.4 69.6 H 64.6" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" />
+          <path d="M 53.8 68.8 Q 60 67.9 66.2 68.8 Q 66.2 73.4 60 74.2 Q 53.8 73.4 53.8 68.8 Z" fill="#3A1220" stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+          <path d="M 55.2 69.3 Q 60 68.5 64.8 69.3 Q 64.6 71.3 60 71.7 Q 55.4 71.3 55.2 69.3 Z" fill="#FFFFFF" />
         </g>
       )
 

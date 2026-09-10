@@ -393,20 +393,23 @@ export const BOY_HAIR: HairStyle[] = [
     // Round and full, picked out well clear of the skull. Built from the
     // scalloped cloud rather than an oval, or it reads as a swim cap.
     id: 'afroBoy', label: 'Afro',
+    // One Puff call, not two. Split across two calls the second cloud gets its
+    // own complete outline drawn over the first, so the right-hand side had a
+    // circle seam through it — and the taper was two stroked lines in the hair
+    // colour sitting on top of the head, which read as scars. The taper is
+    // part of the silhouette now: smaller circles down the sides.
     back: (c) => (
-      <Puff c={c} r={12.4} pts={[[36, 27.4], [47.4, 17.4], [60, 14], [72.6, 17.4], [84, 27.4], [30.6, 38.6], [89.4, 38.6]]} />
+      <Puff c={c} r={12.6} pts={[[36, 27], [47.4, 17], [60, 13.6], [72.6, 17], [84, 27], [30.4, 38.6], [89.6, 38.6], [33, 49], [87, 49]]} />
     ),
     front: (c, dark) => (
       <g>
-        <Puff c={c} r={11.6} pts={[[36.6, 28.6], [47.4, 19.4], [60, 16], [72.6, 19.4], [83.4, 28.6], [32, 38]]} />
-        <Puff c={c} r={11.6} pts={[[88, 38]]} />
-        <path d="M 34.6 40.6 C 39.4 33.4 48.6 30 60 30 C 71.4 30 80.6 33.4 85.4 40.6 C 84.6 44.6 84 47.4 83.6 49.4 C 79.4 39.4 71 36 60 36 C 49 36 40.6 39.4 36.4 49.4 C 36 47.4 35.4 44.6 34.6 40.6 Z" fill={c} />
-        {/* The taper: straight sides down past the ear, which is what makes it
-            the boys' shape rather than the round one. */}
-        <path d="M 37 44 C 36.4 48.6 36.4 52 37 55.4 M 83 44 C 83.6 48.6 83.6 52 83 55.4"
-          stroke={c} strokeWidth={4.6} fill="none" strokeLinecap="round" />
-        <path d="M 37 45 C 36.6 49 36.6 52 37 54.6 M 83 45 C 83.4 49 83.4 52 83 54.6"
-          stroke={dark} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
+        <Puff
+          c={c}
+          r={11.8}
+          pts={[[36.6, 28.4], [47.4, 19], [60, 15.6], [72.6, 19], [83.4, 28.4], [32.2, 38.4], [87.8, 38.4], [34.6, 48.6], [85.4, 48.6]]}
+        />
+        {/* The hairline: the mass closes over the brow, leaving the face. */}
+        <path d="M 34.6 40.6 C 39.4 33.4 48.6 30 60 30 C 71.4 30 80.6 33.4 85.4 40.6 C 84.6 45.4 84 48.6 83.6 51 C 79.4 39.4 71 36 60 36 C 49 36 40.6 39.4 36.4 51 C 36 48.6 35.4 45.4 34.6 40.6 Z" fill={c} />
         <Shine d="M 42 25.4 Q 54 18.6 66 21.4" dark={dark} w={2.8} />
       </g>
     ),

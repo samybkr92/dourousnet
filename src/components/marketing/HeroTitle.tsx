@@ -44,11 +44,11 @@ export function HeroTitle({
       // The finished sentence is announced in one piece; the reveal is decoration.
       aria-label={`${lead} ${highlight}`}
       style={{
-        // The hero column is `min(1180px, 100vw)` wide, less --hero-pad either
+        // The hero column is `min(1280px, 100vw)` wide, less --hero-pad either
         // side. Divide what is left by the longest clause to get the largest
         // type that still fits it on one line. The 26px floor keeps the
         // headline legible on a narrow phone, where it may wrap again.
-        fontSize: `clamp(26px, calc((min(1180px, 100vw) - var(--hero-pad) * 2) / ${widthEm}), 118px)`,
+        fontSize: `clamp(26px, calc((min(1280px, 100vw) - var(--hero-pad) * 2) / ${widthEm}), 132px)`,
         lineHeight: 0.98,
         margin: '0 auto 26px',
         textWrap: 'balance',

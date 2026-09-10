@@ -31,7 +31,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     <div
       className="dn"
       dir={ar ? 'rtl' : 'ltr'}
-      style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '32px 20px', background: 'var(--bg)', backgroundImage: 'var(--grid)' }}
+      style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '32px 20px', background: 'var(--bg)', backgroundImage: 'var(--grid)', backgroundSize: 'var(--grid-size)' }}
     >
       <div style={{ textAlign: 'center', maxWidth: 560 }}>
         <p className="mono" style={{ fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--fg-3)', margin: 0 }}>

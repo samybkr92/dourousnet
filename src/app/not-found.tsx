@@ -29,6 +29,7 @@ export default function NotFound() {
         padding: '32px 20px',
         background: 'var(--bg)',
         backgroundImage: 'var(--grid)',
+        backgroundSize: 'var(--grid-size)',
       }}
     >
       <div style={{ textAlign: 'center', maxWidth: 560 }}>

@@ -270,7 +270,7 @@ export function HeroBackdrop() {
         style={{ position: 'sticky', top: 0, display: 'block', width: '100%', height: '100vh' }}
       />
       {/* The squared paper stays over the whole page, as before. */}
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'var(--grid)' }} />
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'var(--grid)', backgroundSize: 'var(--grid-size)' }} />
     </div>
   )
 }
