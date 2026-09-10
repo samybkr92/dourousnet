@@ -62,13 +62,20 @@ export const ACCENT_COLORS: Record<string, { name: string; hex: string; dark: st
 /**
  * The accent the whole interface takes.
  *
- * Eight was one per hue family, so the picker offered violet OR pink OR blue
- * and nothing in between. Twenty-six, chosen the way the banners were: no two
- * the same colour, and none close enough to read as the same one — the
- * nearest pair is 41 units apart in RGB.
+ * TWENTY-FOUR, and every one of them a HUE. Onyx and Steel used to be in
+ * here, and they were a mistake of a specific kind: the accent sits in the
+ * same sheet as Dark / Grey / Light, so a black accent and a grey accent
+ * offered the user a colour that was indistinguishable from the theme they
+ * had already chosen — two controls that looked like they did the same thing.
+ * Nothing here has a saturation below 0.3.
  *
- * The original eight are all still here and still first, so a stored choice
- * stays valid and lands where its owner left it.
+ * Twenty-four is also what makes the picker lay out: it divides by 6, 8 and
+ * 12, so the phone sheet, the tablet and the bar each get full rows. Twenty-
+ * six only divided by 13, which is how the sheet ended up rendering
+ * twenty-six 3px dots on one line.
+ *
+ * No two read as the same colour either — the nearest pair is 41 units apart
+ * in RGB. The original eight are still first, so a stored choice stays put.
  */
 export const TINTS: { c: string; name: string }[] = [
   { c: '#9B5CFF', name: 'Violet' }, { c: '#FF2E88', name: 'Pink' },
@@ -82,9 +89,9 @@ export const TINTS: { c: string; name: string }[] = [
   { c: '#B6D63A', name: 'Chartreuse' }, { c: '#E0A81A', name: 'Gold' },
   { c: '#B01030', name: 'Crimson' }, { c: '#FF9E7A', name: 'Peach' },
   { c: '#B03A6E', name: 'Wine' }, { c: '#E86A9E', name: 'Blush' },
-  { c: '#A8459E', name: 'Orchid' }, { c: '#5A6470', name: 'Steel' },
-  { c: '#0F1116', name: 'Onyx' }, { c: '#D9B98C', name: 'Sand' },
+  { c: '#A8459E', name: 'Orchid' }, { c: '#D9B98C', name: 'Sand' },
 ]
+
 
 
 

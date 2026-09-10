@@ -207,10 +207,13 @@ export function AppShell({
           )}
         </div>
 
-        <div className="app-tint" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 7px', borderRadius: 12, flexShrink: 0, border: '1px solid var(--glass-border)' }}>
+        {/* Twenty-four swatches in a flex row came to 475px of bar. Two rows
+            of twelve carry the same choices in a fifth of the width, and
+            twelve is an exact divisor so neither row is short. */}
+        <div className="app-tint" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 14px)', gap: 4, padding: '5px 7px', borderRadius: 12, flexShrink: 0, border: '1px solid var(--glass-border)' }}>
           {TINTS.map((t2) => (
             <button key={t2.c} onClick={() => setTint(t2.c)} title={t2.name} aria-label={t2.name} aria-pressed={uiTint === t2.c}
-              style={{ width: 15, height: 15, padding: 0, borderRadius: '5px 2px 5px 2px', background: t2.c, border: '1.5px solid var(--ink)', boxShadow: uiTint === t2.c ? '0 0 0 3px var(--fg)' : 'none', cursor: 'pointer' }} />
+              style={{ width: 14, height: 14, padding: 0, borderRadius: '5px 2px 5px 2px', background: t2.c, border: '1.5px solid var(--ink)', boxShadow: uiTint === t2.c ? '0 0 0 2.5px var(--fg)' : 'none', cursor: 'pointer' }} />
           ))}
         </div>
 
@@ -267,12 +270,12 @@ export function AppShell({
                 <span className="mono" style={{ fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--fg-3)' }}>
                   {lang === 'fr' ? 'Couleur' : 'Colour'}
                 </span>
-                {/* One row, always. As a wrapping flex line of fixed 26px
-                    swatches the eighth colour dropped onto a line of its own,
-                    and the group stopped reading as one set of choices. A grid
-                    of equal columns keeps them together and lets each swatch
-                    shrink instead. */}
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${TINTS.length}, minmax(0, 1fr))`, gap: 7 }}>
+                {/* This was repeat(TINTS.length, 1fr) — one column per colour,
+                    which was fine at eight and produced twenty-six 3px dots on
+                    a single line once the set grew. Fixed columns now: six on a
+                    phone, eight and twelve wider, all exact divisors of
+                    twenty-four, so every row is full. */}
+                <div className="tint-grid">
                   {TINTS.map((t2) => (
                     <button key={t2.c} onClick={() => setTint(t2.c)} title={t2.name} aria-label={t2.name} aria-pressed={uiTint === t2.c}
                       style={{ width: '100%', aspectRatio: '1', padding: 0, borderRadius: '8px 3px 8px 3px', background: t2.c, border: '2px solid var(--ink)',

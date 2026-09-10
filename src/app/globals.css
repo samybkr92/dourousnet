@@ -1188,3 +1188,15 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
   .record-row-wide { align-items: center; }
   .record-row-wide .record-val { text-align: center; }
 }
+
+
+/* The accent picker in the settings sheet.
+   Twenty-four colours, six to a row on a phone — 24 divides by 6, 8 and 12,
+   so no row is ever short. It was one column per colour, which at twenty-six
+   colours rendered a line of 3px dots. */
+.tint-grid{
+  display:grid;gap:7px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+@media (min-width:520px){ .tint-grid{grid-template-columns:repeat(8,minmax(0,1fr));} }
+@media (min-width:900px){ .tint-grid{grid-template-columns:repeat(12,minmax(0,1fr));} }

@@ -260,8 +260,11 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Tint picker — recolours every card's hard shadow. */}
-          <div className="tint-picker" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 6px', borderRadius: 12, ...glass }}>
+          {/* Tint picker — recolours every card's hard shadow. Two rows of
+              twelve rather than one line of twenty-four: as a flex strip it
+              was 450px of header, and twelve divides the set exactly so
+              neither row is short. */}
+          <div className="tint-picker" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 14px)', gap: 4, padding: '5px 6px', borderRadius: 12, ...glass }}>
             {TINTS.map((t2) => (
               <button
                 key={t2.c}
