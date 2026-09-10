@@ -345,9 +345,19 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    thirteen screens to reach the colours, with the character you are building
    long gone off the top. The stage is pinned and one panel is mounted at a
    time, so the tallest thing left is the haircuts. */
-.composer{display:grid;gap:18px;justify-items:center;width:100%;}
+/* display:contents, and that is the fix for the preview scrolling away.
+   A sticky element pins only while its CONTAINING BLOCK is on screen, and
+   that block was .composer — which, now that each panel is one or two short
+   rows, fits inside a phone screen entirely. So sticky had no range to work
+   in: the stage reached the bottom of .composer immediately and left with it,
+   which reads exactly like it was never pinned at all.
+   Removing the box promotes the stage's containing block to the card, so it
+   stays pinned for the whole height of the panel it belongs to — including
+   past the save row, which lives outside the composer. */
+.composer{display:contents;}
 
 .composer-stage{
+  margin-bottom:18px;
   /* --stage-top is the measured height of the app bar, published by the
      composer on mount. Without it the stage pinned at 0 and sat behind the
      bar, which is sticky at 0 too and paints over it. */
@@ -401,10 +411,16 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 
 /* Shorter stage on a phone: the portrait is pinned, so every pixel it takes
    is a pixel the panel under it never gets. */
+/* A pinned stage costs the panel underneath every pixel it occupies, so it is
+   trimmed hard on a phone: smaller portrait, tighter gaps, shorter strip. */
 @media (max-width:560px){
-  .composer-portrait{width:150px;height:150px;}
-  .composer-portrait svg{width:138px;height:138px;}
-  .composer-stage{gap:9px;padding:2px 0 8px;}
+  .composer-portrait{width:128px;height:128px;border-width:2.5px;}
+  .composer-portrait svg{width:118px;height:118px;}
+  .composer-stage{gap:8px;padding:2px 0 7px;margin-bottom:12px;}
+  .composer-tabs{gap:6px;padding:1px 3px;}
+  .composer-tabs button{padding:6px 12px!important;font-size:12px!important;}
+  .composer-stage > div:first-of-type button{padding:6px 13px!important;font-size:12px!important;}
+  .composer-panel{min-height:0;}
 }
 
 /* Forty-five banners. width:100% because the panel that holds it centres its
@@ -1051,24 +1067,28 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
    actually reaches it, which is also why the nav is authored as a plain list
    of links — it works in either position without duplicating markup. */
 @media (max-width: 760px) {
-  .dn > header {
+  /* .dn.app, not .dn: the marketing header is also a `.dn > header`, and
+     these declarations are !important, so the landing page's own centred
+     layout lost to a rule meant for the signed-in bar and its logo sat hard
+     against the left edge on every phone. */
+  .dn.app > header {
     flex-wrap: nowrap !important;
     justify-content: space-between !important;
     gap: 8px !important;
     padding: 9px 12px !important;
   }
   /* These live in the settings sheet on a phone. */
-  .dn > header .app-lang,
-  .dn > header .app-theme,
-  .dn > header .app-tint,
-  .dn > header .app-streak,
-  .dn > header .app-logout { display: none !important; }
+  .dn.app > header .app-lang,
+  .dn.app > header .app-theme,
+  .dn.app > header .app-tint,
+  .dn.app > header .app-streak,
+  .dn.app > header .app-logout { display: none !important; }
 
-  .dn > header .app-logo { margin-inline-end: auto; }
-  .dn > header .app-logo .script { font-size: 23px !important; }
+  .dn.app > header .app-logo { margin-inline-end: auto; }
+  .dn.app > header .app-logo .script { font-size: 23px !important; }
 
   /* Navigation, along the bottom edge. */
-  .dn > header .app-nav {
+  .dn.app > header .app-nav {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
@@ -1081,13 +1101,13 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
     background: var(--glass-bg-2) !important;
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
   }
-  .dn > header .app-nav a {
+  .dn.app > header .app-nav a {
     flex: 1;
     justify-content: center;
     padding: 10px 0 !important;
     border-radius: 12px !important;
   }
-  .dn > header .app-nav a svg { width: 20px; height: 20px; }
+  .dn.app > header .app-nav a svg { width: 20px; height: 20px; }
 
   /* Room for the bottom bar, so the last card is not sitting under it. */
   .dn > main { padding: 18px 14px calc(84px + env(safe-area-inset-bottom)) !important; }
@@ -1098,13 +1118,13 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
    picker: eight swatches sitting open in the bar were the loudest thing on
    every page, and a control used once belongs behind a click, not permanently
    on screen. Language and theme stay out, since those get toggled often. */
-.dn > header .app-more { display: block; }
-.dn > header .app-tint { display: none !important; }
+.dn.app > header .app-more { display: block; }
+.dn.app > header .app-tint { display: none !important; }
 /* Above 760px the bar still carries language, theme and sign-out, so the
    sheet shows only the colour picker. */
 .dn .sheet-phone-only { display: none; }
 @media (max-width: 760px) {
-  .dn > header .app-more { display: block; }
+  .dn.app > header .app-more { display: block; }
   .dn .sheet-phone-only { display: grid; }
 }
 
@@ -1133,18 +1153,18 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 /* The opening mark. It rises a few pixels and settles; anyone who has asked
    for less motion gets it plain, which is the whole point of the query. */
 /* ── The opening screen ──────────────────────────────────────────────
-   3000ms end to end, and the whole schedule is here rather than split
+   5000ms end to end, and the whole schedule is here rather than split
    between CSS and setTimeout, where the two would drift apart.
 
      0     background starts
-     150   plate
-     300   highlighter sweeps across
-     600   bowl draws
-     1000  stem drops
-     1300  full stop lands
-     1500  wordmark writes on, letter by letter
-     2400  overlay begins to fade (handled in Splash.tsx)
-     3000  removed
+     200   plate
+     450   highlighter sweeps across
+     950   bowl draws
+     1800  stem drops
+     2350  full stop lands
+     2750  wordmark writes on, letter by letter
+     4300  overlay begins to fade (dnSplashOut, 86% of 5000)
+     5000  gone, by CSS whether or not React unmounts it
 
    Only the four colours of the mark: ink #0E1117, amber #FFD400,
    paper #F3F1EA, pink #FF2E88. */
@@ -1154,8 +1174,23 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
   display:grid;place-items:center;
   background:#0E1117;
   overflow:hidden;
-  pointer-events:none;
+  /* Absorbed, not passed through: for five seconds this layer is opaque, and
+     a tap that lands on whatever happens to sit underneath is worse than a
+     tap that lands on nothing. Safe to do only because the animation below
+     releases it on its own — see dnSplashOut. */
+  pointer-events:auto;
+  animation:dnSplashOut 5000ms linear forwards;
 }
+/* The backstop. `forwards` means the last keyframe sticks, so the page is
+   visible and usable at 5s even if React never unmounts the node — a JS error
+   cannot leave anybody staring at an opaque rectangle. */
+@keyframes dnSplashOut{
+  0%,86%  { opacity:1; visibility:visible; pointer-events:auto }
+  100%    { opacity:0; visibility:hidden;  pointer-events:none }
+}
+/* Already seen this tab: never drawn at all. Stamped by the blocking script
+   in layout.tsx before the first paint. */
+html.dn-seen .dn-splash{ display:none; }
 
 /* A wedge sweeping round behind everything. */
 .dn-splash-sweep{
@@ -1230,25 +1265,25 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 
 .dn-m-plate{
   transform-box:fill-box;transform-origin:center;
-  animation:dnPlate .5s cubic-bezier(.2,1.3,.35,1) 150ms both;
+  animation:dnPlate .55s cubic-bezier(.2,1.3,.35,1) 200ms both;
 }
 /* Scaled from its leading edge, so it reads as a stroke being drawn. */
 .dn-m-hl{
   transform-box:fill-box;transform-origin:left center;
-  animation:dnHl .45s cubic-bezier(.3,1.2,.4,1) 300ms both;
+  animation:dnHl .6s cubic-bezier(.3,1.2,.4,1) 450ms both;
 }
 /* 2 pi r for r=10.5. The ring is drawn, not faded. */
 .dn-m-bowl{
   stroke-dasharray:66;
-  animation:dnDraw66 .6s cubic-bezier(.4,0,.2,1) 600ms both;
+  animation:dnDraw66 .9s cubic-bezier(.4,0,.2,1) 950ms both;
 }
 .dn-m-stem{
   stroke-dasharray:34;
-  animation:dnDraw34 .4s cubic-bezier(.4,0,.2,1) 1000ms both;
+  animation:dnDraw34 .55s cubic-bezier(.4,0,.2,1) 1800ms both;
 }
 .dn-m-dot{
   transform-box:fill-box;transform-origin:center;
-  animation:dnPop .42s cubic-bezier(.2,1.7,.4,1) 1300ms both;
+  animation:dnPop .5s cubic-bezier(.2,1.7,.4,1) 2350ms both;
 }
 
 @keyframes dnPlate{ from{opacity:0;transform:scale(.86)} to{opacity:1;transform:none} }
@@ -1266,13 +1301,16 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 .dn-splash-word b{
   font-weight:inherit;
   animation:dnLetter .34s cubic-bezier(.2,1.3,.35,1) both;
-  animation-delay:calc(1500ms + var(--i) * 55ms);
+  animation-delay:calc(2750ms + var(--i) * 70ms);
 }
 .dn-splash-stop{color:#FF2E88;}
 @keyframes dnLetter{ from{opacity:0;transform:translateY(8px) rotate(-6deg)} to{opacity:1;transform:none} }
 
 /* Reduced motion: it still appears and leaves, with nothing moving. */
 @media (prefers-reduced-motion: reduce){
+  /* Still fades out — that is the only thing keeping the page reachable —
+     but instantly at the end rather than over the last 700ms. */
+  .dn-splash{ animation:dnSplashOut 5000ms steps(1) forwards; }
   .dn-splash-sweep,
   .dn-splash-blobs,
   .dn-splash-grid,
@@ -1348,3 +1386,23 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
 }
 @media (min-width:520px){ .tint-grid{grid-template-columns:repeat(8,minmax(0,1fr));} }
 @media (min-width:900px){ .tint-grid{grid-template-columns:repeat(12,minmax(0,1fr));} }
+
+
+/* ── The landing header on a phone ───────────────────────────────────
+   It is authored centred, and it stayed centred until the signed-in bar's
+   phone rules — written for `.dn > header`, with !important — reached it too.
+   Those are scoped to `.dn.app` now, and this states the marketing case
+   outright so a future rule on the shell cannot silently take it over
+   again. */
+@media (max-width: 760px) {
+  .dn:not(.app) > header {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    text-align: center;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+  .dn:not(.app) > header > * { flex: 0 0 auto; }
+  /* The logo takes its own line, centred, with the controls under it. */
+  .dn:not(.app) > header > a:first-child { flex-basis: 100%; justify-content: center; }
+}

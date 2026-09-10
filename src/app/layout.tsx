@@ -46,6 +46,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={lang} dir={dir} suppressHydrationWarning>
       <head>
+        {/* Runs before the first paint, so a tab that has already seen the
+            opening animation never flashes it. The overlay is server-rendered
+            on purpose — that is what puts it in front of the page instead of
+            arriving on top a moment later — which means the only way to skip
+            it without a flash is to know before anything is drawn. Same
+            reasoning as a theme flicker guard. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('dn_splash')==='1')" +
+              "document.documentElement.classList.add('dn-seen')}" +
+              "catch(e){document.documentElement.classList.add('dn-seen')}",
+          }}
+        />
         {/* Display faces for the marketing surface (see marketing.css). Loaded via
             <link> rather than next/font so a blocked font fetch degrades to the
             fallback stack instead of failing the build. */}

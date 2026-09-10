@@ -136,23 +136,30 @@ export function HeroBackdrop() {
       //           definition independent of which tint is selected.
       //   light — near-white ground; the ink edge grounds the stroke, and the
       //           halo stays light so the page underneath does not muddy.
+      //
+      // Thinner and quieter than the first pass at this. The cores were 3-3.4
+      // with the dark one at 0.88 alpha, which put a bright hard line behind
+      // a headline that also glows — the backdrop was competing with the
+      // content instead of sitting behind it. Cores are ~2.1 and the top
+      // alpha is 0.55; the halo widths are kept, because a wide faint halo is
+      // what stops a thin line reading as a scratch.
       const passes =
         mode === 'light'
           ? [
-              { width: 9, alpha: 0.09, ink: false },
-              { width: 6.5, alpha: 0.13, ink: true },
-              { width: 3, alpha: 0.62, ink: false },
+              { width: 9, alpha: 0.06, ink: false },
+              { width: 5.5, alpha: 0.08, ink: true },
+              { width: 2, alpha: 0.4, ink: false },
             ]
           : mode === 'grey'
             ? [
-                { width: 10, alpha: 0.15, ink: false },
-                { width: 7.5, alpha: 0.22, ink: true },
-                { width: 3.4, alpha: 0.8, ink: false },
+                { width: 10, alpha: 0.1, ink: false },
+                { width: 6.5, alpha: 0.14, ink: true },
+                { width: 2.2, alpha: 0.5, ink: false },
               ]
             : [
-                { width: 16, alpha: 0.09, ink: false },
-                { width: 7, alpha: 0.2, ink: false },
-                { width: 3.2, alpha: 0.88, ink: false },
+                { width: 15, alpha: 0.055, ink: false },
+                { width: 6, alpha: 0.12, ink: false },
+                { width: 2.1, alpha: 0.55, ink: false },
               ]
 
       ctx.lineCap = 'round'

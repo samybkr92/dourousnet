@@ -4,99 +4,69 @@ import { useEffect, useState } from 'react'
 import { Mark } from './Mark'
 
 /**
- * The mark assembling itself, once, while the first screen arrives.
+ * The mark assembling itself, before anything else.
  *
- * Three rules it has to obey, or a splash is worse than none:
+ * IT RENDERS ON THE SERVER, and that is the whole point. It used to start
+ * hidden and appear once React had hydrated, so the first thing on screen was
+ * the landing page and the splash arrived on top of it a moment later — the
+ * page flashed, then got covered. Starting shown puts the overlay in the very
+ * first paint: the animation is the first thing you see, and the site is
+ * behind it.
  *
- *   It never blocks. The page renders underneath from the first frame; this is
- *   an overlay that removes itself, not a gate the reader waits behind. That
- *   is what lets it run for three seconds without costing anybody three
- *   seconds — pointer-events are off and the content is already there.
- *   It shows once per tab, not on every navigation — sessionStorage, so a
- *   reload during a session does not replay it.
- *   It respects prefers-reduced-motion, where it appears and leaves with none
- *   of the movement.
+ * The cost of that is that a visit which has already seen it would flash the
+ * overlay until hydration removed it. So layout.tsx carries a blocking script
+ * that reads sessionStorage and stamps `dn-seen` on <html> before the first
+ * paint, and CSS hides the overlay outright when that class is present. The
+ * same trick as a theme flicker guard, for the same reason.
  *
- * TIMING. 3000ms end to end: the background starts immediately, the mark
- * builds between 150ms and 1500ms (plate, highlighter, bowl, stem, stop), the
- * wordmark writes on after it, everything holds, and the overlay fades over
- * the last 600ms. The stagger lives in the dn-splash keyframes in globals.css
- * — all of it in one place, rather than spread across setTimeouts here where
- * it would drift out of step with the CSS.
+ * IT CLEARS ITSELF WITHOUT JS. The fade is a CSS animation with `forwards`
+ * ending in `visibility: hidden; pointer-events: none`, so the page becomes
+ * visible and usable at 5s even if this component never runs. React then
+ * unmounts the node for tidiness. That is what makes it safe to absorb
+ * pointer events for five seconds: nothing can trap the reader behind an
+ * opaque layer, because the layer lets go on its own.
+ *
+ * It shows once per tab, not on every navigation, and it respects
+ * prefers-reduced-motion, where it appears and leaves with none of the
+ * movement.
+ *
+ * TIMING. 5000ms end to end. The stagger lives in the dn-splash keyframes in
+ * globals.css, all of it next to each other, rather than spread across
+ * setTimeouts here where it would drift out of step with the CSS.
  */
-const TOTAL = 3000
-const FADE = 600
-
-/**
- * Whether this page load shows the splash, decided once.
- *
- * It cannot be read back off sessionStorage on every mount. React mounts
- * effects twice in development: the first pass wrote the key and its cleanup
- * cleared the timers, then the second pass read the key it had just written,
- * bailed out early, and left the overlay pinned on screen with nothing
- * scheduled to remove it. The decision is made once and cached here; the
- * timers are then set up by whichever mount is the live one.
- */
-let decision: 'show' | 'skip' | null = null
-
-/**
- * When the run began, so the schedule survives a remount.
- *
- * Anchoring matters because of the same double mount: the first pass showed
- * the overlay and scheduled the timers, the cleanup cleared them, and the
- * second pass scheduled a fresh 3000ms — so the splash stayed up for 4000ms
- * in development, measured. The timers are now derived from how much of the
- * three seconds is actually left, which makes any number of mounts add up to
- * one run of exactly TOTAL.
- */
-let startedAt = 0
+const TOTAL = 5000
 
 export function Splash() {
-  const [state, setState] = useState<'hidden' | 'shown' | 'leaving'>('hidden')
+  const [gone, setGone] = useState(false)
 
   useEffect(() => {
-    if (decision === null) {
-      let seen = false
-      try {
-        seen = sessionStorage.getItem('dn_splash') === '1'
-      } catch {
-        // Private windows throw on access. Treat it as seen: showing the
-        // splash on every navigation is the worse failure.
-        seen = true
-      }
-      decision = seen ? 'skip' : 'show'
-      if (decision === 'show') {
-        try { sessionStorage.setItem('dn_splash', '1') } catch {}
-        startedAt = Date.now()
-      }
+    let seen = false
+    try {
+      seen = sessionStorage.getItem('dn_splash') === '1'
+    } catch {
+      // Private windows throw on access. Treat it as seen: replaying the
+      // splash on every navigation is the worse failure.
+      seen = true
     }
-    if (decision === 'skip') return
+    if (seen) {
+      setGone(true)
+      return
+    }
 
-    const elapsed = Date.now() - startedAt
-    if (elapsed >= TOTAL) return
-
-    setState(elapsed >= TOTAL - FADE ? 'leaving' : 'shown')
-    const leave = setTimeout(() => setState('leaving'), Math.max(0, TOTAL - FADE - elapsed))
-    const gone = setTimeout(() => setState('hidden'), TOTAL - elapsed)
-    return () => { clearTimeout(leave); clearTimeout(gone) }
+    try { sessionStorage.setItem('dn_splash', '1') } catch {}
+    const t = setTimeout(() => setGone(true), TOTAL)
+    return () => clearTimeout(t)
   }, [])
 
-  if (state === 'hidden') return null
+  if (gone) return null
 
   return (
-    <div
-      aria-hidden="true"
-      className="dn-splash"
-      style={{
-        opacity: state === 'leaving' ? 0 : 1,
-        transition: `opacity ${FADE}ms ease`,
-      }}
-    >
+    <div aria-hidden="true" className="dn-splash">
       {/* The moving ground, in the mark's own four colours and nothing else:
-          ink underneath, then a sweep, two drifting fields, a grid that
-          breathes, and a scatter of pixels in amber, pink and paper. Each
-          layer is one element with one transform animation, so the whole
-          thing composites on the GPU instead of repainting. */}
+          ink underneath, a conic wedge sweeping behind everything, two
+          drifting fields, the site's own grid breathing, and a scatter of
+          pixels. One transform animation per layer, so the whole thing
+          composites instead of repainting. */}
       <div className="dn-splash-sweep" />
       <div className="dn-splash-blobs" />
       <div className="dn-splash-grid" />
