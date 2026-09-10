@@ -305,13 +305,18 @@ export default function HomePage() {
           </Reveal>
 
           <div style={{ display: 'flex', gap: 26, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-            {/* Set in the mono face rather than the hand one: START is a
-                label on a control, not a sentence, and the wide tracking is
-                what makes it read as one. Square corners too — the tilted
-                radius the other buttons use fights a pixel grid. */}
-            <Link href="/auth/register" className="btn btn-pixel" style={{ display: 'inline-flex', alignItems: 'center', gap: 14, padding: '22px 54px', fontFamily: 'var(--font-mono)', fontSize: 24, fontWeight: 700, letterSpacing: '.22em', textTransform: 'uppercase', background: 'var(--tint)', color: 'var(--tint-fg)', borderRadius: 4 }}>
-              {L.ctaA}
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            {/* Set in the hand face, like the wordmark and the headline, and
+                the highlighter behind it is the same stroke that sits under
+                "dourous.net" in the header. The styling is all in .btn-start
+                rather than inline: it needs :hover, :active, :focus-visible
+                and a reduced-motion variant, none of which an inline style
+                object can express. */}
+            <Link href="/auth/register" className="btn btn-start" aria-label={L.ctaA}>
+              <span className="btn-start-hl" aria-hidden="true" />
+              <span className="btn-start-label">{L.ctaA}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: isRTL ? 'scaleX(-1)' : undefined }}>
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </div>
 

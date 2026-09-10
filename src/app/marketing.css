@@ -733,58 +733,79 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
    The tile is deliberately large: at 3-4px it stops reading as pixels and
    starts reading as noise, which is what a texture looks like when it is
    fighting the type on top of it. */
-.btn-pixel{
+.dn .btn-start{
   position:relative;
-  overflow:hidden;
   isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
+  padding:20px 46px;
   border:3px solid var(--ink);
-  box-shadow:6px 6px 0 0 var(--ink);
-  transition:transform .12s steps(2), box-shadow .12s steps(2);
+  border-radius:30px 10px 30px 10px;
+  background:var(--tint);
+  color:var(--tint-fg);
+  box-shadow:7px 7px 0 0 var(--ink);
+  transition:transform .16s cubic-bezier(.2,1.4,.4,1), box-shadow .16s ease;
 }
-/* Two grids, one twice the size of the other and drifting the other way, so
-   the surface reads as pixels moving rather than as a texture sliding. The
-   first version was an 8px checkerboard that only moved on hover — at that
-   size it read as noise, and a static texture under type reads as a printing
-   fault. */
-.btn-pixel::before,
-.btn-pixel::after{
-  content:"";
-  position:absolute;
-  inset:-40px;
-  z-index:-1;
-  pointer-events:none;
-}
-.btn-pixel::before{
-  background-image:
-    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25% 75%, rgba(255,255,255,.22) 75%),
-    linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25% 75%, rgba(255,255,255,.22) 75%);
-  background-size:20px 20px;
-  background-position:0 0, 10px 10px;
-  animation:dnPixMarch 1.4s steps(4) infinite;
-}
-.btn-pixel::after{
-  background-image:
-    linear-gradient(45deg, rgba(5,6,10,.16) 25%, transparent 25% 75%, rgba(5,6,10,.16) 75%),
-    linear-gradient(45deg, rgba(5,6,10,.16) 25%, transparent 25% 75%, rgba(5,6,10,.16) 75%);
-  background-size:40px 40px;
-  background-position:0 0, 20px 20px;
-  animation:dnPixMarchBack 2.6s steps(5) infinite;
-}
-/* Steps, never a smooth slide — a pixel grid that eases is just a blur. */
-@keyframes dnPixMarch{ to{ background-position:20px 20px, 30px 30px } }
-@keyframes dnPixMarchBack{ to{ background-position:-40px 0, -20px 20px } }
 
-/* Pressed into the page, and the pixels speed up. */
-.btn-pixel:hover{ transform:translate(3px,3px); box-shadow:3px 3px 0 0 var(--ink); }
-.btn-pixel:hover::before{ animation-duration:.5s; }
-.btn-pixel:hover::after{ animation-duration:1s; }
-.btn-pixel:active{ transform:translate(6px,6px); box-shadow:0 0 0 0 var(--ink); }
+/* The highlighter, which is the one gesture this brand actually owns: it is
+   under the wordmark in the header, under the mark in the icon, and it is
+   what fills this button on hover. Two failed attempts at a pixel texture
+   here were foreign to a site that has no pixel art anywhere else in it. */
+.dn .btn-start-hl{
+  position:absolute;
+  z-index:-1;
+  left:10px;
+  right:10px;
+  bottom:14px;
+  height:16px;
+  border-radius:9px;
+  background:var(--amber);
+  transform:scaleX(0) rotate(-1.4deg);
+  transform-origin:left center;
+  transition:transform .34s cubic-bezier(.2,.9,.25,1);
+}
+.dn .btn-start:hover .btn-start-hl,
+.dn .btn-start:focus-visible .btn-start-hl{ transform:scaleX(1) rotate(-1.4deg); }
+
+.dn .btn-start-label{
+  font-family:'Caveat','Shantell Sans',cursive;
+  font-size:38px;
+  line-height:1;
+  /* The script face sits high in its box; this puts it back on the centre
+     line so the arrow beside it does not look dropped. */
+  transform:translateY(2px);
+}
+
+.dn .btn-start svg{ transition:transform .2s cubic-bezier(.2,1.4,.4,1); }
+
+/* Idle: the arrow alone moves, once every couple of seconds. Enough to pull
+   the eye to the only control on the screen, not enough to fidget. */
+.dn .btn-start svg{ animation:dnStartNudge 2.4s ease-in-out infinite; }
+@keyframes dnStartNudge{
+  0%,70%,100% { transform:translateX(0) }
+  82%         { transform:translateX(5px) }
+}
+
+.dn .btn-start:hover,
+.dn .btn-start:focus-visible{ transform:translate(3px,3px); box-shadow:3px 3px 0 0 var(--ink); }
+.dn .btn-start:hover svg,
+.dn .btn-start:focus-visible svg{ animation:none; transform:translateX(6px); }
+.dn .btn-start:active{ transform:translate(7px,7px); box-shadow:0 0 0 0 var(--ink); }
+
+@media (max-width:560px){
+  .dn .btn-start{ padding:16px 34px; gap:12px; border-radius:24px 8px 24px 8px; }
+  .dn .btn-start-label{ font-size:31px; }
+  .dn .btn-start-hl{ height:13px; bottom:11px; }
+}
 
 @media (prefers-reduced-motion: reduce){
-  .btn-pixel{ transition:none; }
-  .btn-pixel::before,
-  .btn-pixel::after{ animation:none; }
-  .btn-pixel:hover{ transform:none; box-shadow:6px 6px 0 0 var(--ink); }
+  .dn .btn-start,
+  .dn .btn-start-hl,
+  .dn .btn-start svg{ transition:none; animation:none; }
+  /* Still shows on hover, just without the sweep. */
+  .dn .btn-start:hover .btn-start-hl{ transform:scaleX(1) rotate(-1.4deg); }
+  .dn .btn-start:hover{ transform:none; box-shadow:7px 7px 0 0 var(--ink); }
 }
 
 
