@@ -149,7 +149,7 @@ export default function SessionDetailClient({ session: s, isTeacher, userId }: {
           style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '.4rem', fontSize: '.82rem', color: 'var(--text-3)', marginBottom: '1rem', transition: 'color .15s', fontFamily: F }}
           onMouseOver={e => (e.currentTarget.style.color = 'var(--text)')}
           onMouseOut={e => (e.currentTarget.style.color = 'var(--text-3)')}>
-          <ArrowLeft size={13}/> Retour
+          <ArrowLeft size={13}/> {t('common', 'back')}
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
           <h1 className="page-title" style={{ fontFamily: F }}>{course.title}</h1>

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { getServerLang } from '@/lib/i18n'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/rest'
 import { decodeJwtPayload } from '@/lib/auth/jwt'
 import { Library, type Item } from '@/components/dashboard/Library'
@@ -21,7 +22,11 @@ function progressFor(status: string | undefined) {
   return 0
 }
 
+/** The reader's locale, so a date is not French on an English page. */
+const LOCALE: Record<string, string> = { fr: 'fr-DZ', en: 'en-GB', ar: 'ar-DZ' }
+
 export default async function LibraryPage() {
+  const locale = LOCALE[getServerLang()] ?? 'en-GB'
   const access = cookies().get('dn_sb_access')?.value
   if (!access) return <Library items={[]} />
 
@@ -73,7 +78,7 @@ export default async function LibraryPage() {
     subject: c.subject || '—',
     // A teacher already knows who wrote it; the date is the useful line.
     teacher: isTeacher
-      ? new Date(c.created_at).toLocaleDateString('fr-DZ', { day: 'numeric', month: 'long', year: 'numeric' })
+      ? new Date(c.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
       : c.profiles?.full_name ?? '—',
     files: Number(c.file_count ?? 0),
     progress: progressFor(statusByCourse[c.id]),

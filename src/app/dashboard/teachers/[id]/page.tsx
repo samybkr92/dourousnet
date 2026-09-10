@@ -46,7 +46,7 @@ export default async function TeacherProfilePage({ params }: { params: { id: str
       <div className="card fade-up empty" style={{ textAlign: 'center', padding: '3rem' }}>
         <User size={32} color="var(--text-4)" style={{ margin: '0 auto 1rem' }} />
         <h2 style={{ marginTop: '1rem', color: 'var(--text)' }}>Enseignant introuvable</h2>
-        <Link href="/dashboard/teachers" className="btn btn-outline btn-sm" style={{ marginTop: '1rem', display: 'inline-flex' }}>Retour</Link>
+        <Link href="/dashboard/teachers" className="btn btn-outline btn-sm" style={{ marginTop: '1rem', display: 'inline-flex' }}>{t('common', 'back')}</Link>
       </div>
     )
   }
@@ -54,7 +54,7 @@ export default async function TeacherProfilePage({ params }: { params: { id: str
   return (
     <div>
       <div className="fade-up" style={{ marginBottom: '1.65rem', paddingBottom: '1.2rem', borderBottom: '1px solid var(--border)' }}>
-        <BackButton label="Retour aux enseignants" style={{ marginBottom: '1rem' }} />
+        <BackButton label={t('sessions', 'backToTeachers')} style={{ marginBottom: '1rem' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
           <div className="av av-xl" style={{ fontSize: '1.5rem' }}>{teacher.full_name.charAt(0)}</div>
           <div>

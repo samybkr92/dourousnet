@@ -13,7 +13,7 @@ const LEVELS = ['Primaire','Moyen (CEM)','Lycée','Université'];
 const SPECIALTIES = ['Mathématiques','Physique-Chimie','Français','Anglais','Informatique','Chimie','Sciences Naturelles','Histoire-Géographie','Sciences islamiques'];
 
 export default function ProfileClient({ profile, user, courseCount = 0 }: { profile: any | null; user: any; courseCount?: number }) {
-  const { t, tData, isRTL } = useUi()
+  const { t, tData, isRTL, lang } = useUi()
   const router = useRouter()
   // No local font here any more. Every element on this page set
   // fontFamily to var(--font) — Patrick Hand — while every other screen in
@@ -137,7 +137,7 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
 
   const inital = form.fullName?.charAt(0)?.toUpperCase() ?? '?'
   const joined = profile?.created_at
-    ? new Date(profile.created_at).toLocaleDateString('fr-DZ', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(profile.created_at).toLocaleDateString(lang === 'fr' ? 'fr-DZ' : lang === 'ar' ? 'ar-DZ' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '—'
 
   return (
