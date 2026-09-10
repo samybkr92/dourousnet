@@ -178,7 +178,7 @@ export function Face({ expression }: { expression: Expression }) {
           <EyeOpen x={50.5} ry={5.6} />
           <EyeOpen x={69.5} ry={5.6} />
           <Nose />
-          <ellipse cx={60} cy={71.4} rx={4.2} ry={5} fill="#3A1220" stroke={INK} strokeWidth={STROKE} />
+          <ellipse cx={60} cy={71.2} rx={3.2} ry={3.9} fill="#3A1220" stroke={INK} strokeWidth={STROKE * 0.92} />
         </g>
       )
 
@@ -259,7 +259,7 @@ export function Face({ expression }: { expression: Expression }) {
           <EyeOpen x={50.5} ry={4.6} />
           <EyeOpen x={69.5} ry={5.2} />
           <Nose />
-          <ellipse cx={60} cy={70.6} rx={3} ry={3.4} fill="#3A1220" stroke={INK} strokeWidth={STROKE * 0.9} />
+          <path d="M 56.4 69.9 Q 60 72.9 63.6 69.9" {...line} />
         </g>
       )
 

@@ -348,7 +348,10 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .composer{display:grid;gap:18px;justify-items:center;width:100%;}
 
 .composer-stage{
-  position:sticky;top:0;z-index:3;
+  /* --stage-top is the measured height of the app bar, published by the
+     composer on mount. Without it the stage pinned at 0 and sat behind the
+     bar, which is sticky at 0 too and paints over it. */
+  position:sticky;top:var(--stage-top, 0px);z-index:3;
   display:grid;justify-items:center;gap:12px;
   width:100%;padding:4px 0 10px;
   background:var(--surface);
@@ -358,6 +361,9 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   background:var(--border);
 }
+/* Once it is pinned, the grid scrolling under it needs an edge to pass
+   behind, or the two read as one flat surface. */
+.composer-stage{box-shadow:0 10px 18px -16px rgba(0,0,0,.75);}
 .composer-portrait{
   position:relative;display:grid;place-items:center;
   width:204px;height:204px;border-radius:50%;
@@ -380,7 +386,7 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 @media (max-width:640px){.composer-tabs{justify-content:flex-start;}}
 
 .composer-panel{
-  display:grid;justify-items:center;width:100%;
+  display:grid;justify-items:center;align-content:start;width:100%;
   min-height:230px;
 }
 
@@ -433,14 +439,17 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
    overflow:hidden is what makes the tile a crop rather than a portrait
    spilling over its neighbours. */
 .pick-grid{
-  display:grid;gap:8px;width:100%;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  display:grid;gap:8px;width:100%;align-content:start;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  /* Capped, so a wider screen buys a wider row rather than bigger faces —
+     without this the tiles reached 196px and the panel read as a poster. */
+  max-width:1000px;margin-inline:auto;
 }
-@media (max-width:900px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
-@media (max-width:560px){.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:900px){.pick-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-width:520px;}}
+@media (max-width:560px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;}}
 
 .pick{
-  display:grid;grid-template-rows:1fr auto;justify-items:center;
+  display:grid;grid-template-rows:auto auto;justify-items:center;
   padding:0 0 5px;cursor:pointer;
   border:2px solid var(--ink);border-radius:14px 6px 14px 6px;
   background:var(--raised);overflow:hidden;font:inherit;color:var(--fg);
@@ -453,7 +462,7 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 .pick.zoom-bust > svg{transform:scale(1.45);transform-origin:50% 76%;}
 .pick[aria-pressed="true"]{box-shadow:0 0 0 3px var(--tint);}
 .pick-label{
-  font-family:var(--font-mono);font-size:9.5px;font-weight:700;
+  font-family:var(--font-mono);font-size:8.5px;font-weight:700;
   letter-spacing:.04em;color:var(--fg-3);
   max-width:100%;padding:0 3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -461,11 +470,12 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
 
 /* Thirty haircuts: six rows of five, five of six, three of ten. */
 .hair-grid{
-  display:grid;gap:8px;width:100%;
-  grid-template-columns:repeat(10,minmax(0,1fr));
+  display:grid;gap:8px;width:100%;align-content:start;
+  grid-template-columns:repeat(15,minmax(0,1fr));
+  max-width:1080px;margin-inline:auto;
 }
-@media (max-width:900px){.hair-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
-@media (max-width:560px){.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media (max-width:900px){.hair-grid{grid-template-columns:repeat(10,minmax(0,1fr));max-width:640px;}}
+@media (max-width:560px){.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;}}
 .hair-grid svg{width:100%;height:100%;}
 
 /* Forty-five banners: three rows of fifteen, five of nine, nine of five. */
@@ -518,6 +528,18 @@ html[data-theme="dark"] .badge-unpaid   {background:rgba(248,113,113,.15);color:
   font-weight:700;font-size:.93rem;color:var(--text);text-align:end;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
 }
+/* The bio row: full width, and stacked rather than key-left/value-right,
+   because a paragraph pushed to the trailing edge of a two-column row is
+   unreadable. */
+.record-row-wide{
+  grid-column:1/-1;flex-direction:column;align-items:flex-start;gap:.42rem;
+}
+.record-row-wide .record-val{
+  white-space:normal;overflow:visible;text-overflow:clip;
+  text-align:start;font-weight:600;font-size:.9rem;line-height:1.65;
+  color:var(--text-2);max-width:78ch;
+}
+
 /* The bio, which the read-only view never showed at all. */
 .record-note{
   margin-top:1.3rem;padding:1rem 1.15rem;border-radius:var(--r-lg);
@@ -1163,4 +1185,6 @@ html[data-theme="dark"] .nav-item.active { color: var(--tint-fg, #fff); }
   .record-key { justify-content: center; }
   .record-val { text-align: center; }
   .record-note { text-align: center; }
+  .record-row-wide { align-items: center; }
+  .record-row-wide .record-val { text-align: center; }
 }

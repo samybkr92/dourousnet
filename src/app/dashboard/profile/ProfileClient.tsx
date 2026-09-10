@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { WILAYAS } from '@/lib/wilayas'
 import { useRouter } from 'next/navigation'
-import { Loader2, CheckCircle, User, Mail, GraduationCap, MapPin, Calendar, BookOpen, Star, TriangleAlert } from 'lucide-react'
+import { Loader2, CheckCircle, User, Mail, GraduationCap, MapPin, Calendar, BookOpen, Star, FileText, TriangleAlert } from 'lucide-react'
 import { useUi } from '@/context/UiContext'
 import { AvatarComposer } from '@/components/app/AvatarComposer'
 import { Avatar, DEFAULT_AVATAR, seedAvatar, type AvatarConfig } from '@/components/avatar/Avatar'
@@ -372,11 +372,21 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                     <span className="record-val" title={String(val)}>{val}</span>
                   </div>
                 ))}
-              </div>
 
-              {form.bio.trim() && (
-                <p className="record-note" style={{ margin: '1.3rem 0 0' }}>{form.bio}</p>
-              )}
+                {/* The bio belongs in the record with everything else, not
+                    floating under it — and it is listed even when empty, so
+                    it reads as a field nobody has filled in rather than as a
+                    field that does not exist. It spans both columns and wraps:
+                    the other values are one line and ellipsised, which would
+                    truncate a paragraph to nothing useful. */}
+                <div className="record-row record-row-wide">
+                  <span className="record-key">
+                    <FileText size={11} style={{ flexShrink: 0 }} />
+                    {t('profile', 'bio')}
+                  </span>
+                  <span className="record-val">{form.bio.trim() || '\u2014'}</span>
+                </div>
+              </div>
             </>
           )}
 

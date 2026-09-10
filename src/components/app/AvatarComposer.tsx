@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Avatar, hairSet, DEFAULT_AVATAR, type AvatarConfig,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, HAT_COLORS,
@@ -48,6 +48,35 @@ export function AvatarComposer({
   const T = (f: string, e: string, a: string) => (fr ? f : ar ? a : e)
 
   const [tab, setTab] = useState<TabId>('hair')
+
+  /**
+   * The pinned stage has to clear the app bar.
+   *
+   * It was `top: 0`, and the bar is itself sticky at `top: 0` with a higher
+   * z-index, so the portrait slid underneath it and vanished — the sticky was
+   * working, it was just pinning behind something opaque.
+   *
+   * The bar's height is not a constant: it depends on the language, on whether
+   * the nav has wrapped, and on the breakpoint. So it is measured rather than
+   * guessed, and re-measured whenever it changes size.
+   */
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    // Not el.closest('.dn'): the card the composer sits in is itself `.card
+    // dn`, so closest() returned the card, which contains no header, and the
+    // variable was never set. The shell root is `.dn.app`.
+    const bar =
+      document.querySelector<HTMLElement>('.dn.app > header') ??
+      document.querySelector<HTMLElement>('header')
+    if (!bar) return
+    const apply = () => el.style.setProperty('--stage-top', `${Math.round(bar.getBoundingClientRect().height)}px`)
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [])
 
   const styles = hairSet(value.gender)
   const style = styles[Math.min(value.hairIdx, styles.length - 1)]
@@ -140,7 +169,7 @@ export function AvatarComposer({
   ]
 
   return (
-    <div className="composer">
+    <div className="composer" ref={root}>
 
       {/* The preview leads and stays: pinned, so the character never scrolls
           away from the control you are using on it. */}
