@@ -11,6 +11,15 @@ const nextConfig = {
   // not to lock down an admin console.
   async headers() {
     return [{
+      // The icon has to be allowed to change. Without this it is served with
+      // the default immutable-ish caching and a client that already drew
+      // something else keeps drawing it; must-revalidate makes the browser
+      // ask, and a 304 costs nothing when it has not changed.
+      source: '/favicon.ico',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+      ],
+    }, {
       source: '/:path*',
       headers: [
         { key: 'X-Frame-Options', value: 'DENY' },

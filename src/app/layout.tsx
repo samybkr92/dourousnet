@@ -18,8 +18,27 @@ const SITE = 'https://dourousnet.vercel.app'
 const DESCRIPTION =
   'Lessons, files and revision in one place: a teacher publishes, a student opens it, revises with flashcards and plans the week. Built for Algerian students, in French, English and Arabic.'
 
+/**
+ * Bumped whenever the icon has to be re-fetched by clients that already have
+ * one. Favicons are cached far more aggressively than ordinary assets — often
+ * kept per-origin and reused without revalidating, and a browser that once
+ * cached a 404 for /favicon.ico will happily keep drawing its own generated
+ * letter tile instead. /icon carries a content hash so it refreshes itself,
+ * but /favicon.ico is a fixed URL, so the only way to reach a stale client is
+ * to change the URL it asks for.
+ */
+const ICON_V = '3'
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
+  icons: {
+    icon: [
+      { url: `/favicon.ico?v=${ICON_V}`, sizes: '32x32', type: 'image/x-icon' },
+      { url: `/icon?v=${ICON_V}`, sizes: '32x32', type: 'image/png' },
+    ],
+    shortcut: [{ url: `/favicon.ico?v=${ICON_V}` }],
+    apple: [{ url: `/apple-icon?v=${ICON_V}`, sizes: '180x180' }],
+  },
   title: { default: 'Dourous-Net', template: '%s · Dourous-Net' },
   description: DESCRIPTION,
   applicationName: 'Dourous-Net',
