@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   title: { default: 'Dourous-Net', template: '%s · Dourous-Net' },
   description: DESCRIPTION,
   applicationName: 'Dourous-Net',
-  keywords: ['Algérie', 'cours', 'lycée', 'BAC', 'révision', 'dourous', 'دروس'],
+  keywords: ['Algérie', 'cours', 'lycée', 'BAC', 'révision', 'dourous'],
   openGraph: {
     type: 'website',
     siteName: 'Dourous-Net',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: SITE,
     locale: 'fr_DZ',
-    alternateLocale: ['en_US', 'ar_DZ'],
+    alternateLocale: ['en_US'],
   },
   twitter: {
     card: 'summary_large_image',
