@@ -681,8 +681,13 @@ html[data-theme="grey"] .dn .hero-title .ht-highlight > span:last-child {
   .dn > header { gap: 7px !important; }
 }
 @media (max-width: 420px) {
-  .dn > header .lang-switch { display: none !important; }
+  /* The language switcher stays. It was hidden here to save a row, but on the
+     landing page it is the one control a reader may actually need before they
+     can read anything else — and the header wraps and centres below 760px, so
+     it has somewhere to go. */
   .dn > header { padding: 9px 10px !important; }
+  .dn:not(.app) > header .lang-switch { padding: 2px !important; }
+  .dn:not(.app) > header .lang-switch button { padding: 5px 8px !important; font-size: 11px !important; }
 }
 
 /* ── Hero deck between phone and desktop ──────────────────────────
