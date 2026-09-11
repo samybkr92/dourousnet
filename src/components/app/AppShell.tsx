@@ -140,7 +140,7 @@ export function AppShell({
         </nav>
 
         <div className="app-lang" style={{ display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 12, flexShrink: 0, ...glass }}>
-          {(['fr', 'en'] as const).map((l) => (
+          {(['fr', 'en', 'ar'] as const).map((l) => (
             <button key={l} onClick={() => setLang(l)} aria-pressed={mounted ? lang === l : l === 'fr'}
               style={{ padding: '6px 9px', border: 'none', borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', color: lang === l ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: lang === l ? 'var(--tint)' : 'transparent' }}>
               {l.toUpperCase()}
@@ -240,7 +240,7 @@ export function AppShell({
                   {lang === 'fr' ? 'Langue' : 'Language'}
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  {(['fr', 'en'] as const).map((l) => (
+                  {(['fr', 'en', 'ar'] as const).map((l) => (
                     <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
                       style={{ flex: 1, padding: '9px 0', border: '2px solid var(--ink)', borderRadius: 10, fontSize: 12.5, fontWeight: 800, cursor: 'pointer',
                         color: lang === l ? 'var(--tint-fg,#fff)' : 'var(--fg-2)', background: lang === l ? 'var(--tint)' : 'var(--glass-bg)' }}>

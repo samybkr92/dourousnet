@@ -759,7 +759,7 @@ export function UiProvider({ children, initialLang = 'fr' }: { children: ReactNo
     if (!didMount.current) {
       didMount.current = true
       const saved = localStorage.getItem(LANG_KEY)
-      if (saved && ['fr','en'].includes(saved) && saved !== lang) {
+      if (saved && ['fr','en','ar'].includes(saved) && saved !== lang) {
         setLangS(saved as Lang)
       }
     }
@@ -777,7 +777,9 @@ export function UiProvider({ children, initialLang = 'fr' }: { children: ReactNo
 
   const setTheme    = (v: Theme)  => setThemeS(['light','dark','grey'].includes(v) ? v : 'dark' as Theme)
   const setLang = (v: Lang) => {
-    const next = ['fr', 'en'].includes(v) ? v : 'fr' as Lang
+    // 'ar' was missing here, so every attempt to choose Arabic was
+    // silently coerced to French — the switcher worked, the value did not.
+    const next = ['fr', 'en', 'ar'].includes(v) ? v : 'fr' as Lang
     setLangS(next)
     document.cookie = `${LANG_KEY}=${next};path=/;max-age=31536000;samesite=lax`
     localStorage.setItem(LANG_KEY, next)

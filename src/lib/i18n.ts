@@ -411,7 +411,7 @@ export function getServerLang(): Lang {
   try {
     const cookieStore = cookies()
     const v = cookieStore.get('dn_lang')?.value
-    if (v === 'fr' || v === 'en') return v
+    if (v === 'fr' || v === 'en' || v === 'ar') return v
   } catch {}
   return 'fr'
 }
