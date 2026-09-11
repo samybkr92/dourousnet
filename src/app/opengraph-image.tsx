@@ -63,10 +63,10 @@ export default async function Image() {
               maxWidth: 940,
             }}
           >
-            Lessons, files and revision — in one place.
+            Every lesson your teacher gives, in one place.
           </div>
           <div style={{ fontSize: 30, color: MUTED, marginTop: 22, maxWidth: 900, lineHeight: 1.4 }}>
-            A teacher publishes. A student opens it, revises with flashcards and plans the week.
+            Read them, test yourself on them, and plan the week around them.
           </div>
         </div>
 
@@ -75,7 +75,7 @@ export default async function Image() {
               contextual substitution tables it cannot parse, and the build
               failed with "lookupType: 5 - substFormat: 3 is not yet
               supported". The site is still trilingual; this picture is not. */}
-          {['58 wilayas', 'FR · EN · AR', 'Row-level security'].map((s) => (
+          {['Flashcards & quizzes', 'Streaks, XP, badges', 'Free'].map((s) => (
             <div
               key={s}
               style={{

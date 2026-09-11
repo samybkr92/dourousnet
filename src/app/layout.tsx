@@ -16,7 +16,9 @@ import { getServerLang } from '@/lib/i18n'
  */
 const SITE = 'https://dourousnet.vercel.app'
 const DESCRIPTION =
-  'Lessons, files and revision in one place: a teacher publishes, a student opens it, revises with flashcards and plans the week. Built for Algerian students, in French, English and Arabic.'
+  'Your teachers publish their lessons and files; you read them, test yourself with built-in ' +
+  'flashcards and quizzes, and plan your week around them. Streaks, XP and achievements to keep ' +
+  'you at it. Built for Algerian students.'
 
 /**
  * Bumped whenever the icon has to be re-fetched by clients that already have
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Dourous-Net',
-    title: 'Dourous-Net — lessons, files and revision in one place',
+    title: 'Dourous-Net — every lesson your teacher gives, in one place',
     description: DESCRIPTION,
     url: SITE,
     locale: 'fr_DZ',
@@ -54,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dourous-Net — lessons, files and revision in one place',
+    title: 'Dourous-Net — every lesson your teacher gives, in one place',
     description: DESCRIPTION,
   },
 }
