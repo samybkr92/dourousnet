@@ -169,7 +169,12 @@ export default function ProfileClient({ profile, user, courseCount = 0 }: { prof
                 circle's centre. */}
             <div className="avatar-fit" style={{
               width: 104, height: 104, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
-              border: '4px solid var(--bg-alt)', background: 'var(--surface)',
+              border: '4px solid var(--bg-alt)',
+              // The chosen banner, not a flat panel colour. The cover strip
+              // above already carries it and so does the builder's preview, so
+              // a plain disc here was the one place the character sat on
+              // something the wearer had not picked.
+              ...bannerStyle(avatar.banner),
             }}>
               <Avatar {...avatar} size={96} bg="transparent" title={form.fullName} />
             </div>
